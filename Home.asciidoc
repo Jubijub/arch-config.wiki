@@ -13,12 +13,13 @@ endif::[]
 Julien Chappuis <jubijub@gmail.com>
 
 This wiki contains my detailed install procedure for Arch Linux, covering my 2 use cases : 
+
 * Dual boot EFI Arch Linux / Windows 10 on the same SSD on my laptop, with `systemd-bootctl` as the OS switcher
 * Dual install EFI Arch Linux / Windows 10 on 2 different SSD on my workstation, with the motherboard EFI bios as the OS swticher (no dual boot)
 
 IMPORTANT: Windows is assumed to have been installed first.
 
-For the laptop, the procedure covers :
+For the *laptop*, the procedure covers :
 
 * setup of a fully working command line install
 ** using systemd-bootctl as the bootloader
@@ -28,7 +29,8 @@ For the laptop, the procedure covers :
 * Kitty + Zsh + customisations (Powerlevel10K, completions, syntax highlighting, etc...)  + Nerd fonts with ligatures
 * Git + SSH + GnuPG, with gpg-agent acting as the ssh-agent
 
-For the workstation, the procedure covers :
+
+For the *workstation*, the procedure covers :
 
 * setup of a fully working command line install
 ** using systemd-bootctl as the bootloader
@@ -40,17 +42,17 @@ For the workstation, the procedure covers :
 * Git + SSH + GnuPG, with gpg-agent acting as the ssh-agent
 * CUDA
 
-## Conventions
+== Conventions
 
 image:Latptop.PNG[Laptop] denotes instructions valid only for the laptop (Lenovo T480s) installation
 
 image:Workstation.PNG[Workstation] denotes instructions valid only for the workstation
 
-## Table of content
+== Table of content
 
 The sections follow the Arch wiki https://wiki.archlinux.org/index.php/Installation_guide[installation guide] organization.
 
-1. link:Preparation.asciidoc[Preparation] : bios & windows 10 configuration before setting up Arch
+1. link:Preparation.asciidoc[Preparation] : EFI bios & windows 10 configuration before setting up Arch
 2. link:https://github.com/Jubijub/arch-config/wiki/Pre-installation[Pre-installation] : configuration of the Arch setup environment and disk partitioning
 3. link:Installation.asciidoc[Installation] : base install + base configuration
 4. link:Post-installation.asciidoc[Post-installation]: TODO

@@ -1,0 +1,36 @@
+:source-highlighter: pygments
+:toc: preamble
+:toc-title: pass:[<h2>Contents</h2>]
+ifdef::env-github[]
+:tip-caption: :bulb:
+:note-caption: :information_source:
+:important-caption: :heavy_exclamation_mark:
+:caution-caption: :fire:
+:warning-caption: :warning:
+endif::[]
+
+= Preparation before installing Arch Linux
+Julien Chappuis <jubijub@gmail.com>
+
+The recommendations below will ensure a smooth cohabitation between Windows and Linux.
+
+== Bios configuration
+
+* Ensure SecureBoot is disabled
+
+== Windows 10 configuration
+
+=== Disable Fast boot
+
+* kbd:[Win+X], menu:[Power options> Additional power settings > Choose what the power buttons do > Change settings that are currently unavailable], Deselect `Turn on fast startup`
+
+=== Set hardware clock as UTC
+
+This prevents Windows and Linux quarrelling over the Hardware clock by making both use UTC mode.
+
+* menu:[regedit >
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\TimeZoneInformation\]
+* Create a QWORD `RealTimeIsUniversal` with the value `1` (0x0000001)
+* Right click on the clock > Adjust date / time
+* Disable `Set time automatically` and `Set timezone automatically`
+* Re-enable those settings again
