@@ -1,6 +1,5 @@
-//:toc: macro
 :toc: preamble
-:toc-title: pass:[<h3>Contents</h3>]
+:toc-title: pass:[<h2>Contents</h2>]
 ifdef::env-github[]
 :tip-caption: :bulb:
 :note-caption: :information_source:
@@ -13,7 +12,7 @@ endif::[]
 Julien Chappuis <jubijub@gmail.com>
 
 
-This part follows closely the [Arch wiki Installation Guide](https://wiki.archlinux.org/index.php/Installation_guide), and covers the part called _Pre-installation_ [link](https://wiki.archlinux.org/index.php/Installation_guide#Pre-installation) in the wiki.
+This part follows closely the https://wiki.archlinux.org/index.php/Installation_guide[Arch wiki Installation Guide], and covers the part called _Pre-installation_ https://wiki.archlinux.org/index.php/Installation_guide#Pre-installation[link] in the wiki.
 
 The goal is to have an Arch setup environment properly configured to execute the installation.
 
