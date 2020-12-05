@@ -44,9 +44,9 @@ IMPORTANT: Windows is assumed to have been installed first.
 
 == Conventions
 
-image:Latptop.PNG[Laptop] denotes instructions valid only for the laptop (Lenovo T480s) installation
+image:laptop.png[Laptop] denotes instructions valid only for the laptop (Lenovo T480s) installation
 
-image:Workstation.PNG[Workstation] denotes instructions valid only for the workstation
+image:workstation.png[Workstation] denotes instructions valid only for the workstation
 
 == Table of content
 

@@ -37,7 +37,7 @@ efivar -l # <1>
 <1> should output a lot of EFI variables
 
 == Connect to the wireless network
-image::latptop.png[]
+image::laptop.png[]
 
 [source, Shell]
 ----
@@ -65,7 +65,7 @@ timedatectl set-timezone Europe/Zurich   # <.>
 timedatectl status
 ----
 <.> find the timezone for your <city>
-<.> Grüezi mitenand! 🇨🇭
+<.> Grüezi mitenand! :ch:
 
 == Disk partitioning
 
@@ -73,8 +73,8 @@ It is always assumed that Windows has been installed before Linux.
 
 === References
 
-* Linux EFI partition size recommendation https://www.ctrl.blog/entry/esp-size-guide.html[ESP size guide]
-* Windows https://docs.microsoft.com/en-us/windows-hardware/manufacture/desktop/configure-uefigpt-based-hard-drive-partitions[UEFI/GPT-based hard drive partition]
+* Linux EFI partition size recommendation (https://www.ctrl.blog/entry/esp-size-guide.html[ESP size guide])
+* Windows (https://docs.microsoft.com/en-us/windows-hardware/manufacture/desktop/configure-uefigpt-based-hard-drive-partitions[UEFI/GPT-based hard drive partition])
   
 === For the workstation - Dual boot EFI - separate /boot
 image::workstation.png[]
@@ -120,39 +120,65 @@ In this setup, the OS selection is done at boot time via the EFI bios :  kbd:[F8
 |OS + home
 |====
 
-==== `/dev/nvme0n1` - Partition table
+==== Partition tables
 
 My workstation has 64GiB of ram, so I am using 64GiB of swap size. This is probably overkill :smiley:
 
-| Linux Path     | Size         | Type                    | Usage |
-| :---           | ---:         | ---                     | ---   |
-| /dev/nvme0n1p1 | 550MiB       | EFI System - ef00       | /boot |
-| /dev/nvme0n1p2 | 64GiB        | Linux Swap - 8200       | swap  |
-| /dev/nvme0n1p3 | 64GiB        | Linux Filesystem - 8300 | /     |
-| /dev/nvme0n1p4 | * (~800GiB)  | Linux Filesystem - 8300 | /home |
+[%header,cols=4*]
+.Partition table for the main Arch drive
+|====
+|Linux Path|Size|Type|Usage
+|/dev/nvme0n1p1
+|550MiB       
+|EFI System - ef00       
+|/boot
 
-==== `/dev/sda` - Partition table
+|/dev/nvme0n1p2
+|64GiB
+|Linux Swap - 8200
+|swap
 
-| Linux Path     | Size         | Type                    | Usage |
-| :---           | ---:         | ---                     | ---   |
-| /dev/sdb1      | * (~953GiB)  | EFI System - ef00       | /data |
+|/dev/nvme0n1p3
+|64GiB
+|Linux Filesystem - 8300
+|/
+
+|/dev/nvme0n1p4
+|* (~800GiB)
+|Linux Filesystem - 8300
+|/home
+|====
+
+[%header,cols=4*]
+.Partition table for the main Arch drive
+|====
+|Linux Path|Size|Type|Usage
+|/dev/sdb1
+|* (~953GiB)
+|EFI System - ef00
+|/data
+|====
 
 ==== Check current disks and partitions
 
-```shell
-lsblk       #shows an overview as a tree
-fdisk -l    #shows a high level partition table for each disk
-```
+[source, Shell]
+----
+lsblk # <.>      
+fdisk -l # <.>
+----
+<.> shows an overview as a tree
+<.> shows a high level partition table for each disk
 
-==== Create the partitions for `/dev/nvme0n1`
+==== Create the partitions for the main Arch drive
 
-===== Wipe existing partitions for `/dev/nvme0n1`
+===== Wipe existing partitions for the main Arch drive
 
-```shell
+[source, Shell]
+----
 gdisk /dev/nvme0n1
-```
+----
 
-* **[x]** then **[z]** then confirm with **[Y]**, **[Y]** 
+* kbd:[X] then kbd:[Z] then confirm with kbd:[Y], kbd:[Y] 
 
 ==== Setup the new partition table structure for `/dev/nvme0n1`
 
