@@ -23,14 +23,13 @@ The recommendations below will ensure a smooth cohabitation between Windows and 
 
 === Disable Fast boot
 
-* kbd:[Win+X], menu:[Power options> Additional power settings > Choose what the power buttons do > Change settings that are currently unavailable], Deselect `Turn on fast startup`
+* kbd:[Win+X], menu:Power options[Additional power settings > Choose what the power buttons do > Change settings that are currently unavailable], Deselect `Turn on fast startup`
 
 === Set hardware clock as UTC
 
 This prevents Windows and Linux quarrelling over the Hardware clock by making both use UTC mode.
 
-* menu:[regedit >
-HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\TimeZoneInformation\]
+* menu:regedit[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\TimeZoneInformation\]
 * Create a QWORD `RealTimeIsUniversal` with the value `1` (0x0000001)
 * Right click on the clock > Adjust date / time
 * Disable `Set time automatically` and `Set timezone automatically`
