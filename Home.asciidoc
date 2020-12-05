@@ -50,7 +50,7 @@ image:Workstation.PNG) denotes instructions valid only for the workstation
 The sections follow the Arch wiki https://wiki.archlinux.org/index.php/Installation_guide[installation guide] organization.
 
 1. link:Preparation.asciidoc[Preparation] : bios & windows 10 configuration before setting up Arch
-2. link:Pre-installation.asciidoc[Pre-installation] : configuration of the Arch setup environment and disk partitioning
+2. [[Pre-installation]] : configuration of the Arch setup environment and disk partitioning
 3. link:Installation.asciidoc[Installation] : base install + base configuration
 4. link:Post-installation.asciidoc[Post-installation]: TODO
 5. link:Desktop-environment.asciidoc[Desktop environment]: GNOME config + graphical apps
