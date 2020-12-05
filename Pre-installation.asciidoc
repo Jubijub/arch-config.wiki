@@ -65,7 +65,7 @@ timedatectl set-timezone Europe/Zurich   # <.>
 timedatectl status
 ----
 <.> find the timezone for your <city>
-<.> Grüezi mitenand! :ch:
+<.> Grüezi mitenand! 🇨🇭
 
 == Disk partitioning
 
@@ -150,7 +150,7 @@ My workstation has 64GiB of ram, so I am using 64GiB of swap size. This is proba
 |====
 
 [%header,cols=4*]
-.Partition table for the main Arch drive
+.Partition table for the "data" drive
 |====
 |Linux Path|Size|Type|Usage
 |/dev/sdb1
@@ -180,38 +180,39 @@ gdisk /dev/nvme0n1
 
 * kbd:[X] then kbd:[Z] then confirm with kbd:[Y], kbd:[Y] 
 
-==== Setup the new partition table structure for `/dev/nvme0n1`
+==== Setup the new partition table structure for the main Arch drive
 
 This follows exactly the partition structure given in the tables above.
 
-```shell
+[source, Shell]
+----
 cgdisk /dev/nvme0n1
-```
+----
 
-* Confirm warning with **[enter]**
+* Confirm warning with kbd:[Enter]
 * Create boot partition (`/dev/nvme0n1p1`)
-  * Select free space, choose `[new]` option
-  * **[Enter]** (to set first sector)
+  * Select free space, choose btn:[new] option
+  * kbd:[Enter] (to set first sector)
   * `550M` (for end sector)
   * `ef00` (partition type = EFI system)
   * `boot` (partition name)
 * Create swap partition (`/dev/nvme0n1p2`)
-  * Select free space (the large one), choose `[new]` option
+  * Select free space (the large one), choose menu:new[] option
   * `-64G` (to set first sector, starting from the end)
-  * **[Enter]** (default value for end sector)
+  * kbd:[Enter] (default value for end sector)
   * `8200` (partition type = Linux swap 8200)
   * `swap` (partition name)
 * Create root partition (`/dev/nvme0n1p3`)
   * Select free space (the large one), choose `[new]` option
-  * **[Enter]** (to set first sector)
+  * kbd:[Enter] (to set first sector)
   * `64G` (default value for end sector)
-  * **[Enter]** (partition type = Linux Filesystem 8300)
+  * kbd:[Enter] (partition type = Linux Filesystem 8300)
   * `root` (partition name)
 * Create home partition (`/dev/nvme0n1p4`)
   * Select free space (the large one), choose `[new]` option
-  * **[Enter]** (to set first sector)
-  * **[Enter]** (default value for end sector)
-  * **[Enter]** (partition type = Linux Filesystem 8300)
+  * kbd:[Enter] (to set first sector)
+  * kbd:[Enter] (default value for end sector)
+  * kbd:[Enter] (partition type = Linux Filesystem 8300)
   * Home (partition name)
 * Select `[write]`
 * Confirm by typing `yes`
