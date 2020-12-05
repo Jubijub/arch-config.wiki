@@ -1,20 +1,29 @@
+ifdef::env-github[]
+:tip-caption: :bulb:
+:note-caption: :information_source:
+:important-caption: :heavy_exclamation_mark:
+:caution-caption: :fire:
+:warning-caption: :warning:
+endif::[]
+
 = Pre-installation
 Julien Chappuis <jubijub@gmail.com>
 
 :toc:
-
-
+:toc-placement!:
 
 This part follows closely the [Arch wiki Installation Guide](https://wiki.archlinux.org/index.php/Installation_guide), and covers the part called _Pre-installation_ [link](https://wiki.archlinux.org/index.php/Installation_guide#Pre-installation) in the wiki.
 
 The goal is to have an Arch setup environment properly configured to execute the installation.
 
+toc::[]
+
 == Keyboard
 
 [source, shell]
 ----
-ls /usr/share/kbd/keymaps/**/*.map.gz       # <1> 
-loadkeys us-acentos.map.gz                  # <2>   
+ls /usr/share/kbd/keymaps/**/*.map.gz  #<1>
+loadkeys us-acentos.map.gz #<2>   
 ----
 <1> lists all possible keymap values
 <2> I configure all my QWERTY keyboards as US-International with 
