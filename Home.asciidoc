@@ -1,9 +1,10 @@
 ifdef::env-github[]
-:tip-caption: :bulb:
-:note-caption: :information_source:
-:important-caption: :heavy_exclamation_mark:
-:caution-caption: :fire:
-:warning-caption: :warning:
+// :tip-caption: :bulb:
+// :note-caption: :information_source:
+// :important-caption: :heavy_exclamation_mark:
+// :caution-caption: :fire:
+// :warning-caption: :warning:
+:icons: font
 endif::[]
 
 = Pre-installation
@@ -43,7 +44,7 @@ efivar -l # <1>
 
 image::Latptop.PNG[]
 
-== image::Latptop.PNG[] Connect to the wireless network
+== image:Latptop.PNG[role="left"] Connect to the wireless network
 
 ```shell
 wifi-menu
