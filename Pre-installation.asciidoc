@@ -191,32 +191,32 @@ cgdisk /dev/nvme0n1
 
 * Confirm warning with kbd:[Enter]
 * Create boot partition (`/dev/nvme0n1p1`)
-  * Select free space, choose btn:[new] option
-  * kbd:[Enter] (to set first sector)
-  * `550M` (for end sector)
-  * `ef00` (partition type = EFI system)
-  * `boot` (partition name)
+** Select free space, choose menu:new[]  option
+** kbd:[Enter] (to set first sector)
+** `550M` (for end sector)
+** `ef00` (partition type = EFI system)
+** `boot` (partition name)
 * Create swap partition (`/dev/nvme0n1p2`)
-  * Select free space (the large one), choose menu:new[] option
-  * `-64G` (to set first sector, starting from the end)
-  * kbd:[Enter] (default value for end sector)
-  * `8200` (partition type = Linux swap 8200)
-  * `swap` (partition name)
+** Select free space (the large one), choose menu:new[] option
+** `-64G` (to set first sector, starting from the end)
+** kbd:[Enter] (default value for end sector)
+** `8200` (partition type = Linux swap 8200)
+** `swap` (partition name)
 * Create root partition (`/dev/nvme0n1p3`)
-  * Select free space (the large one), choose `[new]` option
-  * kbd:[Enter] (to set first sector)
-  * `64G` (default value for end sector)
-  * kbd:[Enter] (partition type = Linux Filesystem 8300)
-  * `root` (partition name)
+** Select free space (the large one), choose menu:new[]  option
+** kbd:[Enter] (to set first sector)
+** `64G` (default value for end sector)
+** kbd:[Enter] (partition type = Linux Filesystem 8300)
+** `root` (partition name)
 * Create home partition (`/dev/nvme0n1p4`)
-  * Select free space (the large one), choose `[new]` option
-  * kbd:[Enter] (to set first sector)
-  * kbd:[Enter] (default value for end sector)
-  * kbd:[Enter] (partition type = Linux Filesystem 8300)
-  * Home (partition name)
-* Select `[write]`
+** Select free space (the large one), choose menu:new[]  option
+** kbd:[Enter] (to set first sector)
+** kbd:[Enter] (default value for end sector)
+** kbd:[Enter] (partition type = Linux Filesystem 8300)
+** Home (partition name)
+* Select menu:write[] 
 * Confirm by typing `yes`
-* Select `[Quit]`
+* Select menu:quit[] 
 
 ==== Create the partitions for `/dev/sda`
 
