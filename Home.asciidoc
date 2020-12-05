@@ -8,352 +8,50 @@ ifdef::env-github[]
 :warning-caption: :warning:
 endif::[]
 
-= Pre-installation
+= Arch linux installation
 Julien Chappuis <jubijub@gmail.com>
 
+This wiki contains my detailed install procedure for Arch Linux, covering my 2 use cases : 
+* Dual boot EFI Arch Linux / Windows 10 on the same SSD on my laptop, with `systemd-bootctl` as the OS switcher
+* Dual install EFI Arch Linux / Windows 10 on 2 different SSD on my workstation, with the motherboard EFI bios as the OS swticher (no dual boot)
 
-This part follows closely the https://wiki.archlinux.org/index.php/Installation_guide[Arch wiki Installation Guide], and covers the part called _Pre-installation_ https://wiki.archlinux.org/index.php/Installation_guide#Pre-installation[link] in the wiki.
+IMPORTANT: Windows is assumed to have been installed first.
 
-The goal is to have an Arch setup environment properly configured to execute the installation.
+For the laptop, the procedure covers :
 
-== Keyboard
+* setup of a fully working command line install
+  * using systemd-bootctl as the bootloader
+  * assuming an AMD cpu
+* config of Xorg + GNOME as the desktop environment
+* usage of Intel wifi card with NetworkManager, along with Google DNS
+* Kitty + Zsh + customisations (Powerlevel10K, completions, syntax highlighting, etc...)  + Nerd fonts with ligatures
+* Git + SSH + GnuPG, with gpg-agent acting as the ssh-agent
 
-[source, Shell]
-----
-ls /usr/share/kbd/keymaps/**/*.map.gz  # <1>
-loadkeys us-acentos.map.gz # <2>   
-----
-<1> lists all possible keymap values
-<2> I configure all my QWERTY keyboards as US-International with dead keys to enable easy en/fr typing
+For the workstation, the procedure covers :
 
-[IMPORTANT]
-====
-Test 
-====
+* setup of a fully working command line install
+  * using systemd-bootctl as the bootloader
+  * assuming an AMD cpu
+* config of Xorg + GNOME as the desktop environment
+  * nvidia card installation, using legacy XOrg mode (not Wayland), assuming 1 GPU and a dual screen setup
+* usage of Intel ethernet card with NetworkManager, along with Google DNS
+* Kitty + Zsh + customisations (Powerlevel10K, completions, syntax highlighting, etc...) + Nerd fonts with ligatures
+* Git + SSH + GnuPG, with gpg-agent acting as the ssh-agent
+* CUDA
 
-== Verify that the PC booted in EFI mode
+## Conventions
 
-[source, Shell]
-----
-efivar -l # <1>
-----
-<1> should output a lot of EFI variables
+image:Latptop.PNG denotes instructions valid only for the laptop (Lenovo T480s) installation
 
-image::Latptop.PNG[]
+image:Workstation.PNG) denotes instructions valid only for the workstation
 
-== image:Latptop.PNG[role="left"] Connect to the wireless network
+## Table of content
 
-```shell
-wifi-menu
-```
+The sections follow the Arch wiki https://wiki.archlinux.org/index.php/Installation_guide[installation guide] organization.
 
-* confirm the name of the profile
-* select the wifi network
-* type the wifi password
-
-== Verify that internet works
-
-```shell
-ping -c 3 www.google.com
-```
-
-== Set the timezone
-
-```shell
-timedatectl set-ntp true
-timedatectl list-timezones | grep <city>  #find the timezone for your <city>
-timedatectl set-timezone Europe/London   #I :heart: Fish&chips
-timedatectl status
-```
-
-== Disk partitioning
-
-It is always assumed that Windows has been installed before Linux.
-
-=== References
-
-* Linux EFI partition size recommendation [ESP size guide](https://www.ctrl.blog/entry/esp-size-guide.html)
-* Windows [UEFI/GPT-based hard drive partition](https://docs.microsoft.com/en-us/windows-hardware/manufacture/desktop/configure-uefigpt-based-hard-drive-partitions)
-  
-=== ![Workstation](uploads/2f70c08e91e38e043ea322b164e9d77b/Workstation.PNG) For the workstation - Dual boot EFI - separate /boot
-
-In this setup, the OS selection is done at boot time via the EFI bios **[F8]** and selecting the right disk. This is thus a dual bootloader dual boot. This setup prevents any OS from messing up with the other one (I am looking at you Windows 10).
-
-==== List of drives on my workstation
-[%header,cols=6*]
-.Table List of drives
-|====
-|Capacity|Model|Name|Device path|OS|Usage
-|465.76 GiB    
-|Samsung SSD 840 EVO 500 GiB SATA      
-|Disk 0 | /dev/sda     
-|Windows   
-|Backup
-
-|953.87 GiB    
-|Samsung SSD 850 Pro 1TiB SATA         
-|Disk 1 
-|/dev/sdb     
-|Linux     
-|/data
-
-|931.51 GiB    
-|Samsung SSD 860 EVO 1TiB SATA         
-|Disk 2 
-|/dev/sdc     
-|Windows   
-|OS
-
-|931.51 GiB    
-|Crucial SSD MX200 1TiB SATA           
-|Disk 3 
-|/dev/sdd     
-|Windows   
-|Data
-
-|931.50 GiB    
-|Samsung SSD 960 EVO 1TiB M2.2280 NVME 
-|Disk 4 | /dev/nvme0n1 
-|Linux     
-|OS + home
-|====
-
-==== `/dev/nvme0n1` - Partition table
-
-My workstation has 64GiB of ram, so I am using 64GiB of swap size. This is probably overkill :smiley:
-
-| Linux Path     | Size         | Type                    | Usage |
-| :---           | ---:         | ---                     | ---   |
-| /dev/nvme0n1p1 | 550MiB       | EFI System - ef00       | /boot |
-| /dev/nvme0n1p2 | 64GiB        | Linux Swap - 8200       | swap  |
-| /dev/nvme0n1p3 | 64GiB        | Linux Filesystem - 8300 | /     |
-| /dev/nvme0n1p4 | * (~800GiB)  | Linux Filesystem - 8300 | /home |
-
-==== `/dev/sda` - Partition table
-
-| Linux Path     | Size         | Type                    | Usage |
-| :---           | ---:         | ---                     | ---   |
-| /dev/sdb1      | * (~953GiB)  | EFI System - ef00       | /data |
-
-==== Check current disks and partitions
-
-```shell
-lsblk       #shows an overview as a tree
-fdisk -l    #shows a high level partition table for each disk
-```
-
-==== Create the partitions for `/dev/nvme0n1`
-
-===== Wipe existing partitions for `/dev/nvme0n1`
-
-```shell
-gdisk /dev/nvme0n1
-```
-
-* **[x]** then **[z]** then confirm with **[Y]**, **[Y]** 
-
-==== Setup the new partition table structure for `/dev/nvme0n1`
-
-This follows exactly the partition structure given in the tables above.
-
-```shell
-cgdisk /dev/nvme0n1
-```
-
-* Confirm warning with **[enter]**
-* Create boot partition (`/dev/nvme0n1p1`)
-  * Select free space, choose `[new]` option
-  * **[Enter]** (to set first sector)
-  * `550M` (for end sector)
-  * `ef00` (partition type = EFI system)
-  * `boot` (partition name)
-* Create swap partition (`/dev/nvme0n1p2`)
-  * Select free space (the large one), choose `[new]` option
-  * `-64G` (to set first sector, starting from the end)
-  * **[Enter]** (default value for end sector)
-  * `8200` (partition type = Linux swap 8200)
-  * `swap` (partition name)
-* Create root partition (`/dev/nvme0n1p3`)
-  * Select free space (the large one), choose `[new]` option
-  * **[Enter]** (to set first sector)
-  * `64G` (default value for end sector)
-  * **[Enter]** (partition type = Linux Filesystem 8300)
-  * `root` (partition name)
-* Create home partition (`/dev/nvme0n1p4`)
-  * Select free space (the large one), choose `[new]` option
-  * **[Enter]** (to set first sector)
-  * **[Enter]** (default value for end sector)
-  * **[Enter]** (partition type = Linux Filesystem 8300)
-  * Home (partition name)
-* Select `[write]`
-* Confirm by typing `yes`
-* Select `[Quit]`
-
-==== Create the partitions for `/dev/sda`
-
-===== Wipe existing partitions for `/dev/sda`
-
-```shell
-gdisk /dev/sda
-```
-
-* **[x]** then **[z]** then confirm with **[Y]**, **[Y]** 
-
-==== Setup the new partition table structure for `/dev/sda`
-
-This follows exactly the partition structure given in the tables above.
-
-```shell
-cgdisk /dev/sda
-```
-
-* Confirm warning with **[enter]**
-* Create data partition (`/dev/sdb1`)
-  * Select free space (the large one), choose `[new]` option
-  * **[Enter]** (to set first sector)
-  * **[Enter]** (default value for end sector)
-  * **[Enter]** (partition type = Linux Filesystem 8300)
-  * `Data` (partition name)
-* Select `[write]`
-* Confirm by typing `yes`
-* Select `[Quit]`
-
-==== Format the partitions
-
-```shell
-mkfs.fat -F32 /dev/nvme0n1p1                #formats /boot
-mkfs.ext4 /dev/nvme0n1p3 -L ArchLinux       #formats /
-mkfs.ext4 /dev/nvme0n1p4 -L JubiHome        #formats /home
-mkfs.ext4 /dev/sdb1 -L JubiData             #formats /data
-mkswap /dev/nvme0n1p2 -L Swap               #declares /swap
-swapon /dev/nvme0n1p2                       #enables swapping
-```
-
-==== Verify that the partitions are OK
-
-```shell
-lsblk -o name,fstype,parttype,mountpoint,label,size,uuid
-```
-
-* Standard Linux partition should have parttype `0FC63DAF-8483-4772-8E79-3D69D8477DE4`
-* Swap Linux partition should have parttype `0657FD6D-A4AB-43C4-84E5-0933C84B4F4F`
-
-==== Mount the filesystem
-
-```shell
-#Mount /
-mount /dev/nvme0n1p3 /mnt
-#Mount home
-mkdir /mnt/home
-mount /dev/nvme0n1p4 /mnt/home
-#Mount data
-mkdir /mnt/data
-mount /dev/sdb1 /mnt/data
-#Mount boot
-mkdir /mnt/boot
-mount /dev/nvme0n1p1 /mnt/boot
-```
-
-=== ![Latptop](uploads/d044b9ce9f693f4c7b985186207bf479/Latptop.PNG) For the T480s - Dual boot EFI - same /boot
-
-This is a traditional dual boot on one single drive. The linux bootloader offers the OS selection at boot time, and the `/boot` partition is shared between Linux and Windows.
-
-==== List of drives on my laptop (T480s)
-
-| Capacity      | Model                                 | Name   | Bus  | Target    | LUN       | Device path  | OS               | Usage     |
-| ---:          | :---                                  | :---   | ---: | ---:      |---:       | :---         |:---              | :--       |
-| 477 GiB       | Samsung PM981 SSD 512 GiB NVME        | Disk 0 | 0    | 0         | 0         | /dev/nvme0n1 | Windows + Linux  | / + C:    |
-
-==== `/dev/nvme0n1` - Partition table (T480s)
-
-My laptop has 16GiB of ram, so I am also using 16GiB of swap. 
-
-| Linux Path     | Size         | Type                              | Usage                         |
-| :---           | ---:         | ---                               | ---                           |
-| /dev/nvme0n1p1 | 499MiB       | Windows recovery environment      | Windows recovery partition    |
-| /dev/nvme0n1p2 | 550MiB       | EFI System partition   (ef00)     | /boot                         |
-| /dev/nvme0n1p3 | 16MiB        | Windows reserved                  | Windows reserved              |
-| /dev/nvme0n1p4 | 194.7GiB     | Microsoft basic data              | C: (Windows 10)               |
-| /dev/nvme0n1p5 | 16GiB        | Linux Swap 8200                   | /swap                         |
-| /dev/nvme0n1p6 | 50GiB        | Linux Filesystem 8300             | /                             |
-| /dev/nvme0n1p7 | *            | Linux Filesystem 8300             | /home                         |
-
-**Note** : the standard EFI partition under windows is usually 100MiB. I configure it to be 550MiB during the Windows setup.
-
-==== Check current disks and partitions (T480s)
-
-```shell
-lsblk       #shows an overview as a tree
-fdisk -l    #shows a high level partition table for each disk
-```
-
-==== Create the partitions for `/dev/nvme0n1` (T480s)
-
-{- Do not wipe the partitions !!!}
-
-==== Setup the new partition table structure for `/dev/nvme0n1` (T480s)
-
-This follows exactly the partition structure given in the tables above.
-
-
-```shell
-cgdisk /dev/nvme0n1
-```
-
-* The Windows partition structure will appear, leave it alone.
-* Create swap partition (`/dev/nvme0n1p5`)
-  * Select free space (the large one), choose `[new]` option
-  * `-16GiB` (to set first sector, from the end of the drive)
-  * **[Enter]** (default value for end sector)
-  * `8200` (partition type = Linux swap 8200)
-  * `swap` (partition name)
-  * The partition will appear at the end of the list
-* Create root partition (`/dev/nvme0n1p6`)
-  * Select free space (the large one), choose `[new]` option
-  * **[Enter]** (to set first sector)
-  * `50GiB` (default value for end sector)
-  * **[Enter]** (partition type = Linux Filesystem 8300)
-  * `root` (partition name)
-* Create home partition (`/dev/nvme0n1p7`)
-  * Select free space (the large one), choose `[new]` option
-  * **[Enter]** (to set first sector)
-  * **[Enter]** (default value for end sector to use the remaining size of the disk)
-  * **[Enter]**(partition type = Linux Filesystem 8300)
-  * `home` (partition name)
-* Select `[write]`
-* Confirm by typing `yes`
-* Select `[Quit]`
-
-==== Format the partitions (T480s)
-
-```shell
-mkfs.ext4 /dev/nvme0n1p6 -L ArchLinux       #formats /
-mkfs.ext4 /dev/nvme0n1p7 -L JubiHome        #formats /home
-mkswap /dev/nvme0n1p5 -L Swap               #declares /swap
-swapon /dev/nvme0n1p5                       #enables swapping
-```
-
-==== Verify that the partitions are OK (T480s)
-
-```shell
-lsblk -o name,fstype,parttype,mountpoint,label,size,uuid
-```
-
-* Standard Linux partition should have parttype `0FC63DAF-8483-4772-8E79-3D69D8477DE4`
-* Swap Linux partition should have parttype `0657FD6D-A4AB-43C4-84E5-0933C84B4F4F`
-
-==== Mount the filesystem
-
-```shell
-#Mount /
-mount /dev/nvme0n1p6 /mnt
-#Mount home
-mkdir /mnt/home
-#mount /dev/nvme0n1p7 /mnt/home
-Mount boot EFI
-mkdir /mnt/boot
-#mount /dev/nvme0n1p2 /mnt/boot
-```
-
-* Verify that `/mnt/boot` contains a folder called `EFI` (this is the pre-existing Windows bootloader)
-
+1. link:Preparation.asciidoc[Preparation] : bios & windows 10 configuration before setting up Arch
+2. link:Pre-installation.asciidoc[Pre-installation] : configuration of the Arch setup environment and disk partitioning
+3. link:Installation.asciidoc[Installation] : base install + base configuration
+4. link:Post-installation.asciidoc[Post-installation]: TODO
+5. link:Desktop-environment.asciidoc[Desktop environment]: GNOME config + graphical apps
+6. link:Dev-environment.asciidoc[Dev environment]: Common frameworks (Java, Python, CUDA), SSH/GnuPG
