@@ -20,22 +20,25 @@ toc::[]
 
 == Keyboard
 
-[source, shell]
+[source, Shell]
 ----
-ls /usr/share/kbd/keymaps/**/*.map.gz  #<1>
-loadkeys us-acentos.map.gz #<2>   
+ls /usr/share/kbd/keymaps/**/*.map.gz  # <1>
+loadkeys us-acentos.map.gz # <2>   
 ----
 <1> lists all possible keymap values
-<2> I configure all my QWERTY keyboards as US-International with 
-                                             #dead keys to enable easy en/fr typing
+<2> I configure all my QWERTY keyboards as US-International with dead keys to enable easy en/fr typing
 
 == Verify that the PC booted in EFI mode
 
-```shell
-efivar -l                                    #should output a lot of EFI variables
-```
+[source, Shell]
+----
+efivar -l # <1>
+----
+<1> should output a lot of EFI variables
 
-== ![Latptop](uploads/d044b9ce9f693f4c7b985186207bf479/Latptop.PNG) Connect to the wireless network
+image::Latptop.PNG[]
+
+== Connect to the wireless network
 
 ```shell
 wifi-menu
