@@ -29,7 +29,7 @@ The recommendations below will ensure a smooth cohabitation between Windows and 
 
 This prevents Windows and Linux quarrelling over the Hardware clock by making both use UTC mode.
 
-* menu:regedit[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\TimeZoneInformation\]
+* `Regedit`, search for the key `HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\TimeZoneInformation\`
 * Create a QWORD `RealTimeIsUniversal` with the value `1` (0x0000001)
 * Right click on the clock > Adjust date / time
 * Disable `Set time automatically` and `Set timezone automatically`
