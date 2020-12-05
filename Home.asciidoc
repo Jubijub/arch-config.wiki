@@ -21,8 +21,8 @@ IMPORTANT: Windows is assumed to have been installed first.
 For the laptop, the procedure covers :
 
 * setup of a fully working command line install
-  * using systemd-bootctl as the bootloader
-  * assuming an AMD cpu
+** using systemd-bootctl as the bootloader
+** assuming an AMD cpu
 * config of Xorg + GNOME as the desktop environment
 * usage of Intel wifi card with NetworkManager, along with Google DNS
 * Kitty + Zsh + customisations (Powerlevel10K, completions, syntax highlighting, etc...)  + Nerd fonts with ligatures
@@ -31,10 +31,10 @@ For the laptop, the procedure covers :
 For the workstation, the procedure covers :
 
 * setup of a fully working command line install
-  * using systemd-bootctl as the bootloader
-  * assuming an AMD cpu
+** using systemd-bootctl as the bootloader
+** assuming an AMD cpu
 * config of Xorg + GNOME as the desktop environment
-  * nvidia card installation, using legacy XOrg mode (not Wayland), assuming 1 GPU and a dual screen setup
+** nvidia card installation, using legacy XOrg mode (not Wayland), assuming 1 GPU and a dual screen setup
 * usage of Intel ethernet card with NetworkManager, along with Google DNS
 * Kitty + Zsh + customisations (Powerlevel10K, completions, syntax highlighting, etc...) + Nerd fonts with ligatures
 * Git + SSH + GnuPG, with gpg-agent acting as the ssh-agent
@@ -42,9 +42,9 @@ For the workstation, the procedure covers :
 
 ## Conventions
 
-image:Latptop.PNG denotes instructions valid only for the laptop (Lenovo T480s) installation
+image:Latptop.PNG[Laptop] denotes instructions valid only for the laptop (Lenovo T480s) installation
 
-image:Workstation.PNG) denotes instructions valid only for the workstation
+image:Workstation.PNG[Workstation] denotes instructions valid only for the workstation
 
 ## Table of content
 
