@@ -1,3 +1,5 @@
+:source-highlighter: pygments
+:experimental:
 :toc: preamble
 :toc-title: pass:[<h2>Contents</h2>]
 ifdef::env-github[]
@@ -26,11 +28,6 @@ loadkeys us-acentos.map.gz # <2>
 <1> lists all possible keymap values
 <2> I configure all my QWERTY keyboards as US-International with dead keys to enable easy en/fr typing
 
-[IMPORTANT]
-====
-Test 
-====
-
 == Verify that the PC booted in EFI mode
 
 [source, Shell]
@@ -39,13 +36,13 @@ efivar -l # <1>
 ----
 <1> should output a lot of EFI variables
 
-image::Latptop.PNG[]
-
 == Connect to the wireless network
+image::latptop.png[]
 
-```shell
+[source, Shell]
+----
 wifi-menu
-```
+----
 
 * confirm the name of the profile
 * select the wifi network
@@ -53,18 +50,22 @@ wifi-menu
 
 == Verify that internet works
 
-```shell
+[source, Shell]
+----
 ping -c 3 www.google.com
-```
+----
 
 == Set the timezone
 
-```shell
+[source, Shell]
+----
 timedatectl set-ntp true
-timedatectl list-timezones | grep <city>  #find the timezone for your <city>
-timedatectl set-timezone Europe/London   #I :heart: Fish&chips
+timedatectl list-timezones | grep <city>  # <.>
+timedatectl set-timezone Europe/Zurich   # <.>
 timedatectl status
-```
+----
+<.> find the timezone for your <city>
+<.> Grüezi mitenand! 🇨🇭
 
 == Disk partitioning
 
@@ -72,12 +73,13 @@ It is always assumed that Windows has been installed before Linux.
 
 === References
 
-* Linux EFI partition size recommendation [ESP size guide](https://www.ctrl.blog/entry/esp-size-guide.html)
-* Windows [UEFI/GPT-based hard drive partition](https://docs.microsoft.com/en-us/windows-hardware/manufacture/desktop/configure-uefigpt-based-hard-drive-partitions)
+* Linux EFI partition size recommendation https://www.ctrl.blog/entry/esp-size-guide.html[ESP size guide]
+* Windows https://docs.microsoft.com/en-us/windows-hardware/manufacture/desktop/configure-uefigpt-based-hard-drive-partitions[UEFI/GPT-based hard drive partition]
   
-=== ![Workstation](uploads/2f70c08e91e38e043ea322b164e9d77b/Workstation.PNG) For the workstation - Dual boot EFI - separate /boot
+=== For the workstation - Dual boot EFI - separate /boot
+image::workstation.png[]
 
-In this setup, the OS selection is done at boot time via the EFI bios **[F8]** and selecting the right disk. This is thus a dual bootloader dual boot. This setup prevents any OS from messing up with the other one (I am looking at you Windows 10).
+In this setup, the OS selection is done at boot time via the EFI bios :  kbd:[F8] during startup, and selecting the right disk. This is thus a dual bootloader dual boot. This setup prevents any OS from messing up with the other one (I am looking at you Windows 10).
 
 ==== List of drives on my workstation
 [%header,cols=6*]

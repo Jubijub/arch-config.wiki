@@ -19,7 +19,7 @@ This wiki contains my detailed install procedure for Arch Linux, covering my 2 u
 
 IMPORTANT: Windows is assumed to have been installed first.
 
-For the *laptop*, the procedure covers :
+== Laptop overview
 
 * setup of a fully working command line install
 ** using systemd-bootctl as the bootloader
@@ -30,7 +30,7 @@ For the *laptop*, the procedure covers :
 * Git + SSH + GnuPG, with gpg-agent acting as the ssh-agent
 
 
-For the *workstation*, the procedure covers :
+== Workstation overview
 
 * setup of a fully working command line install
 ** using systemd-bootctl as the bootloader
@@ -52,7 +52,7 @@ image:Workstation.PNG[Workstation] denotes instructions valid only for the works
 
 The sections follow the Arch wiki https://wiki.archlinux.org/index.php/Installation_guide[installation guide] organization.
 
-1. link:Preparation.asciidoc[Preparation] : EFI bios & windows 10 configuration before setting up Arch
+1. link:https://github.com/Jubijub/arch-config/wiki/Preparation[Preparation] : EFI bios & windows 10 configuration before setting up Arch
 2. link:https://github.com/Jubijub/arch-config/wiki/Pre-installation[Pre-installation] : configuration of the Arch setup environment and disk partitioning
 3. link:Installation.asciidoc[Installation] : base install + base configuration
 4. link:Post-installation.asciidoc[Post-installation]: TODO
