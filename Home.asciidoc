@@ -43,7 +43,7 @@ efivar -l # <1>
 
 image::Latptop.PNG[]
 
-== Connect to the wireless network
+== image::Latptop.PNG[] Connect to the wireless network
 
 ```shell
 wifi-menu
@@ -82,41 +82,42 @@ It is always assumed that Windows has been installed before Linux.
 In this setup, the OS selection is done at boot time via the EFI bios **[F8]** and selecting the right disk. This is thus a dual bootloader dual boot. This setup prevents any OS from messing up with the other one (I am looking at you Windows 10).
 
 ==== List of drives on my workstation
+[%header,cols=6*]
 .Table List of drives
 |====
-| Capacity|Model| Name| Device path|OS|Usage|
-| 465.76 GiB    
-| Samsung SSD 840 EVO 500 GiB SATA      
-| Disk 0 | /dev/sda     
-| Windows   
-| Backup
+|Capacity|Model|Name|Device path|OS|Usage
+|465.76 GiB    
+|Samsung SSD 840 EVO 500 GiB SATA      
+|Disk 0 | /dev/sda     
+|Windows   
+|Backup
 
-| 953.87 GiB    
-| Samsung SSD 850 Pro 1TiB SATA         
-| Disk 1 
-| /dev/sdb     
-| Linux     
-| /data
+|953.87 GiB    
+|Samsung SSD 850 Pro 1TiB SATA         
+|Disk 1 
+|/dev/sdb     
+|Linux     
+|/data
 
-| 931.51 GiB    
-| Samsung SSD 860 EVO 1TiB SATA         
-| Disk 2 
-| /dev/sdc     
-| Windows   
-| OS
+|931.51 GiB    
+|Samsung SSD 860 EVO 1TiB SATA         
+|Disk 2 
+|/dev/sdc     
+|Windows   
+|OS
 
-| 931.51 GiB    
-| Crucial SSD MX200 1TiB SATA           
-| Disk 3 
-| /dev/sdd     
-| Windows   
-| Data
+|931.51 GiB    
+|Crucial SSD MX200 1TiB SATA           
+|Disk 3 
+|/dev/sdd     
+|Windows   
+|Data
 
-| 931.50 GiB    
-| Samsung SSD 960 EVO 1TiB M2.2280 NVME 
-| Disk 4 | /dev/nvme0n1 
-| Linux     
-| OS + home
+|931.50 GiB    
+|Samsung SSD 960 EVO 1TiB M2.2280 NVME 
+|Disk 4 | /dev/nvme0n1 
+|Linux     
+|OS + home
 |====
 
 ==== `/dev/nvme0n1` - Partition table
