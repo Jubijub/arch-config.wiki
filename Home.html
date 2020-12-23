@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.12">
+<meta name="author" content="Julien Chappuis">
+<title>Arch linux installation</title>
+<style>
+/* Asciidoctor default stylesheet | MIT License | https://asciidoctor.org */
+
+@import url(//fonts.googleapis.com/css?family=Noto+Sans);
+@import url(https://cdn.jsdelivr.net/gh/asciidoctor/asciidoctor@2.0/data/stylesheets/asciidoctor-default.css); /* Default asciidoc style framework - important */
+
+/* CUSTOMISATIONS */
+/* Change the values in root for quick customisation. If you want even more fine grain... venture further. */
+:root{
+--maincolor:#282c34;
+--primarycolor:#f39c12;
+--secondarycolor:#03a9f4;
+--tertiarycolor:#4db6ac;
+--sidebarbackground:#21252b;
+--linkcolor:#f44336;
+--linkcoloralternate:#ff9800;
+--white:#FFFFFF;
+}
+
+/* Text styles */
+
+body{font-family: "Noto Sans",sans-serif;background-color: var(--maincolor);color:var(--white);}
+
+h1{color:var(--primarycolor) !important;font-family:"Noto Sans",sans-serif;}
+h2,h3,h4,h5,h6{color:var(--secondarycolor) !important;font-family:"Noto Sans",sans-serif;}
+.title{color:var(--white) !important;font-family:"Noto Sans",sans-serif;font-style: normal; font-weight: normal;}
+p{font-family: "Noto Sans",sans-serif ! important}
+#toc.toc2 a:link{color:var(--linkcolor);}
+blockquote{color:var(--tertiarycolor) !important}
+.quoteblock{color:var(--white)}
+code{color:var(--linkcoloralternate);background-color: var(--sidebarbackground) !important}
+
+
+/* Table styles */
+th{background-color: var(--maincolor);color:var(--white) !important;}
+td{background-color: var(--maincolor);color: var(--linkcoloralternate) !important}
+
+
+#toc.toc2{background-color:var(--sidebarbackground);}
+#toctitle{color:var(--white);}
+
+/* Responsiveness fixes */
+video {
+  max-width: 100%;
+}
+
+@media all and (max-width: 600px) {
+  table {
+    width: 55vw!important;
+    font-size: 3vw;
+  }
+}
+
+.exampleblock > .content {
+  background-color: var(--maincolor);
+}
+
+a {
+  color: var(--secondarycolor);
+}
+
+.admonitionblock td.icon .icon-tip::before {
+  text-shadow: none;
+  color: var(--white);
+}
+.admonitionblock td.icon .icon-note::before {
+  color: var(--tertiarycolor);
+}
+.admonitionblock td.icon .icon-important::before {
+  color: var(--linkcolor);
+}
+/*.admonitionblock td.icon .icon-caution::before {
+  color: var(--linkcoloralternate);
+}*/
+.admonitionblock td.icon .icon-warning::before {
+  color: var(--primarycolor);
+}
+
+#preamble > .sectionbody > .paragraph:first-of-type p {
+  color: var(--white);
+}
+
+.quoteblock blockquote::before {
+  color: var(--primarycolor);
+}
+.quoteblock .attribution cite, .verseblock .attribution cite {
+  color: var(--white);
+}
+.verseblock pre {
+  color: var(--white);
+}
+.quoteblock blockquote, .quoteblock blockquote p {
+  color: var(--white);
+}
+
+.sidebarblock {
+  background: var(--sidebarbackground);
+}
+.literalblock pre, .listingblock pre:not(.highlight), .listingblock pre[class="highlight"], .listingblock pre[class^="highlight "], .listingblock pre.CodeRay, .listingblock pre.prettyprint {
+  background: var(--sidebarbackground);
+  color: var(--white);
+}
+
+#header .details {
+  color: var(--white);
+}
+#header .details span.email a {
+  color: var(--linkcoloralternate);
+}
+
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="highlight/styles/github.min.css">
+</head>
+<body class="article toc2 toc-left">
+<div id="header">
+<h1>Arch linux installation</h1>
+<div class="details">
+<span id="author" class="author">Julien Chappuis</span><br>
+<span id="email" class="email"><a href="mailto:jubijub@gmail.com">jubijub@gmail.com</a></span><br>
+</div>
+<div id="toc" class="toc2">
+<div id="toctitle">Table of Contents</div>
+<ul class="sectlevel1">
+<li><a href="#_overview">Overview</a>
+<ul class="sectlevel2">
+<li><a href="#_laptop_specific">Laptop specific</a></li>
+<li><a href="#_workstation_overview">Workstation overview</a></li>
+</ul>
+</li>
+<li><a href="#_conventions">Conventions</a></li>
+<li><a href="#_table_of_content">Table of content</a></li>
+</ul>
+</div>
+</div>
+<div id="content">
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>This document contains my detailed install procedure for Arch Linux, covering my 2 use cases :</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Dual boot EFI Arch Linux / Windows 10 on the same SSD on my laptop, with <code>systemd-bootctl</code> as the OS switcher</p>
+</li>
+<li>
+<p>Dual install EFI Arch Linux / Windows 10 on 2 different SSD on my workstation, with the motherboard EFI bios as the OS swticher (no dual boot)</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>As 90% of the steps are the same, assume a step is common to both types of install unless flagged otherwise using <span class="image"><img src="laptop.png" alt="Laptop"></span> or <span class="image"><img src="workstation.png" alt="Workstation"></span>.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+Windows is assumed to have been installed first (Windows installer can do messy things if it detects a Linux boot partition). This procedure will cover how to configure Windows to ensure peaceful cohabitation with Arch linux.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_overview">Overview</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>Base install of Arch Linux</p>
+<div class="ulist">
+<ul>
+<li>
+<p>disk partitionning</p>
+</li>
+<li>
+<p>Bootloader : <code>systemd-bootctl</code></p>
+</li>
+<li>
+<p>Network config through <code>NetworkManager</code>, using Intel ethernet cards + Google DNS</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>Desktop environment :</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>Xorg</code></p>
+</li>
+<li>
+<p><code>GNOME</code></p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>Advanced console environment :</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Terminal emulator : <code>Kitty</code></p>
+</li>
+<li>
+<p>Shell : <code>Zsh</code> + customisations (<code>Powerlevel10K</code>, completions, syntax highlighting, fzf, etc&#8230;&#8203;) + Nerd fonts with ligatures</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>Dev environment</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>Java</code>, <code>Python</code> (vanilla + <code>Anaconda</code>)</p>
+</li>
+<li>
+<p><code>VS code</code> as the default code editor</p>
+</li>
+<li>
+<p><code>Git</code> + SSH + <code>GnuPG</code>, with gpg-agent acting as the ssh-agent, enabling signed commit for Github / Gitlab</p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div>
+<div class="sect2">
+<h3 id="_laptop_specific">Laptop specific</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Intel CPU configuration</p>
+</li>
+<li>
+<p>usage of Intel wifi card with NetworkManager</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_workstation_overview">Workstation overview</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>AMD CPU configuration</p>
+</li>
+<li>
+<p>GPU : nvidia card using <code>nvidia-dkms</code> drivers, using legacy XOrg mode (not Wayland), assuming 1 GPU and a dual screen setup</p>
+</li>
+<li>
+<p>CUDA</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_conventions">Conventions</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><span class="image"><img src="laptop.png" alt="Laptop"></span> denotes instructions valid only for the laptop (Lenovo T480s) installation</p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="workstation.png" alt="Workstation"></span> denotes instructions valid only for the workstation</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_table_of_content">Table of content</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The sections follow the Arch wiki <a href="https://wiki.archlinux.org/index.php/Installation_guide">installation guide</a> organization.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><a href="https://github.com/Jubijub/arch-config/wiki/Preparation">Preparation</a> : EFI bios &amp; windows 10 configuration before setting up Arch</p>
+</li>
+<li>
+<p><a href="https://github.com/Jubijub/arch-config/wiki/Pre-installation">Pre-installation</a> : configuration of the Arch setup environment and disk partitioning</p>
+</li>
+<li>
+<p><a href="Installation.asciidoc">Installation</a> : base install + base configuration</p>
+</li>
+<li>
+<p><a href="Post-installation.asciidoc">Post-installation</a>: TODO</p>
+</li>
+<li>
+<p><a href="Desktop-environment.asciidoc">Desktop environment</a>: GNOME config + graphical apps</p>
+</li>
+<li>
+<p><a href="Dev-environment.asciidoc">Dev environment</a>: Common frameworks (Java, Python, CUDA), SSH/GnuPG</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<div id="footer-text">
+Last updated 2020-12-22 18:51:07 +0100
+</div>
+</div>
+<script src="highlight/highlight.min.js"></script>
+<script>
+if (!hljs.initHighlighting.called) {
+  hljs.initHighlighting.called = true
+  ;[].slice.call(document.querySelectorAll('pre.highlight > code')).forEach(function (el) { hljs.highlightBlock(el) })
+}
+</script>
+</body>
+</html>
