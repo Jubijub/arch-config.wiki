@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.12">
+<meta name="author" content="Julien Chappuis">
+<title>Installation</title>
+<style>
+/* Asciidoctor default stylesheet | MIT License | https://asciidoctor.org */
+
+@import url(//fonts.googleapis.com/css?family=Noto+Sans);
+@import url(https://cdn.jsdelivr.net/gh/asciidoctor/asciidoctor@2.0/data/stylesheets/asciidoctor-default.css); /* Default asciidoc style framework - important */
+
+/* CUSTOMISATIONS */
+/* Change the values in root for quick customisation. If you want even more fine grain... venture further. */
+:root{
+--maincolor:#282c34;
+--primarycolor:#f39c12;
+--secondarycolor:#03a9f4;
+--tertiarycolor:#4db6ac;
+--sidebarbackground:#21252b;
+--linkcolor:#f44336;
+--linkcoloralternate:#ff9800;
+--white:#FFFFFF;
+}
+
+/* Text styles */
+
+body{font-family: "Noto Sans",sans-serif;background-color: var(--maincolor);color:var(--white);}
+
+h1{color:var(--primarycolor) !important;font-family:"Noto Sans",sans-serif;}
+h2,h3,h4,h5,h6{color:var(--secondarycolor) !important;font-family:"Noto Sans",sans-serif;}
+.title{color:var(--white) !important;font-family:"Noto Sans",sans-serif;font-style: normal; font-weight: normal;}
+p{font-family: "Noto Sans",sans-serif ! important}
+#toc.toc2 a:link{color:var(--linkcolor);}
+blockquote{color:var(--tertiarycolor) !important}
+.quoteblock{color:var(--white)}
+code{color:var(--linkcoloralternate);background-color: var(--sidebarbackground) !important}
+
+
+/* Table styles */
+th{background-color: var(--maincolor);color:var(--white) !important;}
+td{background-color: var(--maincolor);color: var(--linkcoloralternate) !important}
+
+
+#toc.toc2{background-color:var(--sidebarbackground);}
+#toctitle{color:var(--white);}
+
+/* Responsiveness fixes */
+video {
+  max-width: 100%;
+}
+
+@media all and (max-width: 600px) {
+  table {
+    width: 55vw!important;
+    font-size: 3vw;
+  }
+}
+
+.exampleblock > .content {
+  background-color: var(--maincolor);
+}
+
+a {
+  color: var(--secondarycolor);
+}
+
+.admonitionblock td.icon .icon-tip::before {
+  text-shadow: none;
+  color: var(--white);
+}
+.admonitionblock td.icon .icon-note::before {
+  color: var(--tertiarycolor);
+}
+.admonitionblock td.icon .icon-important::before {
+  color: var(--linkcolor);
+}
+/*.admonitionblock td.icon .icon-caution::before {
+  color: var(--linkcoloralternate);
+}*/
+.admonitionblock td.icon .icon-warning::before {
+  color: var(--primarycolor);
+}
+
+#preamble > .sectionbody > .paragraph:first-of-type p {
+  color: var(--white);
+}
+
+.quoteblock blockquote::before {
+  color: var(--primarycolor);
+}
+.quoteblock .attribution cite, .verseblock .attribution cite {
+  color: var(--white);
+}
+.verseblock pre {
+  color: var(--white);
+}
+.quoteblock blockquote, .quoteblock blockquote p {
+  color: var(--white);
+}
+
+.sidebarblock {
+  background: var(--sidebarbackground);
+}
+.literalblock pre, .listingblock pre:not(.highlight), .listingblock pre[class="highlight"], .listingblock pre[class^="highlight "], .listingblock pre.CodeRay, .listingblock pre.prettyprint {
+  background: var(--sidebarbackground);
+  color: var(--white);
+}
+
+#header .details {
+  color: var(--white);
+}
+#header .details span.email a {
+  color: var(--linkcoloralternate);
+}
+
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="highlight/styles/github.min.css">
+</head>
+<body class="article toc2 toc-left">
+<div id="header">
+<h1>Installation</h1>
+<div class="details">
+<span id="author" class="author">Julien Chappuis</span><br>
+<span id="email" class="email"><a href="mailto:jubijub@gmail.com">jubijub@gmail.com</a></span><br>
+</div>
+<div id="toc" class="toc2">
+<div id="toctitle">Table of Contents</div>
+<ul class="sectlevel1">
+<li><a href="#_update_pacman_mirror_list">Update pacman mirror list</a></li>
+<li><a href="#_install_the_base_packages">Install the base packages</a></li>
+<li><a href="#_configure_fstab_for_partition_auto_mounting">Configure fstab for partition auto-mounting</a></li>
+<li><a href="#_enter_the_freshly_installed_arch">Enter the freshly installed Arch</a></li>
+<li><a href="#_setup_locales_keymaps">Setup locales &amp; keymaps</a>
+<ul class="sectlevel2">
+<li><a href="#_generate_locales">Generate locales</a></li>
+<li><a href="#_configure_locales_for_various_usage">Configure locales for various usage</a></li>
+<li><a href="#_configure_keyboard_layout">Configure keyboard layout</a></li>
+</ul>
+</li>
+<li><a href="#_set_local_time">Set local time</a></li>
+<li><a href="#_user_management">User management</a>
+<ul class="sectlevel2">
+<li><a href="#_set_a_root_password">Set a root password</a></li>
+<li><a href="#_configure_a_normal_non_root_user">Configure a normal non-root user</a></li>
+</ul>
+</li>
+<li><a href="#_network_configuration">Network configuration</a>
+<ul class="sectlevel2">
+<li><a href="#_discover_network_configuration">Discover network configuration</a></li>
+<li><a href="#_verify_which_network_device_is_plugged">Verify which network device is plugged</a></li>
+<li><a href="#_workstation_network_configuration">(workstation) Network configuration</a></li>
+<li><a href="#_laptop_network_configuration">(Laptop) Network configuration</a></li>
+<li><a href="#_enable_dhcp">Enable DHCP</a></li>
+</ul>
+</li>
+<li><a href="#_bootloader_configuration">Bootloader configuration</a>
+<ul class="sectlevel2">
+<li><a href="#_workstation_install_configure_systemd_bootctl">(Workstation) Install &amp; configure systemd-bootctl</a></li>
+<li><a href="#_laptop_install_configure_systemd_bootctl">(Laptop) Install &amp; configure systemd-bootctl</a></li>
+<li><a href="#_test_your_bootloader_setup">Test your bootloader setup</a></li>
+<li><a href="#_create_a_hook_to_update_the_boot_configuration_upon_bootctl_updates">Create a hook to update the boot configuration upon <code>bootctl</code> updates</a></li>
+</ul>
+</li>
+<li><a href="#_exit_reboot">Exit &amp; reboot</a></li>
+<li><a href="#_what_you_got_so_far">What you got so far</a></li>
+<li><a href="#_help_archlinux_doesnt_boot_on_its_own">Help, Archlinux doesn&#8217;t boot on its own !</a></li>
+</ul>
+</div>
+</div>
+<div id="content">
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>This part follows closely the
+<a href="https://wiki.archlinux.org/index.php/Installation_guide">Arch wiki Installation Guide</a>, and covers the parts called <em>Installation</em> <a href="https://wiki.archlinux.org/index.php/Installation_guide#Installation">(link)</a> and <em>Configure the system</em> <a href="https://wiki.archlinux.org/index.php/Installation_guide#Configure_the_system">(link)</a> in the wiki.</p>
+</div>
+<div class="paragraph">
+<p>The goal is to reach a bare Archlinux install booting from the computer hard drive.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_update_pacman_mirror_list">Update pacman mirror list</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>My approach is to use the mirrorlist service to fetch a fresh list of mirrors, relevant for my location. Replace GB and FR by the country codes relevant to you.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">cd /etc/pacman.d
+sudo curl -l "https://www.archlinux.org/mirrorlist/?country=CH&amp;country=FR&amp;protocol=https&amp;ip_version=4&amp;ip_version=6" -o mirrorlist</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>edit the <code>mirrorlist</code> and uncomment the lines (remove the <code>#</code>) in front of a few mirrors. Don&#8217;t worry, we will update the full list later.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_install_the_base_packages">Install the base packages</h2>
+<div class="sectionbody">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">pacstrap /mnt base base-devel dosfstools e2fsprogs linux linux-firmware lshw man-db man-pages vim which zsh</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>dosfstools</code> : userspace utilities for managing vfat (for /boot)</p>
+</li>
+<li>
+<p><code>e2fsprogs</code> : userspace utilities for managing ext4</p>
+</li>
+<li>
+<p><code>ethtool</code> : tool to configure a network card</p>
+</li>
+<li>
+<p><code>linux</code> : the standard kernel</p>
+</li>
+<li>
+<p><code>linux-firmware</code> : binary firmwares likely required by some of your hardware to run (wifi, graphic cards)</p>
+</li>
+<li>
+<p><code>lshw</code> : tool to list network interfaces</p>
+</li>
+<li>
+<p><code>man-db</code> : man pages database and tools</p>
+</li>
+<li>
+<p><code>man-pages</code> : actual man pages</p>
+</li>
+<li>
+<p><code>vim</code> : a text-editor. I kid you not.</p>
+</li>
+<li>
+<p><code>which</code> : executable path locator</p>
+</li>
+<li>
+<p><code>zsh</code> : the Zsh shell</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Why so many things ?
+In order to cater for container installs (that aim to be lightweight), Arch <a href="https://www.archlinux.org/news/base-group-replaced-by-mandatory-base-package-manual-intervention-required/">took the decision</a> to remove a lot of package from <code>base</code>. The above list of packages reflects the latest <a href="https://wiki.archlinux.org/index.php/Talk:Installation_guide">discussions and recommendations</a> on the Arch Wiki. I also added a few utilities that will be needed on this page.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_configure_fstab_for_partition_auto_mounting">Configure fstab for partition auto-mounting</h2>
+<div class="sectionbody">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">genfstab -U -p /mnt &gt;&gt; /mnt/etc/fstab</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>verify that the file contains <code>/</code>, <code>/home</code>, <code>/boot</code> and <code>swap</code></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_enter_the_freshly_installed_arch">Enter the freshly installed Arch</h2>
+<div class="sectionbody">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">arch-chroot /mnt</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_setup_locales_keymaps">Setup locales &amp; keymaps</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Living in Switzerland (CH), I set my locale to fr_CH, except for language where I take en_US. This is a die hard habit from the days where localisation was terrible in anything else than en_US, and also because English is a concise language for UIs.</p>
+</div>
+<div class="sect2">
+<h3 id="_generate_locales">Generate locales</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">vim /etc/locale.gen     <i class="conum" data-value="1"></i><b>(1)</b>
+locale-gen              <i class="conum" data-value="2"></i><b>(2)</b></code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>uncomment en_US.UTF-8 UTF-8</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>Regenerates the locales</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configure_locales_for_various_usage">Configure locales for various usage</h3>
+<div class="sect3">
+<h4 id="_option_1_via_my_dotfiles">Option 1 - Via my dotfiles</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">sudo curl -L "https://gitlab.com/Jubijub/linux-config-files/raw/master/dotfiles/locale.conf" -O</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_option_2_manual_configuration">Option 2 - Manual configuration</h4>
+<div class="paragraph">
+<p>Edit <code>/etc/locale.conf</code> with variables <a href="https://jlk.fjfi.cvut.cz/arch/manpages/man/locale.7.en" class="bare">https://jlk.fjfi.cvut.cz/arch/manpages/man/locale.7.en</a></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">vim /etc/locale.conf</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Update the file as follows :</p>
+</div>
+<div class="listingblock">
+<div class="title">locale.conf</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">LANG=en_US.UTF-8 <i class="conum" data-value="1"></i><b>(1)</b>
+LC_ADDRESS=fr_CH.UTF-8
+LC_COLLATE=C
+LC_CTYPE=fr_CH.UTF-8
+LC_IDENTIFICATION=fr_CH.UTF-8
+LC_MONETARY=fr_CH.UTF-8
+LC_MESSAGES=en_US.UTF-8 <i class="conum" data-value="2"></i><b>(2)</b>
+LC_MEASUREMENT=fr_CH.UTF-8
+LC_NAME=fr_CH.UTF-8
+LC_NUMERIC=fr_CH.UTF-8
+LC_PAPER=fr_CH.UTF-8
+LC_TELEPHONE=fr_CH.UTF-8
+LC_TIME=fr_CH.UTF-8</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>UIs will honour either LANG or LC_MESSAGES to determine which language to display.</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>Because I use a different locale for <code>LC_MESSAGES</code>, I cannot use <code>LC_ALL</code> as it is not possible to override a single LC_ variable when <code>LC_ALL</code> is being used.</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configure_keyboard_layout">Configure keyboard layout</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">sudo echo "KEYMAP=us-acentos" &gt;&gt; vconsole.conf</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_set_local_time">Set local time</h2>
+<div class="sectionbody">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">#timedatectl list-timezones (if you need to list available zones)
+ln -sf /usr/share/zoneinfo/Europe/Zurich /etc/localtime</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_user_management">User management</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_set_a_root_password">Set a root password</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">passwd</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configure_a_normal_non_root_user">Configure a normal non-root user</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">useradd -m -g users -G wheel,storage,power -s /bin/zsh jubi
+passwd jubi
+EDITOR=vim visudo</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>uncomment the line <code>%wheel ALL=(ALL) ALL</code>. Use <kbd>Esc</kbd> <code>/%wheel</code> <kbd>Enter</kbd> to find it.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_network_configuration">Network configuration</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_discover_network_configuration">Discover network configuration</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">sudo pacman -S lshw
+sudo lshw -C network <i class="conum" data-value="1"></i><b>(1)</b>
+sudo ethtool -s &lt;interface&gt;</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td><em>Logical</em> name gives you the network interface name.
+<em>Configuration</em> &gt; <em>Driver</em> gives you the driver name</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_verify_which_network_device_is_plugged">Verify which network device is plugged</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">cat /sys/class/net/&lt;device&gt;/carrier  <i class="conum" data-value="1"></i><b>(1)</b>
+# outputs 1 if plugged, 0 otherwise</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>replace &lt;device&gt; by your device name (eg : enp11s0f0 or eth0)</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_workstation_network_configuration">(workstation) Network configuration</h3>
+<div class="imageblock">
+<div class="content">
+<img src="workstation.png" alt="workstation">
+</div>
+</div>
+<div class="sect3">
+<h4 id="_network_interfaces">Network interfaces</h4>
+<div class="imageblock">
+<div class="content">
+<img src="workstation.png" alt="workstation">
+</div>
+</div>
+<div class="paragraph">
+<p>My Gigabyte X570 Aorus Master exposes 3 interfaces, and the Intel X550-T2 also exposes 2 interfaces.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<caption class="title">Table 1. Network interfaces for the workstation</caption>
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Type</th>
+<th class="tableblock halign-left valign-top">Network interface</th>
+<th class="tableblock halign-left valign-top">Kernel module</th>
+<th class="tableblock halign-left valign-top">Logical name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wifi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Intel Wi_fi 6 AX200</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">iwlwifi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">wlp5s0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wired</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Intel i211 Gigabit</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">igb</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">enp6s0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wired</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Realtek RTL8125 2.5GbE</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">r8169</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">enp7s0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wired</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Intel X550-T2 port #1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ixgbe</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">enp12s0f0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wired</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Intel X550-T2 port #2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ixgbe</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">enp12s0f1</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_set_hostname">Set hostname</h4>
+<div class="imageblock">
+<div class="content">
+<img src="workstation.png" alt="workstation">
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">echo fastlearner &gt; /etc/hostname
+sudo vim /etc/hosts</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">/etc/hosts</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">127.0.0.1	localhost
+::1		    localhost
+127.0.0.1	fastlearner.localdomain	fastlearner</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_advertise_2500mbps_on_intel_x550">Advertise 2500mbps on Intel X550</h4>
+<div class="paragraph">
+<p>The Intel X550 supports 10, 100, 1000, 2500, 5000 and 10000 mbps speeds, yet only advertises 10/100/1000/10000 by default. This results in the default connection speed being only 1000mbps. My router fastest port supports 2500mbps, so I have to configure the card to advertise that speed.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">sudo vim /etc/systemd/system/ethtool@.service</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">/etc/systemd/system/ethtool@.service</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-ini hljs" data-lang="ini">[Unit]
+Description=ethtool configuration to enable 2500mbps speed for the specified card
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/ethtool -s %i  speed 2500 duplex full autoneg on
+Type=oneshot
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">sudo systemctl enable ethtool@enp12s0f0.service
+sudo systemctl enable ethtool@enp12s0f1.service</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_laptop_network_configuration">(Laptop) Network configuration</h3>
+<div class="imageblock">
+<div class="content">
+<img src="laptop.png" alt="laptop">
+</div>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<caption class="title">Table 2. Network interfaces for the workstation</caption>
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Type</th>
+<th class="tableblock halign-left valign-top">Network interface</th>
+<th class="tableblock halign-left valign-top">Kernel module</th>
+<th class="tableblock halign-left valign-top">Logical name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Intel 8265/8275 802.11AC</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wifi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">iwlwifi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">wlp61s0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Intel I219-LM Gigabit</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wired</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">e1000e</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">eno1</p></td>
+</tr>
+</tbody>
+</table>
+<div class="sect3">
+<h4 id="_set_hostname_2">Set hostname</h4>
+<div class="imageblock">
+<div class="content">
+<img src="laptop.png" alt="laptop">
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">echo T480s &gt; /etc/hostname
+sudo vim /etc/hosts             #edit with the lines below
+        127.0.0.1	localhost
+        ::1		    localhost
+        127.0.1.1	T480s.localdomain	T480s</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_enable_dhcp">Enable DHCP</h3>
+<div class="paragraph">
+<p>This assumes you have a router that can provide an IP address for you. I chose NetworkManager as it integrates well with GNOME.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">sudo pacman -Syy networkmanager
+sudo systemctl enable NetworkManager.service</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_bootloader_configuration">Bootloader configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>I chose <code>systemd-bootctl</code> as my bootloader as it is extremely simple to configure, and I don&#8217;t need the power of GRUB or the ability to "rice" my boot menu.
+Bootctl offers a simple list menu in text mode to pick the OS/kernel, and that&#8217;s enough for me.</p>
+</div>
+<div class="sect2">
+<h3 id="_workstation_install_configure_systemd_bootctl">(Workstation) Install &amp; configure systemd-bootctl</h3>
+<div class="imageblock">
+<div class="content">
+<img src="workstation.png" alt="workstation">
+</div>
+</div>
+<div class="sect3">
+<h4 id="_install_amd_microcode">Install AMD microcode</h4>
+<div class="imageblock">
+<div class="content">
+<img src="workstation.png" alt="workstation">
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">sudo pacman -S amd-ucode</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_configure_the_bootloader_systemd_bootctl">Configure the bootloader (systemd-bootctl)</h4>
+<div class="imageblock">
+<div class="content">
+<img src="workstation.png" alt="workstation">
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">bootctl install
+
+sudo vim /boot/loader/entries/arch.conf</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">/boot/loader/entries/arch.conf</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">title Arch Linux
+linux vmlinuz-linux
+initrd /amd-ucode.img
+initrd /initramfs-linux.img
+
+echo "options root=PARTUUID=$(blkid -s PARTUUID -o value /dev/nvme1n1p3) rw" &gt;&gt; /boot/loader/entries/arch.conf <i class="conum" data-value="1"></i><b>(1)</b></code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>/dev/nvme1n1p3 is your / partition</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Verify by typing <code>cat/boot/loader/entries/arch.conf</code> that a new line got added with a proper UUID similar to what blkid outputs (the UUID must match that of the root partition). You can check quickly using <code>lsblk -o name,fstype,parttype,mountpoint,label,size,uuid</code></p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_laptop_install_configure_systemd_bootctl">(Laptop) Install &amp; configure systemd-bootctl</h3>
+<div class="imageblock">
+<div class="content">
+<img src="laptop.png" alt="laptop">
+</div>
+</div>
+<div class="sect3">
+<h4 id="_install_intel_microcode">Install Intel microcode</h4>
+<div class="imageblock">
+<div class="content">
+<img src="laptop.png" alt="laptop">
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">sudo pacman -S intel-ucode</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_configure_the_bootloader_systemd_bootctl_2">Configure the bootloader (systemd-bootctl)</h4>
+<div class="imageblock">
+<div class="content">
+<img src="laptop.png" alt="laptop">
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">bootctl install
+
+sudo vim /boot/loader/entries/arch.conf</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">/boot/loader/entries/arch.conf</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">title Arch Linux
+linux vmlinuz-linux
+initrd /amd-ucode.img
+initrd /initramfs-linux.img
+
+echo "options root=PARTUUID=$(blkid -s PARTUUID -o value /dev/nvme0n1p6) rw" &gt;&gt; /boot/loader/entries/arch.conf <i class="conum" data-value="1"></i><b>(1)</b></code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>/dev/nvme0n1p6 is your / partition</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Verify by typing <code>cat/boot/loader/entries/arch.conf</code> that a new line got added with a proper UUID similar to what blkid outputs (the UUID must match that of the root partition). You can check quickly using <code>lsblk -o name,fstype,parttype,mountpoint,label,size,uuid</code></p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_test_your_bootloader_setup">Test your bootloader setup</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">bootctl update
+bootctl status</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Bootctl will report if the boot loader entry is misconfigured, and will usually give clear pointers. Check that all source, linux, initrd paths start with a <code>/</code>, and that your root= PARTUUID points to your / partition.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_create_a_hook_to_update_the_boot_configuration_upon_bootctl_updates">Create a hook to update the boot configuration upon <code>bootctl</code> updates</h3>
+<div class="sect3">
+<h4 id="_initiate_hooks_folder">Initiate hooks folder</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">sudo mkdir -p /etc/pacman.d/hooks
+cd /etc/pacman.d/hooks</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_option_1_via_my_dotfiles_2">Option 1 - Via my dotfiles</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">sudo curl -L "https://gitlab.com/Jubijub/linux-config-files/raw/master/dotfiles/hooks/systemd-boot.hook" -O</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_option_2_manual_update">Option 2 - Manual update</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">sudo vim systemd-boot.hook</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Update the file as follows:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-ini hljs" data-lang="ini">[Trigger]
+Type = Package
+Operation = Upgrade
+Target = systemd
+
+[Action]
+Description = Updating systemd-boot
+When = PostTransaction
+Exec = /usr/bin/bootctl update</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_exit_reboot">Exit &amp; reboot</h2>
+<div class="sectionbody">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">exit <i class="conum" data-value="1"></i><b>(1)</b>
+umount -R /mnt            <i class="conum" data-value="2"></i><b>(2)</b>
+sudo reboot</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>exits arch-chroot mode</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>there should be no error</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_what_you_got_so_far">What you got so far</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>We now have a bare Archlinux install that can boot on its own.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_help_archlinux_doesnt_boot_on_its_own">Help, Archlinux doesn&#8217;t boot on its own !</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>Boot again on the Archlinux USB key</p>
+</li>
+<li>
+<p>Follow the <em>Mount the filesystem</em> from 3.Pre-installation to remount the main partitions in <code>/mnt</code>.</p>
+</li>
+<li>
+<p><code>arch-chroot /mnt</code></p>
+</li>
+<li>
+<p>Check each of the steps of this page, verify that your files are similar (my most common culprit is careless setup of bootctl)</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<div id="footer-text">
+Last updated 2020-12-29 19:26:28 +0100
+</div>
+</div>
+<script src="highlight/highlight.min.js"></script>
+<script>
+if (!hljs.initHighlighting.called) {
+  hljs.initHighlighting.called = true
+  ;[].slice.call(document.querySelectorAll('pre.highlight > code')).forEach(function (el) { hljs.highlightBlock(el) })
+}
+</script>
+</body>
+</html>

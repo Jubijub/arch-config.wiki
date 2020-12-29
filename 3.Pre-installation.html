@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.12">
+<meta name="author" content="Julien Chappuis">
+<title>Pre-installation</title>
+<style>
+/* Asciidoctor default stylesheet | MIT License | https://asciidoctor.org */
+
+@import url(//fonts.googleapis.com/css?family=Noto+Sans);
+@import url(https://cdn.jsdelivr.net/gh/asciidoctor/asciidoctor@2.0/data/stylesheets/asciidoctor-default.css); /* Default asciidoc style framework - important */
+
+/* CUSTOMISATIONS */
+/* Change the values in root for quick customisation. If you want even more fine grain... venture further. */
+:root{
+--maincolor:#282c34;
+--primarycolor:#f39c12;
+--secondarycolor:#03a9f4;
+--tertiarycolor:#4db6ac;
+--sidebarbackground:#21252b;
+--linkcolor:#f44336;
+--linkcoloralternate:#ff9800;
+--white:#FFFFFF;
+}
+
+/* Text styles */
+
+body{font-family: "Noto Sans",sans-serif;background-color: var(--maincolor);color:var(--white);}
+
+h1{color:var(--primarycolor) !important;font-family:"Noto Sans",sans-serif;}
+h2,h3,h4,h5,h6{color:var(--secondarycolor) !important;font-family:"Noto Sans",sans-serif;}
+.title{color:var(--white) !important;font-family:"Noto Sans",sans-serif;font-style: normal; font-weight: normal;}
+p{font-family: "Noto Sans",sans-serif ! important}
+#toc.toc2 a:link{color:var(--linkcolor);}
+blockquote{color:var(--tertiarycolor) !important}
+.quoteblock{color:var(--white)}
+code{color:var(--linkcoloralternate);background-color: var(--sidebarbackground) !important}
+
+
+/* Table styles */
+th{background-color: var(--maincolor);color:var(--white) !important;}
+td{background-color: var(--maincolor);color: var(--linkcoloralternate) !important}
+
+
+#toc.toc2{background-color:var(--sidebarbackground);}
+#toctitle{color:var(--white);}
+
+/* Responsiveness fixes */
+video {
+  max-width: 100%;
+}
+
+@media all and (max-width: 600px) {
+  table {
+    width: 55vw!important;
+    font-size: 3vw;
+  }
+}
+
+.exampleblock > .content {
+  background-color: var(--maincolor);
+}
+
+a {
+  color: var(--secondarycolor);
+}
+
+.admonitionblock td.icon .icon-tip::before {
+  text-shadow: none;
+  color: var(--white);
+}
+.admonitionblock td.icon .icon-note::before {
+  color: var(--tertiarycolor);
+}
+.admonitionblock td.icon .icon-important::before {
+  color: var(--linkcolor);
+}
+/*.admonitionblock td.icon .icon-caution::before {
+  color: var(--linkcoloralternate);
+}*/
+.admonitionblock td.icon .icon-warning::before {
+  color: var(--primarycolor);
+}
+
+#preamble > .sectionbody > .paragraph:first-of-type p {
+  color: var(--white);
+}
+
+.quoteblock blockquote::before {
+  color: var(--primarycolor);
+}
+.quoteblock .attribution cite, .verseblock .attribution cite {
+  color: var(--white);
+}
+.verseblock pre {
+  color: var(--white);
+}
+.quoteblock blockquote, .quoteblock blockquote p {
+  color: var(--white);
+}
+
+.sidebarblock {
+  background: var(--sidebarbackground);
+}
+.literalblock pre, .listingblock pre:not(.highlight), .listingblock pre[class="highlight"], .listingblock pre[class^="highlight "], .listingblock pre.CodeRay, .listingblock pre.prettyprint {
+  background: var(--sidebarbackground);
+  color: var(--white);
+}
+
+#header .details {
+  color: var(--white);
+}
+#header .details span.email a {
+  color: var(--linkcoloralternate);
+}
+
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="highlight/styles/github.min.css">
+</head>
+<body class="article toc2 toc-left">
+<div id="header">
+<h1>Pre-installation</h1>
+<div class="details">
+<span id="author" class="author">Julien Chappuis</span><br>
+<span id="email" class="email"><a href="mailto:jubijub@gmail.com">jubijub@gmail.com</a></span><br>
+</div>
+<div id="toc" class="toc2">
+<div id="toctitle">Table of Contents</div>
+<ul class="sectlevel1">
+<li><a href="#_keyboard">Keyboard</a></li>
+<li><a href="#_verify_that_the_pc_booted_in_efi_mode">Verify that the PC booted in EFI mode</a></li>
+<li><a href="#_laptop_connect_to_the_wireless_network">(Laptop) Connect to the wireless network</a></li>
+<li><a href="#_verify_that_internet_works">Verify that internet works</a></li>
+<li><a href="#_set_the_timezone">Set the timezone</a></li>
+<li><a href="#_disk_partitioning">Disk partitioning</a>
+<ul class="sectlevel2">
+<li><a href="#_references">References</a></li>
+<li><a href="#_workstation_dual_drive_setup">Workstation - dual drive setup</a></li>
+<li><a href="#_laptop_dual_boot">(Laptop) Dual boot</a></li>
+</ul>
+</li>
+<li><a href="#_what_you_got_so_far">What you got so far</a></li>
+</ul>
+</div>
+</div>
+<div id="content">
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>This part follows closely the <a href="https://wiki.archlinux.org/index.php/Installation_guide">Arch wiki Installation Guide</a>, and covers the part called <em>Pre-installation</em> <a href="https://wiki.archlinux.org/index.php/Installation_guide#Pre-installation">link</a> in the wiki.</p>
+</div>
+<div class="paragraph">
+<p>The goal is to have an Arch setup environment properly configured to execute the installation.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_keyboard">Keyboard</h2>
+<div class="sectionbody">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">ls /usr/share/kbd/keymaps/**/*.map.gz  <i class="conum" data-value="1"></i><b>(1)</b>
+loadkeys us-acentos.map.gz <i class="conum" data-value="2"></i><b>(2)</b></code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>lists all possible keymap values</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>I configure all my QWERTY keyboards as US-International with dead keys to enable easy en/fr typing</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_verify_that_the_pc_booted_in_efi_mode">Verify that the PC booted in EFI mode</h2>
+<div class="sectionbody">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">efivar -l <i class="conum" data-value="1"></i><b>(1)</b></code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>should output a lot of EFI variables</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_laptop_connect_to_the_wireless_network">(Laptop) Connect to the wireless network</h2>
+<div class="sectionbody">
+<div class="imageblock">
+<div class="content">
+<img src="laptop.png" alt="laptop">
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">wifi-menu</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>confirm the name of the profile</p>
+</li>
+<li>
+<p>select the wifi network</p>
+</li>
+<li>
+<p>type the wifi password</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_verify_that_internet_works">Verify that internet works</h2>
+<div class="sectionbody">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">ping -c 3 www.google.com</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_set_the_timezone">Set the timezone</h2>
+<div class="sectionbody">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">timedatectl set-ntp true
+timedatectl list-timezones | grep &lt;city&gt;  <i class="conum" data-value="1"></i><b>(1)</b>
+timedatectl set-timezone Europe/Zurich   <i class="conum" data-value="2"></i><b>(2)</b>
+timedatectl status</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>find the timezone for your &lt;city&gt;</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>Grüezi mitenand! 🇨🇭</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_disk_partitioning">Disk partitioning</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>It is always assumed that Windows has been installed before Linux.</p>
+</div>
+<div class="sect2">
+<h3 id="_references">References</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Linux EFI partition size recommendation (<a href="https://www.ctrl.blog/entry/esp-size-guide.html">ESP size guide</a>)</p>
+</li>
+<li>
+<p>Windows (<a href="https://docs.microsoft.com/en-us/windows-hardware/manufacture/desktop/configure-uefigpt-based-hard-drive-partitions">UEFI/GPT-based hard drive partition</a>)</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_workstation_dual_drive_setup">Workstation - dual drive setup</h3>
+<div class="imageblock">
+<div class="content">
+<img src="workstation.png" alt="workstation">
+</div>
+</div>
+<div class="paragraph">
+<p>In this setup, the OS selection is done at boot time via the EFI bios :  <kbd>F8</kbd> during startup, and selecting the right disk. This is thus a dual bootloader dual boot. This setup prevents any OS from messing up with the other one (I am looking at you Windows 10).</p>
+</div>
+<div class="sect3">
+<h4 id="_list_of_drives_on_my_workstation">List of drives on my workstation</h4>
+<div class="imageblock">
+<div class="content">
+<img src="workstation.png" alt="workstation">
+</div>
+</div>
+<table class="tableblock frame-all grid-rows stripes-even stretch">
+<caption class="title">Table 1. Table List of drives</caption>
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.667%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Capacity</th>
+<th class="tableblock halign-left valign-top">Model</th>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Device path</th>
+<th class="tableblock halign-left valign-top">OS</th>
+<th class="tableblock halign-left valign-top">Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">931.51 GiB</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Crucial SSD MX200 1TiB SATA</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Disk 1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/dev/sda</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Windows</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Data</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">931.51 GiB</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Samsung SSD 860 EVO 1TiB SATA</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Disk 2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/dev/sdb</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Windows</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Video</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">953.87 GiB</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Samsung SSD 850 Pro 1TiB SATA</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Disk 3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/dev/sdc</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Linux</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/data</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">931.50 GiB</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Western Digital Black SN850 1TiB M2.2280 NVME</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Disk 4</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/dev/nvme1n1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Windows</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">OS</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">931.50 GiB</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Samsung SSD 960 EVO 1TiB M2.2280 NVME</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Disk 5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/dev/nvme1n1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Linux</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">OS + home</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_partition_tables">Partition tables</h4>
+<div class="imageblock">
+<div class="content">
+<img src="workstation.png" alt="workstation">
+</div>
+</div>
+<div class="paragraph">
+<p>My workstation has 64GiB of ram, so I am using 64GiB of swap size. This is probably overkill :smiley:</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<caption class="title">Table 2. Partition table for the main Arch drive</caption>
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Linux Path</th>
+<th class="tableblock halign-left valign-top">Size</th>
+<th class="tableblock halign-left valign-top">Type</th>
+<th class="tableblock halign-left valign-top">Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/dev/nvme1n1p1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">550MiB</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EFI System - ef00</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/boot</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/dev/nvme1n1p2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">64GiB</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Linux Swap - 8200</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">swap</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/dev/nvme1n1p3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">64GiB</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Linux Filesystem - 8300</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/dev/nvme1n1p4</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">* (~800GiB)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Linux Filesystem - 8300</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/home</p></td>
+</tr>
+</tbody>
+</table>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<caption class="title">Table 3. Partition table for the "data" drive</caption>
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Linux Path</th>
+<th class="tableblock halign-left valign-top">Size</th>
+<th class="tableblock halign-left valign-top">Type</th>
+<th class="tableblock halign-left valign-top">Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/dev/sdc1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">* (~953GiB)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EFI System - ef00</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/data</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_check_current_disks_and_partitions">Check current disks and partitions</h4>
+<div class="imageblock">
+<div class="content">
+<img src="workstation.png" alt="workstation">
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">lsblk <i class="conum" data-value="1"></i><b>(1)</b>
+fdisk -l <i class="conum" data-value="2"></i><b>(2)</b></code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>shows an overview as a tree</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>shows a high level partition table for each disk</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_create_the_partitions_for_the_main_arch_drive">Create the partitions for the main Arch drive</h4>
+<div class="imageblock">
+<div class="content">
+<img src="workstation.png" alt="workstation">
+</div>
+</div>
+<div class="sect4">
+<h5 id="_wipe_existing_partitions_for_the_main_arch_drive">Wipe existing partitions for the main Arch drive</h5>
+<div class="imageblock">
+<div class="content">
+<img src="workstation.png" alt="workstation">
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">gdisk /dev/nvme0n1</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><kbd>X</kbd> then <kbd>Z</kbd> then confirm with <kbd>Y</kbd>, <kbd>Y</kbd></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_setup_the_new_partition_table_structure_for_the_main_arch_drive">Setup the new partition table structure for the main Arch drive</h4>
+<div class="imageblock">
+<div class="content">
+<img src="workstation.png" alt="workstation">
+</div>
+</div>
+<div class="paragraph">
+<p>This follows exactly the partition structure given in the tables above.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">cgdisk /dev/nvme0n1</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Confirm warning with <kbd>Enter</kbd></p>
+</li>
+<li>
+<p>Create boot partition (<code>/dev/nvme1n1p1</code>)</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Select free space, choose <b class="menuref">new</b>  option</p>
+</li>
+<li>
+<p><kbd>Enter</kbd> (to set first sector)</p>
+</li>
+<li>
+<p><code>550M</code> (for end sector)</p>
+</li>
+<li>
+<p><code>ef00</code> (partition type = EFI system)</p>
+</li>
+<li>
+<p><code>boot</code> (partition name)</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>Create swap partition (<code>/dev/nvme1n1p2</code>)</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Select free space (the large one), choose <b class="menuref">new</b> option</p>
+</li>
+<li>
+<p><code>-64G</code> (to set first sector, starting from the end)</p>
+</li>
+<li>
+<p><kbd>Enter</kbd> (default value for end sector)</p>
+</li>
+<li>
+<p><code>8200</code> (partition type = Linux swap 8200)</p>
+</li>
+<li>
+<p><code>swap</code> (partition name)</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>Create root partition (<code>/dev/nvme1n1p3</code>)</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Select free space (the large one), choose <b class="menuref">new</b>  option</p>
+</li>
+<li>
+<p><kbd>Enter</kbd> (to set first sector)</p>
+</li>
+<li>
+<p><code>64G</code> (default value for end sector)</p>
+</li>
+<li>
+<p><kbd>Enter</kbd> (partition type = Linux Filesystem 8300)</p>
+</li>
+<li>
+<p><code>root</code> (partition name)</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>Create home partition (<code>/dev/nvme1n1p4</code>)</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Select free space (the large one), choose <b class="menuref">new</b>  option</p>
+</li>
+<li>
+<p><kbd>Enter</kbd> (to set first sector)</p>
+</li>
+<li>
+<p><kbd>Enter</kbd> (default value for end sector)</p>
+</li>
+<li>
+<p><kbd>Enter</kbd> (partition type = Linux Filesystem 8300)</p>
+</li>
+<li>
+<p>Home (partition name)</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>Select <b class="menuref">write</b></p>
+</li>
+<li>
+<p>Confirm by typing <code>yes</code></p>
+</li>
+<li>
+<p>Select <b class="menuref">quit</b></p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_create_the_partitions_for_the_data_drive">Create the partitions for the data drive</h4>
+<div class="imageblock">
+<div class="content">
+<img src="workstation.png" alt="workstation">
+</div>
+</div>
+<div class="paragraph">
+<p>I have multiple SSDs in the workstation, so I dedicate one to Linux data. If you don&#8217;t you can skip this section.</p>
+</div>
+<div class="sect4">
+<h5 id="_wipe_existing_partitions_from_the_data_drive">Wipe existing partitions from the data drive</h5>
+<div class="imageblock">
+<div class="content">
+<img src="workstation.png" alt="workstation">
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">gdisk /dev/sda</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><kbd>X</kbd> then <kbd>Z</kbd> then confirm with <kbd>Y</kbd>, <kbd>Y</kbd></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_setup_the_new_partition_table_structure_for_the_data_drive">Setup the new partition table structure for the data drive</h4>
+<div class="imageblock">
+<div class="content">
+<img src="workstation.png" alt="workstation">
+</div>
+</div>
+<div class="paragraph">
+<p>This follows exactly the partition structure given in the tables above.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">cgdisk /dev/sda</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Confirm warning with <kbd>Enter</kbd></p>
+</li>
+<li>
+<p>Create data partition (<code>/dev/sdb1</code>)</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Select free space (the large one), choose <code>[new]</code> option</p>
+</li>
+<li>
+<p><kbd>Enter</kbd> (to set first sector)</p>
+</li>
+<li>
+<p><kbd>Enter</kbd> (default value for end sector)</p>
+</li>
+<li>
+<p><kbd>Enter</kbd> (partition type = Linux Filesystem 8300)</p>
+</li>
+<li>
+<p><code>Data</code> (partition name)</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>Select <code>[write]</code></p>
+</li>
+<li>
+<p>Confirm by typing <code>yes</code></p>
+</li>
+<li>
+<p>Select <code>[Quit]</code></p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_format_the_partitions">Format the partitions</h4>
+<div class="imageblock">
+<div class="content">
+<img src="workstation.png" alt="workstation">
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">mkfs.fat -F32 /dev/nvme1n1p1 <i class="conum" data-value="1"></i><b>(1)</b>
+mkfs.ext4 /dev/nvme1n1p3 -L ArchLinux <i class="conum" data-value="2"></i><b>(2)</b>
+mkfs.ext4 /dev/nvme1n1p4 -L JubiHome <i class="conum" data-value="3"></i><b>(3)</b>
+mkfs.ext4 /dev/sdb1 -L JubiData <i class="conum" data-value="4"></i><b>(4)</b>
+mkswap /dev/nvme1n1p2 -L Swap <i class="conum" data-value="5"></i><b>(5)</b>
+swapon /dev/nvme1n1p2 <i class="conum" data-value="6"></i><b>(6)</b></code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>formats /boot</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>formats /</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="3"></i><b>3</b></td>
+<td>formats /home</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="4"></i><b>4</b></td>
+<td>formats /data</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="5"></i><b>5</b></td>
+<td>declares /swap</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="6"></i><b>6</b></td>
+<td>enables swapping</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_verify_that_the_partitions_are_ok">Verify that the partitions are OK</h4>
+<div class="imageblock">
+<div class="content">
+<img src="workstation.png" alt="workstation">
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">lsblk -o name,fstype,parttype,mountpoint,label,size,uuid</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Standard Linux partition should have parttype <code>0FC63DAF-8483-4772-8E79-3D69D8477DE4</code></p>
+</li>
+<li>
+<p>Swap Linux partition should have parttype <code>0657FD6D-A4AB-43C4-84E5-0933C84B4F4F</code></p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_mount_the_filesystem">Mount the filesystem</h4>
+<div class="imageblock">
+<div class="content">
+<img src="workstation.png" alt="workstation">
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">mount /dev/nvme1n1p3 /mnt <i class="conum" data-value="1"></i><b>(1)</b>
+mkdir /mnt/home <i class="conum" data-value="2"></i><b>(2)</b>
+mount /dev/nvme1n1p4 /mnt/home
+mkdir /mnt/data <i class="conum" data-value="3"></i><b>(3)</b>
+mount /dev/sdc1 /mnt/data
+mkdir /mnt/boot <i class="conum" data-value="4"></i><b>(4)</b>
+mount /dev/nvme1n1p1 /mnt/boot</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>Mount /</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>creates the <code>home</code> mounting point and mounts /home</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="3"></i><b>3</b></td>
+<td>creates the <code>data</code> mounting point and mounts /data</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="4"></i><b>4</b></td>
+<td>creates the <code>boot</code> mounting point and mounts /boot</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_laptop_dual_boot">(Laptop) Dual boot</h3>
+<div class="imageblock">
+<div class="content">
+<img src="laptop.png" alt="laptop">
+</div>
+</div>
+<div class="paragraph">
+<p>This is a traditional dual boot on one single drive. The linux bootloader offers the OS selection at boot time, and the <code>/boot</code> partition is shared between Linux and Windows.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+Windows has to be installed first.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+By default windows boot size is 100mb, which is enough for one linux kernel. You can work around this at Windows setup time by using <code>diskpart</code> to delete the boot partition and create a larger one instead.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_list_of_drives_on_my_laptop">List of drives on my laptop</h4>
+<div class="imageblock">
+<div class="content">
+<img src="laptop.png" alt="laptop">
+</div>
+</div>
+<table class="tableblock frame-all grid-rows stripes-even stretch">
+<caption class="title">Table 4. Table List of drives</caption>
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.667%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Capacity</th>
+<th class="tableblock halign-left valign-top">Model</th>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Device path</th>
+<th class="tableblock halign-left valign-top">OS</th>
+<th class="tableblock halign-left valign-top">Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">477 GiB</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Samsung PM981 SSD 512 GiB NVME</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Disk 0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/dev/nvme0n1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Windows + Linux</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/ + C:</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_partition_table_t480s_for_the_main_drive">Partition table (T480s) for the main drive</h4>
+<div class="imageblock">
+<div class="content">
+<img src="laptop.png" alt="laptop">
+</div>
+</div>
+<div class="paragraph">
+<p>My laptop has 16GiB of ram, so I am also using 16GiB of swap.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<caption class="title">Table 5. Partition table for the main Arch drive</caption>
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Linux Path</th>
+<th class="tableblock halign-left valign-top">Size</th>
+<th class="tableblock halign-left valign-top">Type</th>
+<th class="tableblock halign-left valign-top">Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/dev/nvme0n1p1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">499MiB</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Windows recovery environment</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/dev/nvme0n1p2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">550MiB</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EFI System partition   (ef00)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/boot</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/dev/nvme0n1p3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">16MiB</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Windows reserved</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/dev/nvme0n1p4</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">194.7GiB</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Microsoft basic data</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C: (Windows 10)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/dev/nvme0n1p5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">16GiB</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Linux Swap 8200</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/swap</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/dev/nvme0n1p6</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">50GiB</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Linux Filesystem (8300)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/dev/nvme0n1p7</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">*</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Linux Filesystem (8300)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/home</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+the standard EFI partition created by windows is usually 100MiB. I configured it to be 550MiB during the Windows setup.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_check_current_disks_and_partitions_t480s">Check current disks and partitions (T480s)</h4>
+<div class="imageblock">
+<div class="content">
+<img src="laptop.png" alt="laptop">
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">lsblk       <i class="conum" data-value="1"></i><b>(1)</b>
+fdisk -l    <i class="conum" data-value="2"></i><b>(2)</b></code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>shows an overview as a tree</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>shows a high level partition table for each disk</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_create_the_partitions_for_the_main_drive">Create the partitions for the main drive</h4>
+<div class="imageblock">
+<div class="content">
+<img src="laptop.png" alt="laptop">
+</div>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+Do not wipe the partitions or you will delete Windows
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_setup_the_new_partition_table_structure_for_the_main_drive">Setup the new partition table structure for the main drive</h4>
+<div class="imageblock">
+<div class="content">
+<img src="laptop.png" alt="laptop">
+</div>
+</div>
+<div class="paragraph">
+<p>This follows exactly the partition structure given in the tables above.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">cgdisk /dev/nvme0n1</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The Windows partition structure will appear, leave it alone.</p>
+</li>
+<li>
+<p>Create swap partition (<code>/dev/nvme0n1p5</code>)</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Select free space (the large one), choose <code>[new]</code> option</p>
+</li>
+<li>
+<p><code>-16GiB</code> (to set first sector, from the end of the drive)</p>
+</li>
+<li>
+<p><strong>[Enter]</strong> (default value for end sector)</p>
+</li>
+<li>
+<p><code>8200</code> (partition type = Linux swap 8200)</p>
+</li>
+<li>
+<p><code>swap</code> (partition name)</p>
+</li>
+<li>
+<p>The partition will appear at the end of the list</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>Create root partition (<code>/dev/nvme0n1p6</code>)</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Select free space (the large one), choose <code>[new]</code> option</p>
+</li>
+<li>
+<p><strong>[Enter]</strong> (to set first sector)</p>
+</li>
+<li>
+<p><code>50GiB</code> (default value for end sector)</p>
+</li>
+<li>
+<p><strong>[Enter]</strong> (partition type = Linux Filesystem 8300)</p>
+</li>
+<li>
+<p><code>root</code> (partition name)</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>Create home partition (<code>/dev/nvme0n1p7</code>)</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Select free space (the large one), choose <code>[new]</code> option</p>
+</li>
+<li>
+<p><strong>[Enter]</strong> (to set first sector)</p>
+</li>
+<li>
+<p><strong>[Enter]</strong> (default value for end sector to use the*remaining size of the disk)</p>
+</li>
+<li>
+<p><strong>[Enter]</strong>(partition type = Linux Filesystem 8300)</p>
+</li>
+<li>
+<p><code>home</code> (partition name)</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>Select <code>[write]</code></p>
+</li>
+<li>
+<p>Confirm by typing <code>yes</code></p>
+</li>
+<li>
+<p>Select <code>[Quit]</code></p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_format_the_partitions_2">Format the partitions</h4>
+<div class="imageblock">
+<div class="content">
+<img src="laptop.png" alt="laptop">
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">mkfs.ext4 /dev/nvme0n1p6 -L ArchLinux       <i class="conum" data-value="1"></i><b>(1)</b>
+mkfs.ext4 /dev/nvme0n1p7 -L JubiHome        <i class="conum" data-value="2"></i><b>(2)</b>
+mkswap /dev/nvme0n1p5 -L Swap               <i class="conum" data-value="3"></i><b>(3)</b>
+swapon /dev/nvme0n1p5                       <i class="conum" data-value="4"></i><b>(4)</b></code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>formats /</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>formats /home</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="3"></i><b>3</b></td>
+<td>declares /swap</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="4"></i><b>4</b></td>
+<td>enables swapping</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_verify_that_the_partitions_are_ok_2">Verify that the partitions are OK</h4>
+<div class="imageblock">
+<div class="content">
+<img src="laptop.png" alt="laptop">
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">lsblk -o name,fstype,parttype,mountpoint,label,size,uuid</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Standard Linux partition should have parttype <code>0FC63DAF-8483-4772-8E79-3D69D8477DE4</code></p>
+</li>
+<li>
+<p>Swap Linux partition should have parttype <code>0657FD6D-A4AB-43C4-84E5-0933C84B4F4F</code></p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_mount_the_filesystem_2">Mount the filesystem</h4>
+<div class="imageblock">
+<div class="content">
+<img src="laptop.png" alt="laptop">
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">mount /dev/nvme0n1p6 /mnt <i class="conum" data-value="1"></i><b>(1)</b>
+mkdir /mnt/home <i class="conum" data-value="2"></i><b>(2)</b>
+mount /dev/nvme0n1p7 /mnt/home
+mkdir /mnt/boot <i class="conum" data-value="3"></i><b>(3)</b>
+mount /dev/nvme0n1p2 /mnt/boot</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>Mount /</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>creates the <code>home</code> mounting point and mounts /home</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="3"></i><b>3</b></td>
+<td>creates the <code>boot</code> mounting point and mounts /boot
+<div class="ulist">
+<ul>
+<li>
+<p>Verify that <code>/mnt/boot</code> contains a folder called <code>EFI</code> (this is the pre-existing Windows bootloader)</p>
+</li>
+</ul>
+</div></td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_what_you_got_so_far">What you got so far</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Your hardrives are ready for Arch linux installation, which we will cover next.</p>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<div id="footer-text">
+Last updated 2020-12-29 18:06:43 +0100
+</div>
+</div>
+<script src="highlight/highlight.min.js"></script>
+<script>
+if (!hljs.initHighlighting.called) {
+  hljs.initHighlighting.called = true
+  ;[].slice.call(document.querySelectorAll('pre.highlight > code')).forEach(function (el) { hljs.highlightBlock(el) })
+}
+</script>
+</body>
+</html>

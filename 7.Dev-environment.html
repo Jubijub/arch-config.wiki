@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.12">
+<title>Introduction</title>
+<style>
+/* Asciidoctor default stylesheet | MIT License | https://asciidoctor.org */
+
+@import url(//fonts.googleapis.com/css?family=Noto+Sans);
+@import url(https://cdn.jsdelivr.net/gh/asciidoctor/asciidoctor@2.0/data/stylesheets/asciidoctor-default.css); /* Default asciidoc style framework - important */
+
+/* CUSTOMISATIONS */
+/* Change the values in root for quick customisation. If you want even more fine grain... venture further. */
+:root{
+--maincolor:#282c34;
+--primarycolor:#f39c12;
+--secondarycolor:#03a9f4;
+--tertiarycolor:#4db6ac;
+--sidebarbackground:#21252b;
+--linkcolor:#f44336;
+--linkcoloralternate:#ff9800;
+--white:#FFFFFF;
+}
+
+/* Text styles */
+
+body{font-family: "Noto Sans",sans-serif;background-color: var(--maincolor);color:var(--white);}
+
+h1{color:var(--primarycolor) !important;font-family:"Noto Sans",sans-serif;}
+h2,h3,h4,h5,h6{color:var(--secondarycolor) !important;font-family:"Noto Sans",sans-serif;}
+.title{color:var(--white) !important;font-family:"Noto Sans",sans-serif;font-style: normal; font-weight: normal;}
+p{font-family: "Noto Sans",sans-serif ! important}
+#toc.toc2 a:link{color:var(--linkcolor);}
+blockquote{color:var(--tertiarycolor) !important}
+.quoteblock{color:var(--white)}
+code{color:var(--linkcoloralternate);background-color: var(--sidebarbackground) !important}
+
+
+/* Table styles */
+th{background-color: var(--maincolor);color:var(--white) !important;}
+td{background-color: var(--maincolor);color: var(--linkcoloralternate) !important}
+
+
+#toc.toc2{background-color:var(--sidebarbackground);}
+#toctitle{color:var(--white);}
+
+/* Responsiveness fixes */
+video {
+  max-width: 100%;
+}
+
+@media all and (max-width: 600px) {
+  table {
+    width: 55vw!important;
+    font-size: 3vw;
+  }
+}
+
+.exampleblock > .content {
+  background-color: var(--maincolor);
+}
+
+a {
+  color: var(--secondarycolor);
+}
+
+.admonitionblock td.icon .icon-tip::before {
+  text-shadow: none;
+  color: var(--white);
+}
+.admonitionblock td.icon .icon-note::before {
+  color: var(--tertiarycolor);
+}
+.admonitionblock td.icon .icon-important::before {
+  color: var(--linkcolor);
+}
+/*.admonitionblock td.icon .icon-caution::before {
+  color: var(--linkcoloralternate);
+}*/
+.admonitionblock td.icon .icon-warning::before {
+  color: var(--primarycolor);
+}
+
+#preamble > .sectionbody > .paragraph:first-of-type p {
+  color: var(--white);
+}
+
+.quoteblock blockquote::before {
+  color: var(--primarycolor);
+}
+.quoteblock .attribution cite, .verseblock .attribution cite {
+  color: var(--white);
+}
+.verseblock pre {
+  color: var(--white);
+}
+.quoteblock blockquote, .quoteblock blockquote p {
+  color: var(--white);
+}
+
+.sidebarblock {
+  background: var(--sidebarbackground);
+}
+.literalblock pre, .listingblock pre:not(.highlight), .listingblock pre[class="highlight"], .listingblock pre[class^="highlight "], .listingblock pre.CodeRay, .listingblock pre.prettyprint {
+  background: var(--sidebarbackground);
+  color: var(--white);
+}
+
+#header .details {
+  color: var(--white);
+}
+#header .details span.email a {
+  color: var(--linkcoloralternate);
+}
+
+</style>
+</head>
+<body class="article">
+<div id="header">
+<h1>Introduction</h1>
+</div>
+<div id="content">
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>The goal is to reach a fully development environment including code editors, IDEs  and main dev libraries.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_yubikey">Yubikey</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><strong>FIXME</strong> : this section covers how to use the U2F mode (touching the key when required for 2FA), but no fancy things such as gpg key storage, etc&#8230;&#8203; Maybe later.</p>
+</div>
+<div class="sect2">
+<h3 id="_reference">Reference</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>[GitHub Yubikey guide](<a href="https://github.com/drduh/YubiKey-Guide" class="bare">https://github.com/drduh/YubiKey-Guide</a>)</p>
+</li>
+<li>
+<p>[Linode 2FA Yubikey guide](<a href="https://www.linode.com/docs/security/authentication/how-to-use-yubikey-for-two-factor-ssh-authentication/" class="bare">https://www.linode.com/docs/security/authentication/how-to-use-yubikey-for-two-factor-ssh-authentication/</a>)</p>
+</li>
+<li>
+<p>[GPG/SSH with Yubikey 5](<a href="https://zeos.ca/post/2018/gpg-yubikey5/" class="bare">https://zeos.ca/post/2018/gpg-yubikey5/</a>) : updated version of the two guides below, for Yubikey 5</p>
+</li>
+<li>
+<p>[gnuPG with Yubikey guide](<a href="https://github.com/drduh/YubiKey-Guide" class="bare">https://github.com/drduh/YubiKey-Guide</a>) - Super long and comprehensive guide</p>
+</li>
+<li>
+<p>[Ageis guide](<a href="https://gist.github.com/ageis/5b095b50b9ae6b0aa9bf" class="bare">https://gist.github.com/ageis/5b095b50b9ae6b0aa9bf</a>) - other good article covering all the cases</p>
+</li>
+<li>
+<p>[PGP and SSH key on a Yubikey Neo](<a href="https://www.esev.com/blog/post/2015-01-pgp-ssh-key-on-yubikey-neo/" class="bare">https://www.esev.com/blog/post/2015-01-pgp-ssh-key-on-yubikey-neo/</a>) - from 2015, complete view of the process</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_enable_u2f_mode">Enable U2F mode</h3>
+<div class="paragraph">
+<p>This enables Chrome and other apps to access key touches for 2FA.</p>
+</div>
+<div class="sect3">
+<h4 id="_reference_2">Reference</h4>
+<div class="ulist">
+<ul>
+<li>
+<p>[Yubico U2F with Linux guide](<a href="https://support.yubico.com/support/solutions/articles/15000006449-using-your-u2f-yubikey-with-linux" class="bare">https://support.yubico.com/support/solutions/articles/15000006449-using-your-u2f-yubikey-with-linux</a>)</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_u2f_configuration">U2F configuration</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">cd /etc/udev/rules.d/
+curl -L https://raw.githubusercontent.com/Yubico/libu2f-host/master/70-u2f.rules -O</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Restart for it to take effect</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_install_required_packages">Install required packages</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">yay –S yubico-pam yubikey-manager yubikey-manager-qt yubikey-personalization yubikey-personalization-gui   #installs PAM module + ykman client/GUI + personalization GUI)
+yay - S acsccid                         #enables python to recognize the USB key)</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configure_the_services">Configure the services</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">sudo systemctl enable pcscd.service
+sudo systemctl start pcscd.service</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_create_user_key_mapping_file">Create user-key mapping file</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>touch your key while plugged : it will output its OTP in the terminal</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">sudo vim /etc/yubikey_mappings</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Edit the file as follows :</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">[User]:[12 first characters of Yubikey OTP]</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configure_pam_module">Configure PAM module</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">sudo vim /etc/pam.d/sshd</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Add to the file :</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">auth sufficient pam_yubico.so id=[Your API Client ID] authfile=/etc/yubikey_mappings</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_java">Java</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_reference_3">Reference</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>[ArchLinux Wiki on OpenJDK](<a href="https://wiki.archlinux.org/index.php/java#OpenJDK" class="bare">https://wiki.archlinux.org/index.php/java#OpenJDK</a>) to get the package name for the latest version of openjdk JDK.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_install">Install</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">yay -S jdk-openjdk</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_python">Python</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_base_python">Base python</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">yay -S python</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_anaconda">Anaconda</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Download anaconda from the site</p>
+</li>
+<li>
+<p><code>bash Anaconda3-x.y.z-Linux-x86_64.sh</code></p>
+</li>
+<li>
+<p>Accept the install path as /home/&lt;user&gt;/anaconda3</p>
+</li>
+<li>
+<p>Add Anaconda to <code>$PATH</code> : <code>/usr/local/anaconda/bin</code></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_jetbrains_toolbox">Jetbrains Toolbox</h2>
+<div class="sectionbody">
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">yay –S jetbrains-toolbox</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_cuda">CUDA</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_reference_4">Reference</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>[nVidia CUDA on Linux installation guide](<a href="https://docs.nvidia.com/cuda/cuda-installation-guide-linux/index.html" class="bare">https://docs.nvidia.com/cuda/cuda-installation-guide-linux/index.html</a>)</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_installation">Installation</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">yay –S cuda</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configure_cuda">Configure CUDA</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Edit shell config</p>
+</li>
+<li>
+<p>Add to <code>$PATH</code> : <code>/opt/cuda/bin</code></p>
+</li>
+<li>
+<p>Add to <code>.zshenv</code> : <code>export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/opt/cuda/lib64</code></p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_install_samples">Install samples</h3>
+<div class="sect3">
+<h4 id="_reference_5">Reference</h4>
+<div class="paragraph">
+<p>[nVidia CUDA Sample guide - Getting samples on Linux](<a href="https://docs.nvidia.com/cuda/cuda-samples/index.html#getting-samples-on-linux" class="bare">https://docs.nvidia.com/cuda/cuda-samples/index.html#getting-samples-on-linux</a>)</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">mkdir –p ~/Projects/cuda-samples
+mv -R /opt/cuda/samples ~/Projects/cuda_samples
+cd ~/Projects/cuda_samples/samples/1_Utilities/deviceQuery
+vim Makefile</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Edit the path by changing <code>CUDA_PATH=/opt/cuda/</code>. This is required because the path is hardcoded in the Makefiles, and this is not the path Arch installer uses.</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">make                #should run with no issues
+./deviceQuery       #should output data about the GPUs</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_ssh">SSH</h3>
+
+</div>
+<div class="sect2">
+<h3 id="_reference_6">Reference</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>[SSH.com ssh-keygen guide](<a href="https://www.ssh.com/ssh/keygen/" class="bare">https://www.ssh.com/ssh/keygen/</a>)</p>
+</li>
+<li>
+<p>[Risan Bagja Pradana&#8217;s article on Medium : Upgrade your SSH key to Ed25519](<a href="https://medium.com/risan/upgrade-your-ssh-key-to-ed25519-c6e8d60d3c54" class="bare">https://medium.com/risan/upgrade-your-ssh-key-to-ed25519-c6e8d60d3c54</a>)</p>
+</li>
+<li>
+<p>[Gert 'g3rt&#8217;van Dijk blog article 'Upgrade your SSH keys'](<a href="https://blog.g3rt.nl/upgrade-your-ssh-keys.html" class="bare">https://blog.g3rt.nl/upgrade-your-ssh-keys.html</a>)</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>Which SSH key algorithm to chose ?</strong></p>
+</div>
+<div class="paragraph">
+<p>| Algorith              | Advisable strength (09.2019)  | Recommended                        |
+| :---                  | ---:                          | :---                               |
+|rsa                    |4096                           | Yes, most compatible               |
+|dsa                    |Deprecated                     | Deprecated                         |
+|dsa                    |521                            | No                                 |
+|ed25519                |n/a                            | Yes, likely the strongest          |</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_install_ssh">Install SSH</h3>
+<div class="paragraph">
+<p>I generate a new key for each machine, and every time I reinstall.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">yay -S openssh
+ssh-keygen -o -a 100 -t ed25519 -f ~/.ssh/id_ed25519 -C "&lt;your email&gt;"    # Generate a new key for the machine</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Save the passphrase in your password manager</p>
+</li>
+<li>
+<p>Add the key to Gitlab / GitHub</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_ssh_agent">ssh-agent</h3>
+<div class="paragraph">
+<p>See below GnuPG agent.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_gnupg">GnuPG</h3>
+<div class="paragraph">
+<p>This setup uses <code>gpg-agent</code> both for GPG keys and SSH keys.
+The GnuPG uses a 4096 RSA/DSA key, and a separate ed25519 key for SSH. It doesn’t use a sign-only key as part of the GPG master key.</p>
+</div>
+<div class="sect3">
+<h4 id="_reference_7">Reference</h4>
+<div class="ulist">
+<ul>
+<li>
+<p>[General GPG usage](<a href="https://www.digitalocean.com/community/tutorials/how-to-use-gpg-to-encrypt-and-sign-messages" class="bare">https://www.digitalocean.com/community/tutorials/how-to-use-gpg-to-encrypt-and-sign-messages</a>)</p>
+</li>
+<li>
+<p>[Add a GPG key to Gitlab](<a href="https://docs.gitlab.com/ee/user/project/repository/gpg_signed_commits/#adding-a-gpg-key-to-your-account" class="bare">https://docs.gitlab.com/ee/user/project/repository/gpg_signed_commits/#adding-a-gpg-key-to-your-account</a>)</p>
+</li>
+<li>
+<p>[Use GPG agent with a foreign SSH key](<a href="https://eklitzke.org/using-gpg-agent-effectively" class="bare">https://eklitzke.org/using-gpg-agent-effectively</a>)</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>Alternative</strong> : using a GPG subkey as the SSH key (not used in this guide)</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>[incenp.org article on using an OpenPGP key as an SSH key](<a href="https://incenp.org/notes/2015/gnupg-for-ssh-authentication.html" class="bare">https://incenp.org/notes/2015/gnupg-for-ssh-authentication.html</a>)</p>
+</li>
+<li>
+<p>[opensource.com article on how to eliminate SSH keys and use a GnuPG subkey instead](<a href="https://opensource.com/article/19/4/gpg-subkeys-ssh" class="bare">https://opensource.com/article/19/4/gpg-subkeys-ssh</a>)</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>Alternative</strong> : FIXME : using a Yubikey to store the key (not explored)</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_install_gnupg">Install GnuPG</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">yay -S gnupg</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_first_time_configuration">First time configuration</h3>
+<div class="sect3">
+<h4 id="_generate_a_new_key">Generate a new key</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">gpg --full-gen-key</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Algorithm : <code>1 RSA and DSA</code></p>
+</li>
+<li>
+<p>Keysize : <code>4096</code></p>
+</li>
+<li>
+<p>Expire in : <code>1y</code> (one year)</p>
+</li>
+<li>
+<p>Is this correct ? <code>y</code></p>
+</li>
+<li>
+<p>Identity</p>
+</li>
+<li>
+<p>Real name : <code>&lt;name&gt;</code></p>
+</li>
+<li>
+<p>eMail address : <code>&lt;email&gt;</code></p>
+</li>
+<li>
+<p>Comments : <code>none</code></p>
+</li>
+<li>
+<p>Change (N)ame, &#169;omment, (E)mail or (O)kay/(Q)uit? <code>O</code></p>
+</li>
+<li>
+<p>Enter the passphrase and save it in your password manager</p>
+</li>
+<li>
+<p>If you want to add a second email address to this key</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">gpg --edit-key &lt;email&gt;</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>adduid</code></p>
+</li>
+<li>
+<p>Real name : <code>&lt;name&gt;</code></p>
+</li>
+<li>
+<p>eMail address : <code>&lt;email2&gt;</code></p>
+</li>
+<li>
+<p>Comments : <code>none</code> or URL
+Change (N)ame, &#169;omment, (E)mail or (O)kay/(Q)uit? <code>O</code></p>
+</li>
+<li>
+<p><code>save</code></p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_generate_a_revocation_certificate_and_backups">Generate a revocation certificate and backups</h4>
+<div class="sect4">
+<h5 id="_reference_8">Reference</h5>
+<div class="ulist">
+<ul>
+<li>
+<p>[Mike 'msol&#8217;Solomon article on how to backup your gpg key](<a href="https://msol.io/blog/tech/back-up-your-pgp-keys-with-gpg/" class="bare">https://msol.io/blog/tech/back-up-your-pgp-keys-with-gpg/</a>)</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">cd ~/.gnupg
+gpg --armor --gen-revoke &lt;email&gt; &gt; pgp-revocation.asc</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Reason : <code>1</code> (Key has been compromised)</p>
+</li>
+<li>
+<p>Description : <code>none</code></p>
+</li>
+<li>
+<p>Is this okay ? <code>y</code></p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">chmod 600 pgp-revocation.asc
+gpg --armor --export &gt; pgp-public-keys.asc
+gpg --armor --export-secret-keys &gt; pgp-private-keys.asc
+gpg --export-ownertrust &gt; pgp-ownertrust.asc</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Backup those somewhere (I use Google drive, because I trust Google security team more than myself)</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_export_the_public_key">Export the public key</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">gpg --list-secret-keys --keyid-format LONG &lt;email&gt;</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Copy the keyname after <code>sec rsa4096/&lt;the key ID&gt; &lt;date&gt; [SC][expires : &lt;date&gt;]</code></p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">gpg --armor --export &lt;the key ID&gt;</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Upload the GnuPG public key to Github / Gitlab</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configure_gpg_agent">Configure gpg-agent</h3>
+<div class="sect3">
+<h4 id="_configuration_files">Configuration files</h4>
+<div class="ulist">
+<ul>
+<li>
+<p>list all available implementations of <code>pinentry</code></p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">pacman -Ql pinentry | grep /usr/bin/            #lists available pinentry-program
+
+#On my system :
+#pinentry /usr/bin/pinentry-curses              #the one I use : ugly looking, but does the job
+#pinentry /usr/bin/pinentry-emacs
+#pinentry /usr/bin/pinentry-gnome3              #WARNING : never managed to get it work with my key
+#pinentry /usr/bin/pinentry-gtk-2
+#pinentry /usr/bin/pinentry-qt
+#pinentry /usr/bin/pinentry-tty</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">vim ~/.gnupg/gpg-agent.conf</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Edit the file as follows :</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">max-cache-ttl           60480000
+default-cache-ttl       60480000
+max-cache-ttl-ssh       60480000
+default-cache-ttl-ssh   60480000
+pinentry-program        /usr/bin/pinentry-curses
+enable-ssh-support
+supervised</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Configure <code>pam_environment</code></p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">vim ~/.pam_environment</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Edit the <code>pam_environment</code> as follows :</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">GSM_SKIP_SSH_AGENT_WORKAROUND	DEFAULT=1                                          #Prevent GNOME &lt;3.24 keyring from overwriting SSH_AUTH_SOCK
+SSH_AGENT_PID                   DEFAULT=
+SSH_AUTH_SOCK	                DEFAULT="${XDG_RUNTIME_DIR}/gnupg/S.gpg-agent.ssh" #says we will use gpg-agent implementation (not keyring, not ssh-agent)</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Configure GnuPG to use gpg-agent</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">vim ~/.gnupg/gpg.conf</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Edit the file as follows :</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">use-agent</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_configure_gpg_agent_for_pgp_and_ssh">Configure gpg-agent for PGP and SSH</h4>
+<div class="sect4">
+<h5 id="_prevent_gnome_keyring_ssh_agent_from_starting">Prevent GNOME keyring ssh-agent from starting</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">mkdir ~/.config/autostart
+cp /etc/xdg/autostart/gnome-keyring-ssh.desktop ~/.config/autostart/ &amp;&amp;
+echo 'Hidden=true' &gt;&gt; ~/.config/autostart/gnome-keyring-ssh.desktop</code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_make_ssh_agent_load_at_startup">Make ssh-agent load at startup</h5>
+<div class="ulist">
+<ul>
+<li>
+<p>DO ONLY IF you need to purge the old gpg-agent service config, eg if you are migrating from ssh-agent to gpg-agent</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">rm ~/.config/systemd/user/default.target.wants/gpg-agent.service
+mkdir -p ~/.config/systemd/user
+cd /usr/share/doc/gnupg/examples/systemd-user
+cp *.{socket,service} ~/.config/systemd/user
+systemctl --user daemon-reload
+systemctl --user enable *.socket
+systemctl --user start *.socket</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>RESTART!</p>
+</li>
+<li>
+<p>Add the SSH key to gpg-agent</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">ssh-add ~/.ssh/id_ed25519</code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_remove_the_ssh_key_from_gpg_agent_cleanup">Remove the SSH key from gpg-agent (cleanup)</h5>
+<div class="paragraph">
+<p>You may use this for cleanup purposes, or to reset your configuration if something goes wrong.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">vim ~/.gnupg/sshcontrol</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Note the fingerprint of the key (uncommented line under the MD5 and SHA256 fingerprints)</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell"># Ed25519 key added on: yyyy-mm-dd HH:mm:ss
+# Fingerprints:  MD5:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+#                SHA256:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 0</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Remove the group of lines</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">cd ~/.gnupg/private-keys-v1.d</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Remove the key with the name <code>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code> (as found above)</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_verify_gpg_agent_setup">Verify <code>gpg-agent</code> setup</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">echo $SSH_AUTH_SOCK             #should display /run/user/1000/gnupg/S.gpg-agent.ssh and nothing with keyring in the name</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">ssh-add -l                      # shoud dipslay ssh-ed25519 &lt;key fingerprint&gt; &lt;email&gt;</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">cat ~/.gnupg/sshcontrol</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>should display something like :</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell"># Ed25519 key added on: &lt;date&gt;
+# Fingerprints:  MD5:&lt;hash&gt;
+#                SHA256:&lt;hash&gt;
+&lt;another fingerprint&gt;</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Remove ssh-agent configuration (if it existed)</p>
+</li>
+<li>
+<p>Remove the line <code>SSH_AUTH_SOCK DEFAULT="${XDG_RUNTIME_DIR}/ssh-agent.socket"</code> from <code>~./pam_environment</code></p>
+</li>
+<li>
+<p><code>systemctl --user disable ssh-agent.service</code></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_associate_gnupg_with_git">Associate GnuPG with Git</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">gpg --list-secret-keys --keyid-format LONG &lt;email&gt;</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Copy the key name after <code>sec rsa4096/&lt;the key ID&gt;</code></p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">git config --global user.signingkey &lt;the key ID&gt;
+git config --global commit.gpgsign true             #avoids having to specify -S flag at every commit)</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_restore_keys_on_a_newly_installed_computer">Restore keys on a newly installed computer</h3>
+<div class="sect3">
+<h4 id="_download_the_keys">Download the keys</h4>
+<div class="ulist">
+<ul>
+<li>
+<p>Download the public key, private key and ownertrust from Google Drive</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">cd ~/Downloads
+unzip  drive-download-20yymmddxxxxxxxxxx-00x.zip</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_restore_backups">Restore backups</h4>
+<div class="sect4">
+<h5 id="_reference_9">Reference</h5>
+<div class="ulist">
+<ul>
+<li>
+<p>[Mike 'msol&#8217;Solomon article on how to backup your gpg key](<a href="https://msol.io/blog/tech/back-up-your-pgp-keys-with-gpg/" class="bare">https://msol.io/blog/tech/back-up-your-pgp-keys-with-gpg/</a>)</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">gpg --import pgp-public-keys.asc
+gpg --import pgp-private-keys.asc
+gpg --import-ownertrust pgp-ownertrust.asc</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Verify that the key is well imported</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">gpg --list-secret-keys --keyid-format LONG &lt;email&gt;</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_restore_config_dotfiles">Restore config dotfiles</h4>
+<div class="sect4">
+<h5 id="_gnupggpg_agent_conf">~/.gnupg/gpg-agent.conf</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">cd ~/.gnupg
+curl -L "https://gitlab.com/Jubijub/linux-config-files/raw/master/dotfiles/gpg-ssh/gpg-agent.conf" -O</code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_gnupggpg_conf">~/.gnupg/gpg.conf</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">cd ~/.gnupg
+curl -L "https://gitlab.com/Jubijub/linux-config-files/raw/master/dotfiles/gpg-ssh/gpg.conf" -O</code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_pam_environment">~/.pam_environment</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">cd ~
+curl -L "https://gitlab.com/Jubijub/linux-config-files/raw/master/dotfiles/gpg-ssh/.pam_environment" -O</code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_revoke_the_key_using_a_certificate">Revoke the key using a certificate</h5>
+<div class="sect5">
+<h6 id="_reference_10">Reference</h6>
+<div class="ulist">
+<ul>
+<li>
+<p>[Mike 'msol&#8217;Solomon article on how to backup your gpg key](<a href="https://msol.io/blog/tech/back-up-your-pgp-keys-with-gpg/" class="bare">https://msol.io/blog/tech/back-up-your-pgp-keys-with-gpg/</a>)</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">gpg --import pgp-revocation.asc</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_docker">Docker</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_enable_vssyscall_emulation">Enable VSsysCall emulation</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">sudo vim /boot/loader/entries/arch.conf</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Add to options line <code>vsyscall=emulate</code></p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_install_2">Install</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-shell" data-lang="shell">yay –S docker
+sudo systemctl start docker.service
+sudo systemctl enable docker.service</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_asciidoctor">Asciidoctor</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_install_ruby">Install Ruby</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">yay -S ruby ruby-bundler</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Add Ruby gems to your path</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-bash" data-lang="bash">vim ~/.zshenv
+# append /home/jubi/.gem/ruby/2.7.0/bin</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<div id="footer-text">
+Last updated 2020-12-29 21:12:47 +0100
+</div>
+</div>
+</body>
+</html>

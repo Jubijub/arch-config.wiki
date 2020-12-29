@@ -71,51 +71,56 @@ It is always assumed that Windows has been installed before Linux.
 * Linux EFI partition size recommendation (https://www.ctrl.blog/entry/esp-size-guide.html[ESP size guide])
 * Windows (https://docs.microsoft.com/en-us/windows-hardware/manufacture/desktop/configure-uefigpt-based-hard-drive-partitions[UEFI/GPT-based hard drive partition])
   
-=== Workstation - dual drive
+=== Workstation - dual drive setup
 image::workstation.png[]
 
 In this setup, the OS selection is done at boot time via the EFI bios :  kbd:[F8] during startup, and selecting the right disk. This is thus a dual bootloader dual boot. This setup prevents any OS from messing up with the other one (I am looking at you Windows 10).
 
 ==== List of drives on my workstation
+image::workstation.png[]
 [%header,cols=6*, grid=rows]
 .Table List of drives
 |====
 |Capacity|Model|Name|Device path|OS|Usage
-|465.76 GiB    
-|Samsung SSD 840 EVO 500 GiB SATA      
-|Disk 0 | /dev/sda     
-|Windows   
-|Backup
 
-|953.87 GiB    
-|Samsung SSD 850 Pro 1TiB SATA         
-|Disk 1 
-|/dev/sdb     
-|Linux     
-|/data
+|931.51 GiB    
+|Crucial SSD MX200 1TiB SATA           
+|Disk 1
+|/dev/sda     
+|Windows   
+|Data
 
 |931.51 GiB    
 |Samsung SSD 860 EVO 1TiB SATA         
 |Disk 2 
-|/dev/sdc     
+|/dev/sdb     
 |Windows   
-|OS
+|Video
 
-|931.51 GiB    
-|Crucial SSD MX200 1TiB SATA           
+|953.87 GiB    
+|Samsung SSD 850 Pro 1TiB SATA         
 |Disk 3 
-|/dev/sdd     
-|Windows   
-|Data
+|/dev/sdc    
+|Linux     
+|/data
+
+|931.50 GiB    
+|Western Digital Black SN850 1TiB M2.2280 NVME
+|Disk 4 
+|/dev/nvme1n1 
+|Windows     
+|OS
 
 |931.50 GiB    
 |Samsung SSD 960 EVO 1TiB M2.2280 NVME 
-|Disk 4 | /dev/nvme0n1 
+|Disk 5
+|/dev/nvme1n1 
 |Linux     
 |OS + home
 |====
 
 ==== Partition tables
+image::workstation.png[]
 
 My workstation has 64GiB of ram, so I am using 64GiB of swap size. This is probably overkill :smiley:
 
@@ -123,22 +128,22 @@ My workstation has 64GiB of ram, so I am using 64GiB of swap size. This is proba
 .Partition table for the main Arch drive
 |====
 |Linux Path|Size|Type|Usage
-|/dev/nvme0n1p1
+|/dev/nvme1n1p1
 |550MiB       
 |EFI System - ef00       
 |/boot
 
-|/dev/nvme0n1p2
+|/dev/nvme1n1p2
 |64GiB
 |Linux Swap - 8200
 |swap
 
-|/dev/nvme0n1p3
+|/dev/nvme1n1p3
 |64GiB
 |Linux Filesystem - 8300
 |/
 
-|/dev/nvme0n1p4
+|/dev/nvme1n1p4
 |* (~800GiB)
 |Linux Filesystem - 8300
 |/home
@@ -148,13 +153,14 @@ My workstation has 64GiB of ram, so I am using 64GiB of swap size. This is proba
 .Partition table for the "data" drive
 |====
 |Linux Path|Size|Type|Usage
-|/dev/sdb1
+|/dev/sdc1
 |* (~953GiB)
 |EFI System - ef00
 |/data
 |====
 
 ==== Check current disks and partitions
+image::workstation.png[]
 
 [source, bash]
 ----
@@ -165,8 +171,10 @@ fdisk -l # <.>
 <.> shows a high level partition table for each disk
 
 ==== Create the partitions for the main Arch drive
+image::workstation.png[]
 
 ===== Wipe existing partitions for the main Arch drive
+image::workstation.png[]
 
 [source, bash]
 ----
@@ -176,6 +184,7 @@ gdisk /dev/nvme0n1
 * kbd:[X] then kbd:[Z] then confirm with kbd:[Y], kbd:[Y] 
 
 ==== Setup the new partition table structure for the main Arch drive
+image::workstation.png[]
 
 This follows exactly the partition structure given in the tables above.
 
@@ -185,25 +194,25 @@ cgdisk /dev/nvme0n1
 ----
 
 * Confirm warning with kbd:[Enter]
-* Create boot partition (`/dev/nvme0n1p1`)
+* Create boot partition (`/dev/nvme1n1p1`)
 ** Select free space, choose menu:new[]  option
 ** kbd:[Enter] (to set first sector)
 ** `550M` (for end sector)
 ** `ef00` (partition type = EFI system)
 ** `boot` (partition name)
-* Create swap partition (`/dev/nvme0n1p2`)
+* Create swap partition (`/dev/nvme1n1p2`)
 ** Select free space (the large one), choose menu:new[] option
 ** `-64G` (to set first sector, starting from the end)
 ** kbd:[Enter] (default value for end sector)
 ** `8200` (partition type = Linux swap 8200)
 ** `swap` (partition name)
-* Create root partition (`/dev/nvme0n1p3`)
+* Create root partition (`/dev/nvme1n1p3`)
 ** Select free space (the large one), choose menu:new[]  option
 ** kbd:[Enter] (to set first sector)
 ** `64G` (default value for end sector)
 ** kbd:[Enter] (partition type = Linux Filesystem 8300)
 ** `root` (partition name)
-* Create home partition (`/dev/nvme0n1p4`)
+* Create home partition (`/dev/nvme1n1p4`)
 ** Select free space (the large one), choose menu:new[]  option
 ** kbd:[Enter] (to set first sector)
 ** kbd:[Enter] (default value for end sector)
@@ -214,9 +223,11 @@ cgdisk /dev/nvme0n1
 * Select menu:quit[] 
 
 ==== Create the partitions for the data drive
+image::workstation.png[]
 I have multiple SSDs in the workstation, so I dedicate one to Linux data. If you don't you can skip this section.
 
 ===== Wipe existing partitions from the data drive
+image::workstation.png[]
 
 [source, bash]
 ----
@@ -226,6 +237,7 @@ gdisk /dev/sda
 * kbd:[X] then kbd:[Z] then confirm with kbd:[Y], kbd:[Y]
 
 ==== Setup the new partition table structure for the data drive
+image::workstation.png[]
 
 This follows exactly the partition structure given in the tables above.
 
@@ -246,15 +258,16 @@ cgdisk /dev/sda
 * Select `[Quit]`
 
 ==== Format the partitions
+image::workstation.png[]
 
 [source, bash]
 ----
-mkfs.fat -F32 /dev/nvme0n1p1 # <.>               
-mkfs.ext4 /dev/nvme0n1p3 -L ArchLinux # <.>
-mkfs.ext4 /dev/nvme0n1p4 -L JubiHome # <.>
+mkfs.fat -F32 /dev/nvme1n1p1 # <.>               
+mkfs.ext4 /dev/nvme1n1p3 -L ArchLinux # <.>
+mkfs.ext4 /dev/nvme1n1p4 -L JubiHome # <.>
 mkfs.ext4 /dev/sdb1 -L JubiData # <.>             
-mkswap /dev/nvme0n1p2 -L Swap # <.>
-swapon /dev/nvme0n1p2 # <.>                       
+mkswap /dev/nvme1n1p2 -L Swap # <.>
+swapon /dev/nvme1n1p2 # <.>                       
 ----
 <.> formats /boot
 <.> formats /
@@ -264,6 +277,7 @@ swapon /dev/nvme0n1p2 # <.>
 <.> enables swapping
 
 ==== Verify that the partitions are OK
+image::workstation.png[]
 
 [source, bash]
 ----
@@ -274,17 +288,18 @@ lsblk -o name,fstype,parttype,mountpoint,label,size,uuid
 * Swap Linux partition should have parttype `0657FD6D-A4AB-43C4-84E5-0933C84B4F4F`
 
 ==== Mount the filesystem
+image::workstation.png[]
 
 [source, bash]
 ----
 
-mount /dev/nvme0n1p3 /mnt # <.>
+mount /dev/nvme1n1p3 /mnt # <.>
 mkdir /mnt/home # <.>
-mount /dev/nvme0n1p4 /mnt/home
+mount /dev/nvme1n1p4 /mnt/home
 mkdir /mnt/data # <.>
-mount /dev/sdb1 /mnt/data
+mount /dev/sdc1 /mnt/data
 mkdir /mnt/boot # <.>
-mount /dev/nvme0n1p1 /mnt/boot
+mount /dev/nvme1n1p1 /mnt/boot
 ----
 <.> Mount / 
 <.> creates the `home` mounting point and mounts /home
@@ -301,6 +316,7 @@ IMPORTANT: Windows has to be installed first.
 WARNING: By default windows boot size is 100mb, which is enough for one linux kernel. You can work around this at Windows setup time by using `diskpart` to delete the boot partition and create a larger one instead.
 
 ==== List of drives on my laptop
+image::laptop.png[]
 [%header,cols=6*, grid=rows]
 .Table List of drives
 |====
@@ -314,6 +330,7 @@ WARNING: By default windows boot size is 100mb, which is enough for one linux ke
 |====
 
 ==== Partition table (T480s) for the main drive
+image::laptop.png[]
 My laptop has 16GiB of ram, so I am also using 16GiB of swap. 
 
 [%header,cols=4*]
@@ -359,6 +376,7 @@ My laptop has 16GiB of ram, so I am also using 16GiB of swap.
 NOTE: the standard EFI partition created by windows is usually 100MiB. I configured it to be 550MiB during the Windows setup.
 
 ==== Check current disks and partitions (T480s)
+image::laptop.png[]
 
 [source, bash]
 ----
@@ -369,10 +387,12 @@ fdisk -l    #<.>
 <.> shows a high level partition table for each disk
 
 ==== Create the partitions for the main drive
+image::laptop.png[]
 
 WARNING: Do not wipe the partitions or you will delete Windows
 
 ==== Setup the new partition table structure for the main drive
+image::laptop.png[]
 
 This follows exactly the partition structure given in the tables above.
 
@@ -407,6 +427,7 @@ cgdisk /dev/nvme0n1
 * Select `[Quit]`
 
 ==== Format the partitions
+image::laptop.png[]
 
 [source, bash]
 ----
@@ -421,6 +442,7 @@ swapon /dev/nvme0n1p5                       # <.>
 <.> enables swapping
 
 ==== Verify that the partitions are OK
+image::laptop.png[]
 
 [source, bash]
 ----
@@ -431,6 +453,7 @@ lsblk -o name,fstype,parttype,mountpoint,label,size,uuid
 * Swap Linux partition should have parttype `0657FD6D-A4AB-43C4-84E5-0933C84B4F4F`
 
 ==== Mount the filesystem
+image::laptop.png[]
 
 [source, bash]
 ----

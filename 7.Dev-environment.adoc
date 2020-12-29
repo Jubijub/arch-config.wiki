@@ -1,12 +1,12 @@
-# Introduction
+= Introduction
 
 The goal is to reach a fully development environment including code editors, IDEs  and main dev libraries.
 
-# Yubikey
+== Yubikey
 
 **FIXME** : this section covers how to use the U2F mode (touching the key when required for 2FA), but no fancy things such as gpg key storage, etc... Maybe later.
 
-## Reference
+=== Reference
 
 * [GitHub Yubikey guide](https://github.com/drduh/YubiKey-Guide)
 * [Linode 2FA Yubikey guide](https://www.linode.com/docs/security/authentication/how-to-use-yubikey-for-two-factor-ssh-authentication/)
@@ -15,14 +15,14 @@ The goal is to reach a fully development environment including code editors, IDE
 * [Ageis guide](https://gist.github.com/ageis/5b095b50b9ae6b0aa9bf) - other good article covering all the cases
 * [PGP and SSH key on a Yubikey Neo](https://www.esev.com/blog/post/2015-01-pgp-ssh-key-on-yubikey-neo/) - from 2015, complete view of the process
 
-## Enable U2F mode
+=== Enable U2F mode
 This enables Chrome and other apps to access key touches for 2FA.
 
-### Reference
+==== Reference
 
 * [Yubico U2F with Linux guide](https://support.yubico.com/support/solutions/articles/15000006449-using-your-u2f-yubikey-with-linux)
 
-## U2F configuration
+=== U2F configuration
 
 ```shell
 cd /etc/udev/rules.d/
@@ -31,21 +31,21 @@ curl -L https://raw.githubusercontent.com/Yubico/libu2f-host/master/70-u2f.rules
 
 * Restart for it to take effect
 
-## Install required packages
+=== Install required packages
 
 ```shell
 yay –S yubico-pam yubikey-manager yubikey-manager-qt yubikey-personalization yubikey-personalization-gui   #installs PAM module + ykman client/GUI + personalization GUI)
 yay - S acsccid                         #enables python to recognize the USB key)
 ```
 
-## Configure the services
+=== Configure the services
 
 ```shell
 sudo systemctl enable pcscd.service
 sudo systemctl start pcscd.service
 ```
 
-## Create user-key mapping file
+=== Create user-key mapping file
 
  * touch your key while plugged : it will output its OTP in the terminal
 
@@ -59,7 +59,7 @@ sudo vim /etc/yubikey_mappings
 [User]:[12 first characters of Yubikey OTP]
 ```
 
-## Configure PAM module
+=== Configure PAM module
 
 ```shell
 sudo vim /etc/pam.d/sshd
@@ -71,60 +71,60 @@ sudo vim /etc/pam.d/sshd
 auth sufficient pam_yubico.so id=[Your API Client ID] authfile=/etc/yubikey_mappings
 ```
 
-# Java
+== Java
 
-## Reference
+=== Reference
 
 * [ArchLinux Wiki on OpenJDK](https://wiki.archlinux.org/index.php/java#OpenJDK) to get the package name for the latest version of openjdk JDK.
 
-## Install
+=== Install
 
 ```shell
 yay -S jdk-openjdk
 ```
 
-# Python
+== Python
 
-## Base python
+=== Base python
 
 ```shell
 yay -S python
 ```
 
-## Anaconda
+=== Anaconda
 
 * Download anaconda from the site
 * `bash Anaconda3-x.y.z-Linux-x86_64.sh`
   * Accept the install path as /home/<user>/anaconda3
 * Add Anaconda to `$PATH` : `/usr/local/anaconda/bin`
 
-# Jetbrains Toolbox
+== Jetbrains Toolbox
 
 ```shell
 yay –S jetbrains-toolbox
 ```
 
-# CUDA
+== CUDA
 
-## Reference
+=== Reference
 
 * [nVidia CUDA on Linux installation guide](https://docs.nvidia.com/cuda/cuda-installation-guide-linux/index.html)
 
-## Installation
+=== Installation
 
 ```shell
 yay –S cuda
 ```
 
-## Configure CUDA
+=== Configure CUDA
 
 * Edit shell config
 * Add to `$PATH` : `/opt/cuda/bin`
 * Add to `.zshenv` : `export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/opt/cuda/lib64`
 
-## Install samples
+=== Install samples
 
-### Reference
+==== Reference
 [nVidia CUDA Sample guide - Getting samples on Linux](https://docs.nvidia.com/cuda/cuda-samples/index.html#getting-samples-on-linux)
 
 ```shell
@@ -141,9 +141,9 @@ make                #should run with no issues
 ./deviceQuery       #should output data about the GPUs
 ```
 
-# SSH
+=== SSH
 
-## Reference
+=== Reference
 
 * [SSH.com ssh-keygen guide](https://www.ssh.com/ssh/keygen/)
 * [Risan Bagja Pradana's article on Medium : Upgrade your SSH key to Ed25519](https://medium.com/risan/upgrade-your-ssh-key-to-ed25519-c6e8d60d3c54)
@@ -158,7 +158,7 @@ make                #should run with no issues
 |dsa                    |521                            | No                                 |
 |ed25519                |n/a                            | Yes, likely the strongest          |
 
-## Install SSH
+=== Install SSH
 
 I generate a new key for each machine, and every time I reinstall.
 
@@ -170,15 +170,15 @@ ssh-keygen -o -a 100 -t ed25519 -f ~/.ssh/id_ed25519 -C "<your email>"    # Gene
 * Save the passphrase in your password manager
 * Add the key to Gitlab / GitHub
 
-## ssh-agent
+=== ssh-agent
 
 See below GnuPG agent.
 
-# GnuPG
+=== GnuPG
 This setup uses `gpg-agent` both for GPG keys and SSH keys.
 The GnuPG uses a 4096 RSA/DSA key, and a separate ed25519 key for SSH. It doesn’t use a sign-only key as part of the GPG master key.
 
-## Reference
+==== Reference
 
 * [General GPG usage](https://www.digitalocean.com/community/tutorials/how-to-use-gpg-to-encrypt-and-sign-messages)
 * [Add a GPG key to Gitlab](https://docs.gitlab.com/ee/user/project/repository/gpg_signed_commits/#adding-a-gpg-key-to-your-account)
@@ -191,15 +191,15 @@ The GnuPG uses a 4096 RSA/DSA key, and a separate ed25519 key for SSH. It doesn�
 
 **Alternative** : FIXME : using a Yubikey to store the key (not explored)
 
-## Install GnuPG
+=== Install GnuPG
 
 ```shell
 yay -S gnupg
 ```
 
-## First time configuration
+=== First time configuration
 
-### Generate a new key
+==== Generate a new key
 
 ```shell
 gpg --full-gen-key
@@ -229,9 +229,9 @@ gpg --edit-key <email>
 Change (N)ame, (C)omment, (E)mail or (O)kay/(Q)uit? `O`
 * `save`
 
-### Generate a revocation certificate and backups
+==== Generate a revocation certificate and backups
 
-#### Reference
+===== Reference
 
 * [Mike 'msol'Solomon article on how to backup your gpg key](https://msol.io/blog/tech/back-up-your-pgp-keys-with-gpg/)
 
@@ -254,7 +254,7 @@ gpg --export-ownertrust > pgp-ownertrust.asc
 * Backup those somewhere (I use Google drive, because I trust Google security team more than myself)
 
 
-### Export the public key
+==== Export the public key
 
 ```shell
 gpg --list-secret-keys --keyid-format LONG <email>
@@ -268,9 +268,9 @@ gpg --armor --export <the key ID>
 
 * Upload the GnuPG public key to Github / Gitlab
 
-## Configure gpg-agent
+=== Configure gpg-agent
 
-### Configuration files
+==== Configuration files
 
 * list all available implementations of `pinentry`
 
@@ -328,9 +328,9 @@ vim ~/.gnupg/gpg.conf
 use-agent
 ```
 
-### Configure gpg-agent for PGP and SSH
+==== Configure gpg-agent for PGP and SSH
 
-#### Prevent GNOME keyring ssh-agent from starting
+===== Prevent GNOME keyring ssh-agent from starting
 
 ```shell
 mkdir ~/.config/autostart
@@ -338,7 +338,7 @@ cp /etc/xdg/autostart/gnome-keyring-ssh.desktop ~/.config/autostart/ &&
 echo 'Hidden=true' >> ~/.config/autostart/gnome-keyring-ssh.desktop
 ```
 
-#### Make ssh-agent load at startup
+===== Make ssh-agent load at startup
 
 * DO ONLY IF you need to purge the old gpg-agent service config, eg if you are migrating from ssh-agent to gpg-agent
 
@@ -359,7 +359,7 @@ systemctl --user start *.socket
 ssh-add ~/.ssh/id_ed25519
 ```
 
-#### Remove the SSH key from gpg-agent (cleanup)
+===== Remove the SSH key from gpg-agent (cleanup)
 
 You may use this for cleanup purposes, or to reset your configuration if something goes wrong.
 
@@ -384,7 +384,7 @@ cd ~/.gnupg/private-keys-v1.d
 
 * Remove the key with the name `xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx` (as found above)
 
-### Verify `gpg-agent` setup
+==== Verify `gpg-agent` setup
 
 ```shell
 echo $SSH_AUTH_SOCK             #should display /run/user/1000/gnupg/S.gpg-agent.ssh and nothing with keyring in the name
@@ -411,7 +411,7 @@ cat ~/.gnupg/sshcontrol
 * Remove the line `SSH_AUTH_SOCK DEFAULT="${XDG_RUNTIME_DIR}/ssh-agent.socket"` from `~./pam_environment`
 * `systemctl --user disable ssh-agent.service`
 
-## Associate GnuPG with Git
+=== Associate GnuPG with Git
 
 ```shell
 gpg --list-secret-keys --keyid-format LONG <email>
@@ -424,9 +424,9 @@ git config --global user.signingkey <the key ID>
 git config --global commit.gpgsign true             #avoids having to specify -S flag at every commit)
 ```
 
-## Restore keys on a newly installed computer
+=== Restore keys on a newly installed computer
 
-### Download the keys
+==== Download the keys
 
 * Download the public key, private key and ownertrust from Google Drive
 
@@ -435,9 +435,9 @@ cd ~/Downloads
 unzip  drive-download-20yymmddxxxxxxxxxx-00x.zip  
 ```
 
-### Restore backups
+==== Restore backups
 
-#### Reference
+===== Reference
 
 * [Mike 'msol'Solomon article on how to backup your gpg key](https://msol.io/blog/tech/back-up-your-pgp-keys-with-gpg/)
 
@@ -453,32 +453,32 @@ gpg --import-ownertrust pgp-ownertrust.asc
 gpg --list-secret-keys --keyid-format LONG <email>
 ```
 
-### Restore config dotfiles
+==== Restore config dotfiles
 
-#### ~/.gnupg/gpg-agent.conf
+===== ~/.gnupg/gpg-agent.conf
 
 ```shell
 cd ~/.gnupg
 curl -L "https://gitlab.com/Jubijub/linux-config-files/raw/master/dotfiles/gpg-ssh/gpg-agent.conf" -O
 ```
 
-#### ~/.gnupg/gpg.conf
+===== ~/.gnupg/gpg.conf
 
 ```shell
 cd ~/.gnupg
 curl -L "https://gitlab.com/Jubijub/linux-config-files/raw/master/dotfiles/gpg-ssh/gpg.conf" -O
 ```
 
-#### ~/.pam_environment
+===== ~/.pam_environment
 
 ```shell
 cd ~
 curl -L "https://gitlab.com/Jubijub/linux-config-files/raw/master/dotfiles/gpg-ssh/.pam_environment" -O
 ```
 
-#### Revoke the key using a certificate
+===== Revoke the key using a certificate
 
-##### Reference
+====== Reference
 
 * [Mike 'msol'Solomon article on how to backup your gpg key](https://msol.io/blog/tech/back-up-your-pgp-keys-with-gpg/)
 
@@ -486,9 +486,9 @@ curl -L "https://gitlab.com/Jubijub/linux-config-files/raw/master/dotfiles/gpg-s
 gpg --import pgp-revocation.asc
 ```
 
-# Docker
+== Docker
 
-## Enable VSsysCall emulation
+=== Enable VSsysCall emulation
 
 ```shell
 sudo vim /boot/loader/entries/arch.conf
@@ -496,10 +496,24 @@ sudo vim /boot/loader/entries/arch.conf
 
 * Add to options line `vsyscall=emulate`
 
-## Install
+=== Install
 
 ```shell
 yay –S docker
 sudo systemctl start docker.service
 sudo systemctl enable docker.service
 ```
+== Asciidoctor
+=== Install Ruby
+
+[source, bash]
+----
+yay -S ruby ruby-bundler
+----
+
+Add Ruby gems to your path
+[source, bash]
+----
+vim ~/.zshenv
+# append /home/jubi/.gem/ruby/2.7.0/bin
+----

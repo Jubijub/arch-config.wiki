@@ -12,6 +12,12 @@ nmcli dev wifi connect <SSID> password “<password>”     #replace <SSID> and 
 ping -c 3 www.google.com                                #this should succeed
 ```
 
+== Activate TRIM for SSDs
+
+```shell
+sudo systemctl enable fstrim.timer
+```
+
 ## Install Zsh
 
 I use Zsh as an alternative to Bash, due to its amazing completion capabilities, and the superb command line theme Powerlevel9k.

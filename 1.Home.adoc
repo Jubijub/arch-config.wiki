@@ -52,7 +52,7 @@ image:workstation.png[Workstation] denotes instructions valid only for the works
 == Table of content
 The sections follow the Arch wiki https://wiki.archlinux.org/index.php/Installation_guide[installation guide] organization.
 
-1. link:https://github.com/Jubijub/arch-config/wiki/Preparation[Preparation] : EFI bios & windows 10 configuration before setting up Arch
+1. link:Preparation[Preparation] : EFI bios & windows 10 configuration before setting up Arch
 2. link:https://github.com/Jubijub/arch-config/wiki/Pre-installation[Pre-installation] : configuration of the Arch setup environment and disk partitioning
 3. link:Installation.asciidoc[Installation] : base install + base configuration
 4. link:Post-installation.asciidoc[Post-installation]: TODO
