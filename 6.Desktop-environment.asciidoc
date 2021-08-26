@@ -155,10 +155,14 @@ tar -xjvf ttf-ms-win10-fonts.tar.bz2
 cd fonts
 curl -L https://gitlab.com/Jubijub/linux-config-files/raw/master/ttf-ms-win10/PKGBUILD -O
 makepkg
-sudo pacman -U ttf-ms-win10-10.0.18362.116-2-any.pkg.tar.xz
-sudo pacman -U ttf-ms-win10-other-10.0.18362.116-2-any.pkg.tar.xz
-sudo pacman -U ttf-ms-win10-japanese-10.0.18362.116-2-any.pkg.tar.xz
-sudo pacman -U ttf-ms-win10-zh_cn-10.0.18362.116-2-any.pkg.tar.xz
+ 26 aoû 21:41 ttf-ms-win10-10.0.19042.789-1-any.pkg.tar.zst
+sudo pacman -U ttf-ms-win10-japanese-10.0.19042.789-1-any.pkg.tar.zst
+sudo pacman -U ttf-ms-win10-korean-10.0.19042.789-1-any.pkg.tar.zst
+sudo pacman -U ttf-ms-win10-other-10.0.19042.789-1-any.pkg.tar.zst
+sudo pacman -U ttf-ms-win10-sea-10.0.19042.789-1-any.pkg.tar.zst
+sudo pacman -U ttf-ms-win10-thai-10.0.19042.789-1-any.pkg.tar.zst
+sudo pacman -U ttf-ms-win10-zh_cn-10.0.19042.789-1-any.pkg.tar.zst
+sudo pacman -U ttf-ms-win10-zh_tw-10.0.19042.789-1-any.pkg.tar.zst
 ```
 
 ### Install other ttf fonts
