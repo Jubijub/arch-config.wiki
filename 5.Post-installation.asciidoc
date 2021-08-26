@@ -39,8 +39,15 @@ sudo pacman -S zsh zsh-completions zsh-theme-powerlevel9k zsh-fast-syntax-highli
 #### Install LS_COLORS from Github
 
 ```shell
-curl -L https://raw.githubusercontent.com/trapd00r/LS_COLORS/master/LS_COLORS > ~/.LS_COLORS
+mkdir /tmp/LS_COLORS && curl -L https://api.github.com/repos/trapd00r/LS_COLORS/tarball/master | tar xzf - --directory=/tmp/LS_COLORS --strip=1
+cd /tmp/LS_COLORS && sh install.sh
 ```
+
+Edit `.local/share/lscolors.sh` as follows : 
+
+* Replace `LS_COLORS=` with `set -x LS_COLORS `
+* surrout the variable with double quotes instead of single
+* remove the `export LS_COLORS
 
 #### Install Docker completion
 
