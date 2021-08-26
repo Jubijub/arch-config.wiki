@@ -94,10 +94,21 @@ yay -S python
 === Anaconda
 Reference : https://docs.anaconda.com/anaconda/install/linux/
 
-* Download anaconda from the site
-* `bash Anaconda3-x.y.z-Linux-x86_64.sh`
-  * Accept the install path as /home/<user>/anaconda3
-* Add Anaconda to `$PATH` : `/usr/local/anaconda/bin`
+Install the pre-requisites : 
+
+```shell
+pacman -Sy libxau libxi libxss libxtst libxcursor libxcomposite libxdamage libxfixes libxrandr libxrender mesa-libgl  alsa-lib libglvnd
+```
+
+* Download anaconda from the site https://www.anaconda.com/products/individual
+* `bash ~/Downloads/Anaconda3-2020.02-Linux-x86_64.sh`
+* Accept the install path as /home/<user>/anaconda3
+* Accept conda init (it won't do much)
+* Configure Anaconda to work with Fish using the script :
+
+```shell
+/home/jubi/anaconda3/bin/conda init fish
+```
 
 == Jetbrains Toolbox
 
