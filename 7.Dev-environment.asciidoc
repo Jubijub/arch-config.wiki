@@ -92,6 +92,7 @@ yay -S python
 ```
 
 === Anaconda
+Reference : https://docs.anaconda.com/anaconda/install/linux/
 
 * Download anaconda from the site
 * `bash Anaconda3-x.y.z-Linux-x86_64.sh`
