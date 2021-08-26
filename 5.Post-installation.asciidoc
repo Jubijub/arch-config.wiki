@@ -52,8 +52,8 @@ Edit `.local/share/lscolors.sh` as follows :
 #### Install Docker completion
 
 ```shell
-mkdir -p ~/.zsh/completion 
-curl -L https://raw.githubusercontent.com/docker/cli/master/contrib/completion/zsh/_docker > ~/.zsh/completion/_docker  
+mkdir -p ~/.config/fish/completions/ 
+curl -L https://raw.githubusercontent.com/docker/cli/master/contrib/completion/fish/docker.fish > ~/.config/fish/completions/docker.fish 
 ```
 
 ### Configure Syntax highlighting
