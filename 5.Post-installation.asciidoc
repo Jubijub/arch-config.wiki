@@ -47,7 +47,7 @@ Edit `.local/share/lscolors.sh` as follows :
 
 * Replace `LS_COLORS=` with `set -x LS_COLORS `
 * surrout the variable with double quotes instead of single
-* remove the `export LS_COLORS
+* remove the `export LS_COLORS`
 
 #### Install Docker completion
 
