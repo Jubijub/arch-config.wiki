@@ -24,19 +24,15 @@ sudo curl -L https://gitlab.com/Jubijub/linux-config-files/raw/master/dotfiles/2
 yay -S xorg-server xorg-xinit xterm
 ```
 
-## Install Alsa
-
-```shell
-sudo pacman -S alsa-utils
-```
-
 ## Install GNOME
 
 ### Install GNOME and graphical apps packages
 
 ```shell
 yay -S nautilus baobab eog evince file-roller gdm gedit gnome-backgrounds gnome-boxes gnome-calculator gnome-characters gnome-clocks gnome-color-manager gnome-control-center gnome-disk-utility gnome-font-viewer gnome-logs gnome-menus gnome-screenshot gnome-session gnome-settings-daemon gnome-shell gnome-shell-extensions gnome-system-monitor gnome-video-effects gvfs gvfs-google gvfs-smb mutter nautilus sushi dconf-editor
+```
 
+```
 sudo vim /etc/gdm/custom.conf
 ```
 
@@ -87,10 +83,13 @@ sudo reboot
 
 - after the reboot you should get the graphical login provided by GDM
 
+## Select the right sound device
+In Settings > Sounds > Output device, make sure the right device is selected.
+
 ## Install Chrome
 
 ```shell
-yay -S google-chrome-beta
+yay -S google-chrome
 ```
 
 - Log in Chrome
@@ -109,6 +108,7 @@ yay -S chrome-gnome-shell gnome-tweaks
 - Browse the catalog and install :
   - Arc Menu
   - Dash to Panel
+  - No overview at start-up
 
 ### Configure Adwaita theme and font antialiasing
 
