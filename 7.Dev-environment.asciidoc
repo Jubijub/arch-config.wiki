@@ -1,86 +1,84 @@
+:source-highlighter: highlightjs
+:highlightjsdir: highlight
+:experimental:
+:toc: left
+:icons: font
+:table-stripes: even
+
 = Introduction
+Julien Chappuis <jubijub@gmail.com>
 
 The goal is to reach a fully development environment including code editors, IDEs  and main dev libraries.
-
-== Yubikey
-=== Reference
-* [GitHub Yubikey guide](https://github.com/drduh/YubiKey-Guide)
-* [Linode 2FA Yubikey guide](https://www.linode.com/docs/security/authentication/how-to-use-yubikey-for-two-factor-ssh-authentication/)
-* [GPG/SSH with Yubikey 5](https://zeos.ca/post/2018/gpg-yubikey5/) : updated version of the two guides below, for Yubikey 5
-* [Ageis guide](https://gist.github.com/ageis/5b095b50b9ae6b0aa9bf) - other good article covering all the cases
-* [PGP and SSH key on a Yubikey Neo](https://www.esev.com/blog/post/2015-01-pgp-ssh-key-on-yubikey-neo/) - from 2015, complete view of the process
-
-=== Install required packages
-
-```shell
-yay –S yubikey-manager yubikey-manager-qt yubikey-personalization   #installs PAM module + ykman client/GUI + personalization GUI)
-```
-
-=== Configure the services
-
-```shell
-sudo systemctl enable pcscd.service
-sudo systemctl start pcscd.service
-```
-
-A reboot might be required
 
 == Java
 
 === Reference
 
-* [ArchLinux Wiki on OpenJDK](https://wiki.archlinux.org/index.php/java#OpenJDK) to get the package name for the latest version of openjdk JDK.
+https://wiki.archlinux.org/index.php/java#OpenJDK[ArchLinux Wiki on OpenJDK] to get the package name for the latest version of openjdk JDK.
 
 === Install
 
-```shell
+[source, bash]
+----
 yay -S jdk-openjdk
-```
+----
+
 
 == Python
 
 === Base python
 
-```shell
+[source, bash]
+----
 yay -S python
-```
+----
 
 === Anaconda
-Reference : https://docs.anaconda.com/anaconda/install/linux/
+Reference : https://docs.anaconda.com/anaconda/install/linux/[Anaconda Linux install guide]
 
 Install the pre-requisites : 
 
-```shell
+[source, bash]
+----
 pacman -Sy libxau libxi libxss libxtst libxcursor libxcomposite libxdamage libxfixes libxrandr libxrender mesa-libgl  alsa-lib libglvnd
-```
+----
+
 
 * Download anaconda from the site https://www.anaconda.com/products/individual
-* `bash ~/Downloads/Anaconda3-2020.02-Linux-x86_64.sh`
+
+[source, bash]
+----
+bash ~/Downloads/Anaconda3-2020.02-Linux-x86_64.sh
+----
+
 * Accept the install path as /home/<user>/anaconda3
 * Accept conda init (it won't do much)
 * Configure Anaconda to work with Fish using the script :
 
-```shell
+[source, bash]
+----
 /home/jubi/anaconda3/bin/conda init fish
-```
+----
 
 == Jetbrains Toolbox
 
-```shell
+[source, bash]
+----
 yay –S jetbrains-toolbox
-```
+----
 
 == CUDA
 
 === Reference
 
-* [nVidia CUDA on Linux installation guide](https://docs.nvidia.com/cuda/cuda-installation-guide-linux/index.html)
+https://docs.nvidia.com/cuda/cuda-installation-guide-linux/index.html[nVidia CUDA on Linux installation guide]
 
 === Installation
 
-```shell
+[source, bash]
+----
 yay –S cuda
-```
+----
 
 === Configure CUDA
 
@@ -91,59 +89,78 @@ yay –S cuda
 === Install samples
 
 ==== Reference
-[nVidia CUDA Sample guide - Getting samples on Linux](https://docs.nvidia.com/cuda/cuda-samples/index.html#getting-samples-on-linux)
+https://docs.nvidia.com/cuda/cuda-samples/index.html#getting-samples-on-linux[nVidia CUDA Sample guide - Getting samples on Linux]
 
-```shell
+[source, bash]
+----
 mkdir –p ~/Projects/cuda-samples
 mv -R /opt/cuda/samples ~/Projects/cuda_samples
 cd ~/Projects/cuda_samples/samples/1_Utilities/deviceQuery
 vim Makefile
-```
+----
 
 * Edit the path by changing `CUDA_PATH=/opt/cuda/`. This is required because the path is hardcoded in the Makefiles, and this is not the path Arch installer uses.
 
-```shell
+[source, bash]
+----
 make                #should run with no issues
 ./deviceQuery       #should output data about the GPUs
-```
+----
 
-== SSH + GPG on Yubikey
+== Yubikey + SSH/GPG configuration
+
+=== Reference
+
+https://github.com/drduh/YubiKey-Guide[DrDuh Yubikey Guide] : the procedure below is adapted from DrDuh guide, albeit simplified (and less secure).
+
+=== Install required packages
+
+[source, bash]
+----
+yay –S gnupg pcsclite ccid hopenpgp-tools yubikey-manager yubikey-manager-qt yubikey-personalization 
+----
+
+=== Configure the services
+
+[source, bash]
+----
+sudo systemctl enable pcscd.service
+sudo systemctl start pcscd.service
+----
+
+A reboot might be required
 
 === Preparation
 
-==== Install required packages
-
-```shell
-yay -S gnupg pcsclite ccid hopenpgp-tools yubikey-personalization
-```
 ==== Create a temp work environment
 
-```shell
+[source, bash]
+----
 set -x GNUPGHOME (mktemp -d) 
-```
+----
+Now import DrDuh's GPG config
 
-==== Create a hardened configuration
-
-```shell
+[source, bash]
+----
 wget -O $GNUPGHOME/gpg.conf https://raw.githubusercontent.com/drduh/config/master/gpg.conf
 grep -ve "^#" $GNUPGHOME/gpg.conf
-```
+----
 
 === Generate the keys
 
 ==== Create the master key
 
-===== Generate the key
 
-* Generate a strong password, and get ready to copy/paste it as it will be required several times
+TIP: Generate a strong passphrase for the private key, and get ready to copy/paste it as it will be required several times
 
-```shell
+[source, bash]
+----
 gpg --expert --full-generate-key
-```
+----
 
 Answers to the questions : 
 
-```
+----
 Please select what kind of key you want:
    (1) RSA and RSA (default)
    (2) DSA and Elgamal
@@ -220,28 +237,32 @@ gpg: directory '/tmp.FLZC0xcM/openpgp-revocs.d' created
 gpg: revocation certificate stored as '/tmp.FLZC0xcM/openpgp-revocs.d/011CE16BD45B27A55BA8776DFF3E7D88647EBCDB.rev'
 public and secret key created and signed.
 
-pub   rsa4096/0xFF3E7D88647EBCDB 2017-10-09 [C]
+pub   rsa4096/0xFF3E7D88647EBCDB 2017-10-09 [C] <1>
       Key fingerprint = 011C E16B D45B 27A5 5BA8  776D FF3E 7D88 647E BCDB
 uid 
-```
+----
+<1> This is the private key ID : 0xFF3E7D88647EBCDB
 
 ===== Export the KEYID in a variable for later use
 
-```shell
-set -x KEYID 0xFF3E7D88647EBCDB (this is the part on the line pub, after the rsa4096/
-```
+[source, bash]
+----
+set -x KEYID 0xFF3E7D88647EBCDB
+----
 
 ==== Create the subkeys
 
-===== Edit the master key
+dit the main key again:
 
-```shell
+[source, bash]
+----
 gpg --expert --edit-key $KEYID
-```
+----
 
 ===== Create the signing key
 
-```shell
+[source, bash]
+----
 gpg> addkey
 Key is protected.
 
@@ -281,11 +302,12 @@ sec  rsa4096/0xFF3E7D88647EBCDB
 ssb  rsa4096/0xBECFA3C1AE191D15
     created: 2017-10-09  expires: 2018-10-09       usage: S
 [ultimate] (1). Dr Duh <doc@duh.to>
-```
+----
 
 ===== Create the encryption key
 
-```shell
+[source, bash]
+----
 gpg> addkey
 Please select what kind of key you want:
    (3) DSA (sign only)
@@ -325,11 +347,12 @@ ssb  rsa4096/0xBECFA3C1AE191D15
 ssb  rsa4096/0x5912A795E90DD2CF
     created: 2017-10-09  expires: 2018-10-09       usage: E
 [ultimate] (1). Dr Duh <doc@duh.to>
-```
+----
 
 ===== Create the authentication key
 
-```shell
+[source, bash]
+----
 gpg> addkey
 Please select what kind of key you want:
    (3) DSA (sign only)
@@ -411,11 +434,12 @@ ssb  rsa4096/0x5912A795E90DD2CF
 ssb  rsa4096/0x3F29127E79649A3D
     created: 2017-10-09  expires: 2018-10-09       usage: A
 [ultimate] (1). Dr Duh <doc@duh.to>
-```
+----
 
-===== Add extra identity
+===== Add an extra identity
 
-```shell
+[source, bash]
+----
 gpg> adduid
 Real name: Dr Duh
 Email address: DrDuh@other.org
@@ -448,7 +472,7 @@ ssb  rsa4096/0x3F29127E79649A3D
 [ultimate] (1). Dr Duh <doc@duh.to>
 [ unknown] (2). Dr Duh <DrDuh@other.org>
 
-Please decide how far you trust this user to correctly verify other users' keys
+Please decide how far you trust this user to correctly verify other users\' keys
 (by looking at passports, checking fingerprints from different sources, etc.)
 
   1 = I don't know or won't say
@@ -500,17 +524,19 @@ ssb  rsa4096/0x3F29127E79649A3D
     created: 2017-10-09  expires: never       usage: A
 [ultimate] (1)* Dr Duh <doc@duh.to>
 [ unknown] (2)  Dr Duh <DrDuh@other.org>
-```
+----
 
-==== Save the key
+* Save the key
 
-```shell
+[source, bash]
+----
 gpg> save
-```
+----
 
-==== Verify the key
+* Verify the key
 
-```shell
+[source, bash]
+----
 gpg -K
 /tmp.FLZC0xcM/pubring.kbx
 -------------------------------------------------------------------------
@@ -520,59 +546,69 @@ uid                            Dr Duh <doc@duh.to>
 ssb   rsa4096/0xBECFA3C1AE191D15 2017-10-09 [S] [expires: 2018-10-09]
 ssb   rsa4096/0x5912A795E90DD2CF 2017-10-09 [E] [expires: 2018-10-09]
 ssb   rsa4096/0x3F29127E79649A3D 2017-10-09 [A] [expires: 2018-10-09]
-```
+----
 
-```shell
+* Verify the key against GPG best practices
+
+[source, bash]
+----
 gpg --export $KEYID | hokey lint
-```
+----
 
 ==== Export the key into files
 
-```shell
+[source, bash]
+----
 $ gpg --armor --export-secret-keys $KEYID > $GNUPGHOME/mastersub.key
 
 $ gpg --armor --export-secret-subkeys $KEYID > $GNUPGHOME/sub.key
 
-```
+----
 
 ==== Create a revocation certificate
 
-```shell
+[source, bash]
+----
 $ gpg --output $GNUPGHOME/revoke.asc --gen-revoke $KEYID
-```
+----
 
 ==== Backup the keys on a USB key (non-encrypted)
 
-```shell
+[source, bash]
+----
 $ mkdir /mnt/usbstick
 $ mount /dev/sde1 /mnt/usbstick
 $ sudo cp -avi $GNUPGHOME /mnt/usbstick/
-```
+----
 
 ==== Export and backup the public key
 
-```shell
+[source, bash]
+----
 $ gpg --armor --export $KEYID | sudo tee /mnt/usbstick/gpg-public-$KEYID-(date +%F).asc
 $ gpg --keyserver hkps://keyserver.ubuntu.com:443 --send-key $KEYID
-```
+----
 
 === Configure the Yubikey as a Smartcard
 
 ==== Reset the cards if needed
 
-```shell
+[source, bash]
+----
 ykman openpgp reset
-```
+----
 
 ==== Edit the card
 
-```shell
+[source, bash]
+----
 gpg --card-edit
-```
+----
 
 ===== Change the pin / admin pin
 
-```shell
+[source, bash]
+----
 gpg/card> admin
 Admin commands are allowed
 
@@ -604,11 +640,12 @@ PIN changed.
 Q - quit
 
 Your selection? q
-```
+----
 
-===== Edit the other information
+===== Edit the other information (name, email, etc.)
 
-```shell
+[source, bash]
+----
 gpg/card> name
 Cardholder's surname: Duh
 Cardholder's given name: Dr
@@ -642,11 +679,12 @@ Authentication key: [none]
 General key info..: [none]
 
 gpg/card> quit
-```
+----
 
 === Transfer the keys on the Yubikey
 
-```shell
+[source, bash]
+----
 $ gpg --edit-key $KEYID
 
 Secret key is available.
@@ -661,11 +699,12 @@ ssb  rsa4096/0x5912A795E90DD2CF
 ssb  rsa4096/0x3F29127E79649A3D
     created: 2017-10-09  expires: 2018-10-09  usage: A
 [ultimate] (1). Dr Duh <doc@duh.to>
-```
+----
 
 ==== Transfer the signing key
 
-```shell
+[source, bash]
+----
 gpg> key 1
 
 sec  rsa4096/0xFF3E7D88647EBCDB
@@ -688,13 +727,14 @@ Your selection? 1
 You need a passphrase to unlock the secret key for
 user: "Dr Duh <doc@duh.to>"
 4096-bit RSA key, ID 0xBECFA3C1AE191D15, created 2016-05-24
-```
+----
 
 ==== Transfer the Encryption key
 
 Type key 1 again to de-select and key 2 to select the next key:
 
-```shell
+[source, bash]
+----
 gpg> key 1
 
 gpg> key 2
@@ -716,14 +756,15 @@ Please select where to store the key:
 Your selection? 2
 
 [...]
-```
+----
 
 
 ==== Transfer the Authentication key
 
 Type key 2 again to deselect and key 3 to select the last key:
 
-```shell
+[source, bash]
+----
 gpg> key 2
 
 gpg> key 3
@@ -746,72 +787,78 @@ Your selection? 3
 Save and quit:
 
 gpg> save
-```
+----
 
 ==== Verify card
 Verify the sub-keys have been moved to YubiKey as indicated by `ssb>`:
 
-```shell
+[source, bash]
+----
 $ gpg -K
-/tmp/tmp.bbQ3eQ7IdJ/pubring.kbx
--------------------------------
-sec   rsa4096/0x756F5AB61B7494C9 2021-08-28 [C]
-      Key fingerprint = C208 244F 19ED 6117 A067  B9E3 756F 5AB6 1B74 94C9
-uid                   [ultimate] Julien Chappuis <jubijub@gmail.com>
-uid                   [ultimate] Julien Chappuis <julien@jubi.io>
-ssb>  rsa4096/0xBECFA3C1AE191D15 2021-08-28 [S] [expires: 2022-08-28]
-ssb>  rsa4096/0x5912A795E90DD2CF 2021-08-28 [E] [expires: 2022-08-28]
-ssb>  rsa4096/0x3F29127E79649A3D 2021-08-28 [A] [expires: 2022-08-28]
-```
+/tmp.FLZC0xcM/pubring.kbx
+-------------------------------------------------------------------------
+sec   rsa4096/0xFF3E7D88647EBCDB 2017-10-09 [C]
+      Key fingerprint = 011C E16B D45B 27A5 5BA8  776D FF3E 7D88 647E BCDB
+uid                            Dr Duh <doc@duh.to>
+ssb>  rsa4096/0xBECFA3C1AE191D15 2017-10-09 [S] [expires: 2018-10-09]
+ssb>  rsa4096/0x5912A795E90DD2CF 2017-10-09 [E] [expires: 2018-10-09]
+ssb>  rsa4096/0x3F29127E79649A3D 2017-10-09 [A] [expires: 2018-10-09]
+----
 ==== Provision the second key
 
 ===== Restore the temp directory
 
 `keytocard` is a destructive process, so you will need to restore your backup into $GNUPGHOME
 
-```shell
+[source, bash]
+----
 mv -vi $GNUPGHOME $GNUPGHOME.1
 cp -avi /mnt/encrypted-storage/tmp.XXX $GNUPGHOME
 cd $GNUPGHOME
-```
+----
 
 ==== Restore 1st key as the main key
 Rationale : https://github.com/drduh/YubiKey-Guide#switching-between-two-or-more-yubikeys
 
-```shell
+[source, bash]
+----
 gpg-connect-agent "scd serialno" "learn --force" /bye
-```
+----
 
 The repeat the previous steps to transfer all 3 keys to the cards
 
 === Cleanup
 
-```shell
+[source, bash]
+----
 $ sudo srm -r $GNUPGHOME || sudo rm -rf $GNUPGHOME
 $ gpg --delete-secret-key $KEYID
 $ set -e GNUPGHOME
-```
+----
 Make sure GNUPGHOME is unset, otherwise the commands below won't work, as it points to a temp directory instead of pointing to `~/.gnupg`
 
-=== Main setup
+=== GPG setup
 
 ==== Import GPG config
 
-```shell
+[source, bash]
+----
 cd ~/.gnupg ; wget https://raw.githubusercontent.com/drduh/config/master/gpg.conf
 chmod 600 ~/.gnupg/*
 chmod 700 ~/.gnupg
-```
+----
 
 ==== Import public key
 
-```shell
+[source, bash]
+----
 gpg --homedir ~/.gnupg/ --import /mnt/usbstick/tmp.bbQ3eQ7IdJ/gpg-public-0x756F5AB61B7494C9-2021-08-28.asc
 set -x KEYID 0x756F5AB61B7494C9
-```
+----
 Reset the trust to 'Ultimate'
 
-```shell
+[source, bash]
+----
 $ gpg --edit-key $KEYID
 
 gpg> trust
@@ -843,24 +890,27 @@ sub  4096R/0x3F29127E79649A3D  created: 2017-10-09  expires: 2018-10-09  usage: 
 [ unknown] (1). Dr Duh <doc@duh.to>
 
 gpg> quit
-```
+----
 
 Check the card
 
-```shell
+[source, bash]
+----
 gpg --card-status
-```
+----
 Note : if it doesn't work, try : 
 
-```shell
+[source, bash]
+----
 sudo systemctl restart pcscd.service
 gpgconf --kill gpg-agent
-```
+----
 === SSH configuration
 
 ==== Configure gpg-agent
 
-```shell
+[source, bash]
+----
 $ cd ~/.gnupg
 
 $ wget https://raw.githubusercontent.com/drduh/config/master/gpg-agent.conf
@@ -870,385 +920,201 @@ enable-ssh-support
 default-cache-ttl 60
 max-cache-ttl 120
 pinentry-program /usr/bin/pinentry-curses
-```
+----
 
 ==== Configure Fish for use with gpg-agent
 
 Edit config.fish, in the section `if interactive`
 
-```shell
+[source, bash]
+----
 set -x GPG_TTY (tty)
 set -x SSH_AUTH_SOCK (gpgconf --list-dirs agent-ssh-socket)
 gpgconf --launch gpg-agent
-```
+----
 
-==== Export the SSH public key in a usable format
+=== Configure Git, Github, etc.
 
-```shell
+==== Configure Git for using signed commits
+
+[source, bash]
+----
+git config --global user.signingkey $KEYID
+git config --global commit.gpgsign true <1>
+----
+<1> prevents from having to specify the -S option on git commit to sign the commit. All commits will be autosigned.
+
+==== Export the keys in a usable format
+
+* SSH key
+
+[source, bash]
+----
 ssh-add -L
-```
+----
+
+* PGP key
+
+[source, bash]
+----
+gpg --list-secret-keys --keyid-format LONG <email> <1>
+gpg --armor --export $KEYID
+----
+<1> this line is optional, but you can retrieve the $KEYID if needed
+
+==== Export the keys in GitHub
+
+* Go in the https://github.com/settings/keys[interface]
+* Add the keys using the exported versions above.
+
+=== Rotating the keys
+
+==== Restore the backup environment
+
+[source, bash]
+----
+export GNUPGHOME=$(mktemp -d)
+
+gpg --import /mnt/usbstick/gpg-backup/mastersub.key <1>
+
+cp -v //mnt/usbstick/gpg-backup/gpg.conf $GNUPGHOME
+----
+<1> if you didn't rename it and followed this procedure, gpg-backup will be called like `tmp.xxxx`.
+
+==== Edit the keys
+
+Edit the main key:
+
+[source, bash]
+----
+export KEYID=0xFF3E7D88647EBCDB
+
+gpg --expert --edit-key $KEYID
+
+Secret key is available
+[...]
+----
+
+[source, bash]
+----
+gpg --edit-key $KEYID
+
+Secret key is available.
+
+sec  rsa4096/0xFF3E7D88647EBCDB
+    created: 2017-10-09  expires: never       usage: C
+    trust: ultimate      validity: ultimate
+ssb  rsa4096/0xBECFA3C1AE191D15
+    created: 2017-10-09  expires: 2018-10-09  usage: S
+ssb  rsa4096/0x5912A795E90DD2CF
+    created: 2017-10-09  expires: 2018-10-09  usage: E
+ssb  rsa4096/0x3F29127E79649A3D
+    created: 2017-10-09  expires: 2018-10-09  usage: A
+[ultimate] (1). Dr Duh <doc@duh.to>
+
+gpg> key 1
+
+Secret key is available.
+
+sec  rsa4096/0xFF3E7D88647EBCDB
+     created: 2017-10-09  expires: never       usage: C
+     trust: ultimate      validity: ultimate
+ssb* rsa4096/0xBECFA3C1AE191D15
+     created: 2017-10-09  expires: 2018-10-09  usage: S
+ssb  rsa4096/0x5912A795E90DD2CF
+     created: 2017-10-09  expires: 2018-10-09  usage: E
+ssb  rsa4096/0x3F29127E79649A3D
+     created: 2017-10-09  expires: 2018-10-09  usage: A
+[ultimate] (1). Dr Duh <doc@duh.to>
+
+gpg> key 2
+
+Secret key is available.
+
+sec  rsa4096/0xFF3E7D88647EBCDB
+     created: 2017-10-09  expires: never       usage: C
+     trust: ultimate      validity: ultimate
+ssb* rsa4096/0xBECFA3C1AE191D15
+     created: 2017-10-09  expires: 2018-10-09  usage: S
+ssb* rsa4096/0x5912A795E90DD2CF
+     created: 2017-10-09  expires: 2018-10-09  usage: E
+ssb  rsa4096/0x3F29127E79649A3D
+     created: 2017-10-09  expires: 2018-10-09  usage: A
+[ultimate] (1). Dr Duh <doc@duh.to>
+
+gpg> key 3
+
+Secret key is available.
+
+sec   rsa4096/0xFF3E7D88647EBCDB
+      created: 2017-10-09  expires: never       usage: C
+      trust: ultimate      validity: ultimate
+ssb*  rsa4096/0xBECFA3C1AE191D15
+      created: 2017-10-09  expires: 2018-10-09  usage: S
+ssb*  rsa4096/0x5912A795E90DD2CF
+      created: 2017-10-09  expires: 2018-10-09  usage: E
+ssb*  rsa4096/0x3F29127E79649A3D
+      created: 2017-10-09  expires: 2018-10-09  usage: A
+[ultimate] (1). Dr Duh <doc@duh.to>
+----
+
+==== Export the update public key
+This public key will contained updated expiry dates, and that's all that is required.
+
+[source, bash]
+----
+gpg --armor --export $KEYID > gpg-$KEYID-$(date +%F).asc
+----
+
+Transfer that public key to the computer from which you use your GPG key, and then import it with:
+
+[source, bash]
+----
+$ gpg --import gpg-0x*.asc
+----
 
 
-=== Reference
+=== Legacy workarounds, may still be useful
 
-* [SSH.com ssh-keygen guide](https://www.ssh.com/ssh/keygen/)
-* [Risan Bagja Pradana's article on Medium : Upgrade your SSH key to Ed25519](https://medium.com/risan/upgrade-your-ssh-key-to-ed25519-c6e8d60d3c54)
-* [Gert 'g3rt'van Dijk blog article 'Upgrade your SSH keys'](https://blog.g3rt.nl/upgrade-your-ssh-keys.html)
+* Edit the `~/.pam_environment` as follows :
 
-**Which SSH key algorithm to chose ?**
-
-| Algorith              | Advisable strength (09.2019)  | Recommended                        |
-| :---                  | ---:                          | :---                               |
-|rsa                    |4096                           | Yes, most compatible               |
-|dsa                    |Deprecated                     | Deprecated                         |
-|dsa                    |521                            | No                                 |
-|ed25519                |n/a                            | Yes, likely the strongest          |
-
-=== Install SSH
-
-I generate a new key for each machine, and every time I reinstall.
-
-```shell
-yay -S openssh
-ssh-keygen -o -a 100 -t ed25519 -f ~/.ssh/id_ed25519 -C "<your email>"    # Generate a new key for the machine
-```
-
-* Save the passphrase in your password manager
-* Add the key to Gitlab / GitHub
-
-=== ssh-agent
-
-See below GnuPG agent.
-
-=== GnuPG
-This setup uses `gpg-agent` both for GPG keys and SSH keys.
-The GnuPG uses a 4096 RSA/DSA key, and a separate ed25519 key for SSH. It doesn’t use a sign-only key as part of the GPG master key.
-
-==== Reference
-
-* [General GPG usage](https://www.digitalocean.com/community/tutorials/how-to-use-gpg-to-encrypt-and-sign-messages)
-* [Add a GPG key to Gitlab](https://docs.gitlab.com/ee/user/project/repository/gpg_signed_commits/#adding-a-gpg-key-to-your-account)
-* [Use GPG agent with a foreign SSH key](https://eklitzke.org/using-gpg-agent-effectively)
-
-**Alternative** : using a GPG subkey as the SSH key (not used in this guide)
-
-* [incenp.org article on using an OpenPGP key as an SSH key](https://incenp.org/notes/2015/gnupg-for-ssh-authentication.html)
-* [opensource.com article on how to eliminate SSH keys and use a GnuPG subkey instead](https://opensource.com/article/19/4/gpg-subkeys-ssh)
-
-**Alternative** : FIXME : using a Yubikey to store the key (not explored)
-
-=== Install GnuPG
-
-```shell
-yay -S gnupg
-```
-
-=== First time configuration
-
-==== Generate a new key
-
-```shell
-gpg --full-gen-key
-```
-
-* Algorithm : `1 RSA and DSA`
-* Keysize : `4096`
-* Expire in : `1y` (one year)
-* Is this correct ? `y`
-* Identity
-  * Real name : `<name>`
-  * eMail address : `<email>`
-  * Comments : `none`
-* Change (N)ame, (C)omment, (E)mail or (O)kay/(Q)uit? `O`
-* Enter the passphrase and save it in your password manager
-
-* If you want to add a second email address to this key
-
-```shell
-gpg --edit-key <email>
-```
-
-* `adduid`
-* Real name : `<name>`
-* eMail address : `<email2>` 
-* Comments : `none` or URL
-Change (N)ame, (C)omment, (E)mail or (O)kay/(Q)uit? `O`
-* `save`
-
-==== Generate a revocation certificate and backups
-
-===== Reference
-
-* [Mike 'msol'Solomon article on how to backup your gpg key](https://msol.io/blog/tech/back-up-your-pgp-keys-with-gpg/)
-
-```shell
-cd ~/.gnupg
-gpg --armor --gen-revoke <email> > pgp-revocation.asc
-```
-
-* Reason : `1` (Key has been compromised)
-* Description : `none`
-* Is this okay ? `y`
-
-```shell
-chmod 600 pgp-revocation.asc
-gpg --armor --export > pgp-public-keys.asc
-gpg --armor --export-secret-keys > pgp-private-keys.asc
-gpg --export-ownertrust > pgp-ownertrust.asc
-```
-
-* Backup those somewhere (I use Google drive, because I trust Google security team more than myself)
-
-
-==== Export the public key
-
-```shell
-gpg --list-secret-keys --keyid-format LONG <email>
-```
-
-* Copy the keyname after `sec rsa4096/<the key ID> <date> [SC][expires : <date>]`
-
-```shell
-gpg --armor --export <the key ID>
-```
-
-* Upload the GnuPG public key to Github / Gitlab
-
-=== Configure gpg-agent
-
-==== Configuration files
-
-* list all available implementations of `pinentry`
-
-```shell
-pacman -Ql pinentry | grep /usr/bin/            #lists available pinentry-program
-
-#On my system : 
-#pinentry /usr/bin/pinentry-curses              #the one I use : ugly looking, but does the job
-#pinentry /usr/bin/pinentry-emacs
-#pinentry /usr/bin/pinentry-gnome3              #WARNING : never managed to get it work with my key
-#pinentry /usr/bin/pinentry-gtk-2
-#pinentry /usr/bin/pinentry-qt
-#pinentry /usr/bin/pinentry-tty
-```
-
-```shell
-vim ~/.gnupg/gpg-agent.conf 
-```
-
-* Edit the file as follows :
-
-```shell
-max-cache-ttl           60480000
-default-cache-ttl       60480000
-max-cache-ttl-ssh       60480000
-default-cache-ttl-ssh   60480000
-pinentry-program        /usr/bin/pinentry-curses
-enable-ssh-support
-supervised
-```
-
-* Configure `pam_environment`
-
-```shell
-vim ~/.pam_environment
-```
-
-* Edit the `pam_environment` as follows :
-
-```shell
+[source, bash]
+----
 GSM_SKIP_SSH_AGENT_WORKAROUND	DEFAULT=1                                          #Prevent GNOME <3.24 keyring from overwriting SSH_AUTH_SOCK
 SSH_AGENT_PID                   DEFAULT=
 SSH_AUTH_SOCK	                DEFAULT="${XDG_RUNTIME_DIR}/gnupg/S.gpg-agent.ssh" #says we will use gpg-agent implementation (not keyring, not ssh-agent)
-```
-
-* Configure GnuPG to use gpg-agent
-
-```shell
-vim ~/.gnupg/gpg.conf
-```
-
-* Edit the file as follows :
-
-```shell
-use-agent
-```
-
-==== Configure gpg-agent for PGP and SSH
+----
 
 ===== Prevent GNOME keyring ssh-agent from starting
 
-```shell
+[source, bash]
+----
 mkdir ~/.config/autostart
 cp /etc/xdg/autostart/gnome-keyring-ssh.desktop ~/.config/autostart/ &&
 echo 'Hidden=true' >> ~/.config/autostart/gnome-keyring-ssh.desktop
-```
+----
 
-===== Make ssh-agent load at startup
 
-* DO ONLY IF you need to purge the old gpg-agent service config, eg if you are migrating from ssh-agent to gpg-agent
-
-```shell
-rm ~/.config/systemd/user/default.target.wants/gpg-agent.service 
-mkdir -p ~/.config/systemd/user
-cd /usr/share/doc/gnupg/examples/systemd-user
-cp *.{socket,service} ~/.config/systemd/user
-systemctl --user daemon-reload
-systemctl --user enable *.socket
-systemctl --user start *.socket
-```
-
-* RESTART!
-* Add the SSH key to gpg-agent
-
-```shell
-ssh-add ~/.ssh/id_ed25519
-```
-
-===== Remove the SSH key from gpg-agent (cleanup)
-
-You may use this for cleanup purposes, or to reset your configuration if something goes wrong.
-
-```shell
-vim ~/.gnupg/sshcontrol
-```
-
-* Note the fingerprint of the key (uncommented line under the MD5 and SHA256 fingerprints)
-
-```shell
-# Ed25519 key added on: yyyy-mm-dd HH:mm:ss
-# Fingerprints:  MD5:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-#                SHA256:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 0
-```
-
-* Remove the group of lines
-
-```shell
-cd ~/.gnupg/private-keys-v1.d
-```
-
-* Remove the key with the name `xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx` (as found above)
-
-==== Verify `gpg-agent` setup
-
-```shell
-echo $SSH_AUTH_SOCK             #should display /run/user/1000/gnupg/S.gpg-agent.ssh and nothing with keyring in the name
-```
-
-```shell
-ssh-add -l                      # shoud dipslay ssh-ed25519 <key fingerprint> <email>
-```
-
-```shell
-cat ~/.gnupg/sshcontrol
-```
-
-* should display something like :
-
-```shell
-# Ed25519 key added on: <date>
-# Fingerprints:  MD5:<hash>
-#                SHA256:<hash>
-<another fingerprint>
-```
-
-* Remove ssh-agent configuration (if it existed)
-* Remove the line `SSH_AUTH_SOCK DEFAULT="${XDG_RUNTIME_DIR}/ssh-agent.socket"` from `~./pam_environment`
-* `systemctl --user disable ssh-agent.service`
-
-=== Associate GnuPG with Git
-
-```shell
-gpg --list-secret-keys --keyid-format LONG <email>
-```
-
-* Copy the key name after `sec rsa4096/<the key ID>`
-
-```shell
-git config --global user.signingkey <the key ID>
-git config --global commit.gpgsign true             #avoids having to specify -S flag at every commit)
-```
-
-=== Restore keys on a newly installed computer
-
-==== Download the keys
-
-* Download the public key, private key and ownertrust from Google Drive
-
-```shell
-cd ~/Downloads
-unzip  drive-download-20yymmddxxxxxxxxxx-00x.zip  
-```
-
-==== Restore backups
-
-===== Reference
-
-* [Mike 'msol'Solomon article on how to backup your gpg key](https://msol.io/blog/tech/back-up-your-pgp-keys-with-gpg/)
-
-```shell
-gpg --import pgp-public-keys.asc
-gpg --import pgp-private-keys.asc
-gpg --import-ownertrust pgp-ownertrust.asc
-```
-
-* Verify that the key is well imported
-  
-```shell
-gpg --list-secret-keys --keyid-format LONG <email>
-```
-
-==== Restore config dotfiles
-
-===== ~/.gnupg/gpg-agent.conf
-
-```shell
-cd ~/.gnupg
-curl -L "https://gitlab.com/Jubijub/linux-config-files/raw/master/dotfiles/gpg-ssh/gpg-agent.conf" -O
-```
-
-===== ~/.gnupg/gpg.conf
-
-```shell
-cd ~/.gnupg
-curl -L "https://gitlab.com/Jubijub/linux-config-files/raw/master/dotfiles/gpg-ssh/gpg.conf" -O
-```
-
-===== ~/.pam_environment
-
-```shell
-cd ~
-curl -L "https://gitlab.com/Jubijub/linux-config-files/raw/master/dotfiles/gpg-ssh/.pam_environment" -O
-```
-
-===== Revoke the key using a certificate
-
-====== Reference
-
-* [Mike 'msol'Solomon article on how to backup your gpg key](https://msol.io/blog/tech/back-up-your-pgp-keys-with-gpg/)
-
-```shell
-gpg --import pgp-revocation.asc
-```
 
 == Docker
 
 === Enable VSsysCall emulation
 
-```shell
+[source, bash]
+----
 sudo vim /boot/loader/entries/arch.conf
-```
+----
 
 * Add to options line `vsyscall=emulate`
 
 === Install
 
-```shell
+[source, bash]
+----
 yay –S docker
 sudo systemctl start docker.service
 sudo systemctl enable docker.service
-```
+----
 == Asciidoctor
 === Install Ruby
 
