@@ -575,8 +575,11 @@ $ mkdir /mnt/usbstick
 $ mount /dev/sde1 /mnt/usbstick
 $ sudo cp -avi $GNUPGHOME /mnt/usbstick/
 ```
-
-====
+==== Export and backup the public key
+```shell
+$ gpg --armor --export $KEYID | sudo tee /mnt/usbstick/gpg-public-$KEYID-(date +%F).asc
+$ gpg --keyserver hkps://keyserver.ubuntu.com:443 --send-key $KEYID
+```
 === Reference
 
 * [SSH.com ssh-keygen guide](https://www.ssh.com/ssh/keygen/)
