@@ -644,6 +644,250 @@ General key info..: [none]
 gpg/card> quit
 ```
 
+=== Transfer the keys on the Yubikey
+
+```shell
+$ gpg --edit-key $KEYID
+
+Secret key is available.
+
+sec  rsa4096/0xFF3E7D88647EBCDB
+    created: 2017-10-09  expires: never       usage: C
+    trust: ultimate      validity: ultimate
+ssb  rsa4096/0xBECFA3C1AE191D15
+    created: 2017-10-09  expires: 2018-10-09  usage: S
+ssb  rsa4096/0x5912A795E90DD2CF
+    created: 2017-10-09  expires: 2018-10-09  usage: E
+ssb  rsa4096/0x3F29127E79649A3D
+    created: 2017-10-09  expires: 2018-10-09  usage: A
+[ultimate] (1). Dr Duh <doc@duh.to>
+```
+
+==== Transfer the signing key
+
+```shell
+gpg> key 1
+
+sec  rsa4096/0xFF3E7D88647EBCDB
+    created: 2017-10-09  expires: never       usage: C
+    trust: ultimate      validity: ultimate
+ssb* rsa4096/0xBECFA3C1AE191D15
+    created: 2017-10-09  expires: 2018-10-09  usage: S
+ssb  rsa4096/0x5912A795E90DD2CF
+    created: 2017-10-09  expires: 2018-10-09  usage: E
+ssb  rsa4096/0x3F29127E79649A3D
+    created: 2017-10-09  expires: 2018-10-09  usage: A
+[ultimate] (1). Dr Duh <doc@duh.to>
+
+gpg> keytocard
+Please select where to store the key:
+   (1) Signature key
+   (3) Authentication key
+Your selection? 1
+
+You need a passphrase to unlock the secret key for
+user: "Dr Duh <doc@duh.to>"
+4096-bit RSA key, ID 0xBECFA3C1AE191D15, created 2016-05-24
+```
+
+==== Transfer the Encryption key
+
+Type key 1 again to de-select and key 2 to select the next key:
+
+```shell
+gpg> key 1
+
+gpg> key 2
+
+sec  rsa4096/0xFF3E7D88647EBCDB
+    created: 2017-10-09  expires: never       usage: C
+    trust: ultimate      validity: ultimate
+ssb  rsa4096/0xBECFA3C1AE191D15
+    created: 2017-10-09  expires: 2018-10-09  usage: S
+ssb* rsa4096/0x5912A795E90DD2CF
+    created: 2017-10-09  expires: 2018-10-09  usage: E
+ssb  rsa4096/0x3F29127E79649A3D
+    created: 2017-10-09  expires: 2018-10-09  usage: A
+[ultimate] (1). Dr Duh <doc@duh.to>
+
+gpg> keytocard
+Please select where to store the key:
+   (2) Encryption key
+Your selection? 2
+
+[...]
+```
+
+
+==== Transfer the Authentication key
+
+Type key 2 again to deselect and key 3 to select the last key:
+
+```shell
+gpg> key 2
+
+gpg> key 3
+
+sec  rsa4096/0xFF3E7D88647EBCDB
+    created: 2017-10-09  expires: never       usage: C
+    trust: ultimate      validity: ultimate
+ssb  rsa4096/0xBECFA3C1AE191D15
+    created: 2017-10-09  expires: 2018-10-09  usage: S
+ssb  rsa4096/0x5912A795E90DD2CF
+    created: 2017-10-09  expires: 2018-10-09  usage: E
+ssb* rsa4096/0x3F29127E79649A3D
+    created: 2017-10-09  expires: 2018-10-09  usage: A
+[ultimate] (1). Dr Duh <doc@duh.to>
+
+gpg> keytocard
+Please select where to store the key:
+   (3) Authentication key
+Your selection? 3
+Save and quit:
+
+gpg> save
+```
+
+==== Verify card
+Verify the sub-keys have been moved to YubiKey as indicated by `ssb>`:
+
+```shell
+$ gpg -K
+/tmp/tmp.bbQ3eQ7IdJ/pubring.kbx
+-------------------------------
+sec   rsa4096/0x756F5AB61B7494C9 2021-08-28 [C]
+      Key fingerprint = C208 244F 19ED 6117 A067  B9E3 756F 5AB6 1B74 94C9
+uid                   [ultimate] Julien Chappuis <jubijub@gmail.com>
+uid                   [ultimate] Julien Chappuis <julien@jubi.io>
+ssb>  rsa4096/0xBECFA3C1AE191D15 2021-08-28 [S] [expires: 2022-08-28]
+ssb>  rsa4096/0x5912A795E90DD2CF 2021-08-28 [E] [expires: 2022-08-28]
+ssb>  rsa4096/0x3F29127E79649A3D 2021-08-28 [A] [expires: 2022-08-28]
+```
+==== Provision the second key
+
+===== Restore the temp directory
+
+`keytocard` is a destructive process, so you will need to restore your backup into $GNUPGHOME
+
+```shell
+mv -vi $GNUPGHOME $GNUPGHOME.1
+cp -avi /mnt/encrypted-storage/tmp.XXX $GNUPGHOME
+cd $GNUPGHOME
+```
+
+==== Restore 1st key as the main key
+Rationale : https://github.com/drduh/YubiKey-Guide#switching-between-two-or-more-yubikeys
+
+```shell
+gpg-connect-agent "scd serialno" "learn --force" /bye
+```
+
+The repeat the previous steps to transfer all 3 keys to the cards
+
+=== Cleanup
+
+```shell
+$ sudo srm -r $GNUPGHOME || sudo rm -rf $GNUPGHOME
+$ gpg --delete-secret-key $KEYID
+$ set -e GNUPGHOME
+```
+Make sure GNUPGHOME is unset, otherwise the commands below won't work, as it points to a temp directory instead of pointing to `~/.gnupg`
+
+=== Main setup
+
+==== Import GPG config
+
+```shell
+cd ~/.gnupg ; wget https://raw.githubusercontent.com/drduh/config/master/gpg.conf
+chmod 600 ~/.gnupg/*
+chmod 700 ~/.gnupg
+```
+
+==== Import public key
+
+```shell
+gpg --homedir ~/.gnupg/ --import /mnt/usbstick/tmp.bbQ3eQ7IdJ/gpg-public-0x756F5AB61B7494C9-2021-08-28.asc
+set -x KEYID 0x756F5AB61B7494C9
+```
+Reset the trust to 'Ultimate'
+
+```shell
+$ gpg --edit-key $KEYID
+
+gpg> trust
+pub  4096R/0xFF3E7D88647EBCDB  created: 2016-05-24  expires: never       usage: C
+                               trust: unknown       validity: unknown
+sub  4096R/0xBECFA3C1AE191D15  created: 2017-10-09  expires: 2018-10-09  usage: S
+sub  4096R/0x5912A795E90DD2CF  created: 2017-10-09  expires: 2018-10-09  usage: E
+sub  4096R/0x3F29127E79649A3D  created: 2017-10-09  expires: 2018-10-09  usage: A
+[ unknown] (1). Dr Duh <doc@duh.to>
+
+Please decide how far you trust this user to correctly verify other users' keys
+(by looking at passports, checking fingerprints from different sources, etc.)
+
+  1 = I don't know or won't say
+  2 = I do NOT trust
+  3 = I trust marginally
+  4 = I trust fully
+  5 = I trust ultimately
+  m = back to the main menu
+
+Your decision? 5
+Do you really want to set this key to ultimate trust? (y/N) y
+
+pub  4096R/0xFF3E7D88647EBCDB  created: 2016-05-24  expires: never       usage: C
+                               trust: ultimate      validity: unknown
+sub  4096R/0xBECFA3C1AE191D15  created: 2017-10-09  expires: 2018-10-09  usage: S
+sub  4096R/0x5912A795E90DD2CF  created: 2017-10-09  expires: 2018-10-09  usage: E
+sub  4096R/0x3F29127E79649A3D  created: 2017-10-09  expires: 2018-10-09  usage: A
+[ unknown] (1). Dr Duh <doc@duh.to>
+
+gpg> quit
+```
+
+Check the card
+
+```shell
+gpg --card-status
+```
+Note : if it doesn't work, try : 
+
+```shell
+sudo systemctl restart pcscd.service
+gpgconf --kill gpg-agent
+```
+=== SSH configuration
+
+==== Configure gpg-agent
+
+```shell
+$ cd ~/.gnupg
+
+$ wget https://raw.githubusercontent.com/drduh/config/master/gpg-agent.conf
+
+$ grep -ve "^#" gpg-agent.conf
+enable-ssh-support
+default-cache-ttl 60
+max-cache-ttl 120
+pinentry-program /usr/bin/pinentry-curses
+```
+
+==== Configure Fish for use with gpg-agent
+
+Edit config.fish, in the section `if interactive`
+
+```shell
+set -x GPG_TTY (tty)
+set -x SSH_AUTH_SOCK (gpgconf --list-dirs agent-ssh-socket)
+gpgconf --launch gpg-agent
+```
+
+==== Export the SSH public key in a usable format
+
+```shell
+ssh-add -L
+```
+
 
 === Reference
 
