@@ -3,39 +3,17 @@
 The goal is to reach a fully development environment including code editors, IDEs  and main dev libraries.
 
 == Yubikey
-
-**FIXME** : this section covers how to use the U2F mode (touching the key when required for 2FA), but no fancy things such as gpg key storage, etc... Maybe later.
-
 === Reference
-
 * [GitHub Yubikey guide](https://github.com/drduh/YubiKey-Guide)
 * [Linode 2FA Yubikey guide](https://www.linode.com/docs/security/authentication/how-to-use-yubikey-for-two-factor-ssh-authentication/)
 * [GPG/SSH with Yubikey 5](https://zeos.ca/post/2018/gpg-yubikey5/) : updated version of the two guides below, for Yubikey 5
-* [gnuPG with Yubikey guide](https://github.com/drduh/YubiKey-Guide) - Super long and comprehensive guide
 * [Ageis guide](https://gist.github.com/ageis/5b095b50b9ae6b0aa9bf) - other good article covering all the cases
 * [PGP and SSH key on a Yubikey Neo](https://www.esev.com/blog/post/2015-01-pgp-ssh-key-on-yubikey-neo/) - from 2015, complete view of the process
-
-=== Enable U2F mode
-This enables Chrome and other apps to access key touches for 2FA.
-
-==== Reference
-
-* [Yubico U2F with Linux guide](https://support.yubico.com/support/solutions/articles/15000006449-using-your-u2f-yubikey-with-linux)
-
-=== U2F configuration
-
-```shell
-cd /etc/udev/rules.d/
-curl -L https://raw.githubusercontent.com/Yubico/libu2f-host/master/70-u2f.rules -O
-```
-
-* Restart for it to take effect
 
 === Install required packages
 
 ```shell
-yay –S yubico-pam yubikey-manager yubikey-manager-qt yubikey-personalization yubikey-personalization-gui   #installs PAM module + ykman client/GUI + personalization GUI)
-yay - S acsccid                         #enables python to recognize the USB key)
+yay –S yubikey-manager yubikey-manager-qt yubikey-personalization   #installs PAM module + ykman client/GUI + personalization GUI)
 ```
 
 === Configure the services
@@ -45,31 +23,7 @@ sudo systemctl enable pcscd.service
 sudo systemctl start pcscd.service
 ```
 
-=== Create user-key mapping file
-
- * touch your key while plugged : it will output its OTP in the terminal
-
-```shell
-sudo vim /etc/yubikey_mappings
-```
-
- * Edit the file as follows :
-
-```shell
-[User]:[12 first characters of Yubikey OTP]
-```
-
-=== Configure PAM module
-
-```shell
-sudo vim /etc/pam.d/sshd
-```
-
-* Add to the file :
-
-```shell  
-auth sufficient pam_yubico.so id=[Your API Client ID] authfile=/etc/yubikey_mappings
-```
+A reboot might be required
 
 == Java
 
@@ -154,29 +108,42 @@ make                #should run with no issues
 ```
 
 == SSH + GPG on Yubikey
-=== Install prerequisites
+
+=== Preparation
+
+==== Install required packages
 
 ```shell
 yay -S gnupg pcsclite ccid hopenpgp-tools yubikey-personalization
 ```
-==== Create a temp work environmentecho
+==== Create a temp work environment
+
 ```shell
 set -x GNUPGHOME (mktemp -d) 
 ```
 
 ==== Create a hardened configuration
+
 ```shell
 wget -O $GNUPGHOME/gpg.conf https://raw.githubusercontent.com/drduh/config/master/gpg.conf
 grep -ve "^#" $GNUPGHOME/gpg.conf
 ```
-=== Create the master key
-==== Generate the key
+
+=== Generate the keys
+
+==== Create the master key
+
+===== Generate the key
 
 * Generate a strong password, and get ready to copy/paste it as it will be required several times
 
 ```shell
 gpg --expert --full-generate-key
+```
 
+Answers to the questions : 
+
+```
 Please select what kind of key you want:
    (1) RSA and RSA (default)
    (2) DSA and Elgamal
@@ -257,20 +224,22 @@ pub   rsa4096/0xFF3E7D88647EBCDB 2017-10-09 [C]
       Key fingerprint = 011C E16B D45B 27A5 5BA8  776D FF3E 7D88 647E BCDB
 uid 
 ```
-==== Export the keyID in a variable for later use
+
+===== Export the KEYID in a variable for later use
 
 ```shell
 set -x KEYID 0xFF3E7D88647EBCDB (this is the part on the line pub, after the rsa4096/
 ```
 
-=== Create the subkeys
-==== Edit the master key
+==== Create the subkeys
+
+===== Edit the master key
 
 ```shell
 gpg --expert --edit-key $KEYID
 ```
 
-==== Create the signing key
+===== Create the signing key
 
 ```shell
 gpg> addkey
@@ -314,7 +283,7 @@ ssb  rsa4096/0xBECFA3C1AE191D15
 [ultimate] (1). Dr Duh <doc@duh.to>
 ```
 
-==== Create the encryption key
+===== Create the encryption key
 
 ```shell
 gpg> addkey
@@ -357,7 +326,8 @@ ssb  rsa4096/0x5912A795E90DD2CF
     created: 2017-10-09  expires: 2018-10-09       usage: E
 [ultimate] (1). Dr Duh <doc@duh.to>
 ```
-==== Create the authentication key
+
+===== Create the authentication key
 
 ```shell
 gpg> addkey
@@ -442,7 +412,8 @@ ssb  rsa4096/0x3F29127E79649A3D
     created: 2017-10-09  expires: 2018-10-09       usage: A
 [ultimate] (1). Dr Duh <doc@duh.to>
 ```
-==== Add extra identity
+
+===== Add extra identity
 
 ```shell
 gpg> adduid
@@ -555,7 +526,7 @@ ssb   rsa4096/0x3F29127E79649A3D 2017-10-09 [A] [expires: 2018-10-09]
 gpg --export $KEYID | hokey lint
 ```
 
-==== Export the key
+==== Export the key into files
 
 ```shell
 $ gpg --armor --export-secret-keys $KEYID > $GNUPGHOME/mastersub.key
@@ -565,21 +536,115 @@ $ gpg --armor --export-secret-subkeys $KEYID > $GNUPGHOME/sub.key
 ```
 
 ==== Create a revocation certificate
+
 ```shell
 $ gpg --output $GNUPGHOME/revoke.asc --gen-revoke $KEYID
 ```
 
 ==== Backup the keys on a USB key (non-encrypted)
+
 ```shell
 $ mkdir /mnt/usbstick
 $ mount /dev/sde1 /mnt/usbstick
 $ sudo cp -avi $GNUPGHOME /mnt/usbstick/
 ```
+
 ==== Export and backup the public key
+
 ```shell
 $ gpg --armor --export $KEYID | sudo tee /mnt/usbstick/gpg-public-$KEYID-(date +%F).asc
 $ gpg --keyserver hkps://keyserver.ubuntu.com:443 --send-key $KEYID
 ```
+
+=== Configure the Yubikey as a Smartcard
+
+==== Reset the cards if needed
+
+```shell
+ykman openpgp reset
+```
+
+==== Edit the card
+
+```shell
+gpg --card-edit
+```
+
+===== Change the pin / admin pin
+
+```shell
+gpg/card> admin
+Admin commands are allowed
+
+gpg/card> passwd
+gpg: OpenPGP card no. D2760001240102010006055532110000 detected
+
+1 - change PIN
+2 - unblock PIN
+3 - change Admin PIN
+4 - set the Reset Code
+Q - quit
+
+Your selection? 3
+PIN changed.
+
+1 - change PIN
+2 - unblock PIN
+3 - change Admin PIN
+4 - set the Reset Code
+Q - quit
+
+Your selection? 1
+PIN changed.
+
+1 - change PIN
+2 - unblock PIN
+3 - change Admin PIN
+4 - set the Reset Code
+Q - quit
+
+Your selection? q
+```
+
+===== Edit the other information
+
+```shell
+gpg/card> name
+Cardholder's surname: Duh
+Cardholder's given name: Dr
+
+gpg/card> lang
+Language preferences: en
+
+gpg/card> login
+Login data (account name): doc@duh.to
+
+gpg/card> list
+
+Application ID ...: D2760001240102010006055532110000
+Version ..........: 3.4
+Manufacturer .....: unknown
+Serial number ....: 05553211
+Name of cardholder: Dr Duh
+Language prefs ...: en
+Sex ..............: unspecified
+URL of public key : [not set]
+Login data .......: doc@duh.to
+Private DO 4 .....: [not set]
+Signature PIN ....: not forced
+Key attributes ...: rsa2048 rsa2048 rsa2048
+Max. PIN lengths .: 127 127 127
+PIN retry counter : 3 0 3
+Signature counter : 0
+Signature key ....: [none]
+Encryption key....: [none]
+Authentication key: [none]
+General key info..: [none]
+
+gpg/card> quit
+```
+
+
 === Reference
 
 * [SSH.com ssh-keygen guide](https://www.ssh.com/ssh/keygen/)
