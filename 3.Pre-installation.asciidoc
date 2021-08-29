@@ -107,7 +107,7 @@ image::workstation.png[]
 |931.50 GiB    
 |Western Digital Black SN850 1TiB M2.2280 NVME
 |Disk 4 
-|/dev/nvme1n1 
+|/dev/nvme0n1 
 |Windows     
 |OS
 
@@ -178,7 +178,7 @@ image::workstation.png[]
 
 [source, bash]
 ----
-gdisk /dev/nvme0n1
+gdisk /dev/nvme1n1
 ----
 
 * kbd:[X] then kbd:[Z] then confirm with kbd:[Y], kbd:[Y] 
@@ -190,7 +190,7 @@ This follows exactly the partition structure given in the tables above.
 
 [source, bash]
 ----
-cgdisk /dev/nvme0n1
+cgdisk /dev/nvme1n1
 ----
 
 * Confirm warning with kbd:[Enter]
@@ -231,7 +231,7 @@ image::workstation.png[]
 
 [source, bash]
 ----
-gdisk /dev/sda
+gdisk /dev/sdc
 ----
 
 * kbd:[X] then kbd:[Z] then confirm with kbd:[Y], kbd:[Y]
@@ -247,7 +247,7 @@ cgdisk /dev/sda
 ----
 
 * Confirm warning with kbd:[Enter]
-* Create data partition (`/dev/sdb1`)
+* Create data partition (`/dev/sdc1`)
 ** Select free space (the large one), choose `[new]` option
 ** kbd:[Enter] (to set first sector)
 ** kbd:[Enter] (default value for end sector)
@@ -265,7 +265,7 @@ image::workstation.png[]
 mkfs.fat -F32 /dev/nvme1n1p1 # <.>               
 mkfs.ext4 /dev/nvme1n1p3 -L ArchLinux # <.>
 mkfs.ext4 /dev/nvme1n1p4 -L JubiHome # <.>
-mkfs.ext4 /dev/sdb1 -L JubiData # <.>             
+mkfs.ext4 /dev/sdc1 -L JubiData # <.>             
 mkswap /dev/nvme1n1p2 -L Swap # <.>
 swapon /dev/nvme1n1p2 # <.>                       
 ----
