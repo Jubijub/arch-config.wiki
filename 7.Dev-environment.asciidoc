@@ -93,9 +93,9 @@ https://docs.nvidia.com/cuda/cuda-samples/index.html#getting-samples-on-linux[nV
 
 [source, bash]
 ----
-mkdir –p ~/Projects/cuda-samples
-mv -R /opt/cuda/samples ~/Projects/cuda_samples
-cd ~/Projects/cuda_samples/samples/1_Utilities/deviceQuery
+cd /data/Projects
+git clone git@github.com:NVIDIA/cuda-samples.git
+cd cuda-samples/Samples/deviceQuery
 vim Makefile
 ----
 
@@ -103,8 +103,17 @@ vim Makefile
 
 [source, bash]
 ----
-make                #should run with no issues
-./deviceQuery       #should output data about the GPUs
+make <1>
+./deviceQuery <2>
+----
+<1> should run with no issues
+<2> will display data about the installed graphic card CUDA capabilities
+
+You can cleanup the samples
+[source, bash]
+----
+cd /data/Projects
+rm -rf cuda-samples
 ----
 
 == Yubikey + SSH/GPG configuration
@@ -1085,7 +1094,7 @@ SSH_AGENT_PID                   DEFAULT=
 SSH_AUTH_SOCK	                DEFAULT="${XDG_RUNTIME_DIR}/gnupg/S.gpg-agent.ssh" #says we will use gpg-agent implementation (not keyring, not ssh-agent)
 ----
 
-===== Prevent GNOME keyring ssh-agent from starting
+==== Prevent GNOME keyring ssh-agent from starting
 
 [source, bash]
 ----
