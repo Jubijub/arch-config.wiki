@@ -28,11 +28,11 @@ IMPORTANT: Windows is assumed to have been installed first (Windows installer ca
 ** `GNOME`
 * Advanced console environment : 
 ** Terminal emulator : `Kitty`
-** Shell : `Zsh` + customisations (`Powerlevel10K`, completions, syntax highlighting, fzf, etc...) + Nerd fonts with ligatures
+** Shell : `Fish` + customisations (`Fisher`, `Tide`, `fzf.fish`, etc...) + Nerd fonts with ligatures
 * Dev environment
 ** `Java`, `Python` (vanilla + `Anaconda`)
 ** `VS code` as the default code editor
-** `Git` + SSH + `GnuPG`, with gpg-agent acting as the ssh-agent, enabling signed commit for Github / Gitlab
+** `Git` + SSH + `GnuPG`, with gpg-agent acting as the ssh-agent, enabling signed commit for Github / Gitlab using Yubikeys as Smartcards
 
 === Laptop specific
 * Intel CPU configuration
