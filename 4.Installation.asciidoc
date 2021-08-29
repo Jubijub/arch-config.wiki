@@ -20,7 +20,7 @@ My approach is to use the mirrorlist service to fetch a fresh list of mirrors, r
 [source, bash]
 ----
 cd /etc/pacman.d
-sudo curl -l "https://www.archlinux.org/mirrorlist/?country=CH&country=FR&protocol=https&ip_version=4&ip_version=6" -o mirrorlist
+sudo curl -l "https://archlinux.org/mirrorlist/?country=CH&protocol=https&ip_version=6&use_mirror_status=on" -o mirrorlist
 ----
 
 * edit the `mirrorlist` and uncomment the lines (remove the `#`) in front of a few mirrors. Don't worry, we will update the full list later.
@@ -30,7 +30,7 @@ sudo curl -l "https://www.archlinux.org/mirrorlist/?country=CH&country=FR&protoc
 
 [source, bash]
 ----
-pacstrap /mnt base base-devel dosfstools e2fsprogs linux linux-firmware lshw man-db man-pages vim which zsh
+pacstrap /mnt base base-devel dosfstools e2fsprogs linux linux-firmware vim which fish
 ----
 
 * `dosfstools` : userspace utilities for managing vfat (for /boot)
@@ -38,12 +38,9 @@ pacstrap /mnt base base-devel dosfstools e2fsprogs linux linux-firmware lshw man
 * `ethtool` : tool to configure a network card
 * `linux` : the standard kernel
 * `linux-firmware` : binary firmwares likely required by some of your hardware to run (wifi, graphic cards)
-* `lshw` : tool to list network interfaces
-* `man-db` : man pages database and tools
-* `man-pages` : actual man pages
 * `vim` : a text-editor. I kid you not.
 * `which` : executable path locator
-* `zsh` : the Zsh shell
+* `fish` : the FIsh shell
 
 Why so many things ?
 In order to cater for container installs (that aim to be lightweight), Arch https://www.archlinux.org/news/base-group-replaced-by-mandatory-base-package-manual-intervention-required/[took the decision] to remove a lot of package from `base`. The above list of packages reflects the latest https://wiki.archlinux.org/index.php/Talk:Installation_guide[discussions and recommendations] on the Arch Wiki. I also added a few utilities that will be needed on this page.
@@ -82,7 +79,7 @@ locale-gen              #<.>
 ==== Option 1 - Via my dotfiles
 [source, bash]
 ----
-sudo curl -L "https://gitlab.com/Jubijub/linux-config-files/raw/master/dotfiles/locale.conf" -O
+sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/dotfiles/locale.conf" -O
 ----
 
 
@@ -119,7 +116,7 @@ LC_TIME=fr_CH.UTF-8
 === Configure keyboard layout
 [source, bash]
 ----
-sudo echo "KEYMAP=us-acentos" >> vconsole.conf  
+sudo echo "KEYMAP=us-acentos" >> /etc/vconsole.conf  
 ----
 
 == Set local time
@@ -330,7 +327,7 @@ echo "options root=PARTUUID=$(blkid -s PARTUUID -o value /dev/nvme1n1p3) rw" >> 
 ----
 <.> /dev/nvme1n1p3 is your / partition
 
-Verify by typing `cat/boot/loader/entries/arch.conf` that a new line got added with a proper UUID similar to what blkid outputs (the UUID must match that of the root partition). You can check quickly using `lsblk -o name,fstype,parttype,mountpoint,label,size,uuid`
+Verify by typing `cat/boot/loader/entries/arch.conf` that a new line got added with a proper UUID similar to what blkid outputs (the UUID must match that of the root partition). You can check quickly using `lsblk -o name,fstype,parttype,mountpoint,label,size,partuuid`
 
 === (Laptop) Install & configure systemd-bootctl
 image::laptop.png[]
@@ -388,7 +385,7 @@ cd /etc/pacman.d/hooks
 
 [source, bash]
 ----
-sudo curl -L "https://gitlab.com/Jubijub/linux-config-files/raw/master/dotfiles/hooks/systemd-boot.hook" -O
+sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/dotfiles/hooks/systemd-boot.hook" -O
 ----
 
 ==== Option 2 - Manual update
