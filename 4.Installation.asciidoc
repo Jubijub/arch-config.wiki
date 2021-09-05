@@ -151,7 +151,7 @@ EDITOR=vim visudo
 
 [source, bash]
 ----
-sudo pacman -S lshw
+sudo pacman -S lshw ethtool
 sudo lshw -C network # <1>
 sudo ethtool -s <interface>
 ----
