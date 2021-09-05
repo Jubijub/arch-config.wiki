@@ -1,274 +1,375 @@
-# Desktop environment
+:source-highlighter: highlightjs
+:highlightjsdir: highlight
+:experimental:
+:toc: left
+:icons: font
+:table-stripes: even
+
+= Desktop environment
+Julien Chappuis <jubijub@gmail.com>
 
 The goal is to reach a fully working GNOME environment with graphical apps configured.
 
-## ![Workstation](uploads/2f70c08e91e38e043ea322b164e9d77b/Workstation.PNG) Install X.org (Workstation)
+== Install X.org (Workstation)
+image::workstation.png[]
 
-```shell
-yay –S mesa                                     #should already be installed by nvidia
-yay -S xorg-server xorg-xinit xterm
-```
+[source, bash]
+----
+yay -S xorg-server xorg-xinit xterm <1>
+----
+<1> Chose all nvidia packages when queried
 
-- Chose all standard non-nvidia packages when queried
-
-```shell
-sudo curl -L https://gitlab.com/Jubijub/linux-config-files/raw/master/dotfiles/20-nvidia.conf >> /etc/X11/xorg.conf.d/20-nvidia.conf
-```
+[source, bash]
+----
+sudo curl -L https://raw.githubusercontent.com/Jubijub/arch-config/master/dotfiles/20-nvidia.conf >> /etc/X11/xorg.conf.d/20-nvidia.conf
+----
 
 - Test it with `startx` : it should start X, and bring you to an old fashion style desktop environment, with a terminal window
 - If it works, exit X by typing `exit` in the terminal
 
-## ![Laptop](uploads/d044b9ce9f693f4c7b985186207bf479/Latptop.PNG) Install X.org (Laptop)
+== Install X.org (Laptop)
+image::laptop.png[]
 
-```shell
+[source, bash]
+----
 yay -S xorg-server xorg-xinit xterm
-```
+----
 
-## Install GNOME
+== Install GNOME
 
-### Install GNOME and graphical apps packages
+=== Install GNOME and graphical apps packages
 
-```shell
-yay -S nautilus baobab eog evince file-roller gdm gedit gnome-backgrounds gnome-boxes gnome-calculator gnome-characters gnome-clocks gnome-color-manager gnome-control-center gnome-disk-utility gnome-font-viewer gnome-logs gnome-menus gnome-screenshot gnome-session gnome-settings-daemon gnome-shell gnome-shell-extensions gnome-system-monitor gnome-video-effects gvfs gvfs-google gvfs-smb mutter nautilus sushi dconf-editor
-```
+Reference: https://wiki.archlinux.org/index.php/List_of_applications
 
-```
+.Table List of GNOME apps I use
+[cols="1,1,1,1"]
+|===
+|Category
+|Application
+|Package name
+|Usage
+
+.9+|Core
+|Nautilus
+|nautilus
+|GNOME File manager
+
+|GNOME Sushi
+|sushi
+|GNOME File previewer, integrates with Nautilus
+
+|GNOME Display Manager
+|gdm
+|Standard display manager / login manager for GNOME
+
+|GNOME Control Center
+|gnome-control-center
+|GNOME control panel / system settings
+
+|GNOME Session
+|gnome-session
+|Called by GDM, starts a GNOME session
+
+|GNOME Settings
+|gnome-settings-daemon
+|GNOME settings daemon
+
+|GNOME Shell
+|gnome-shell
+|GNOME Shell interface
+
+|GNOME Shell Extensions
+|gnome-shell-extensions
+|GNOME Shell extensions manager, allowing to manage extensions like Dash to Panel
+
+|Mutter
+|mutter
+|GNOME Shell window manager
+
+.9+|Utilities
+|Disk Usage Analyzer
+|baobab
+|Produces a nice graphical view of directory size
+
+|GNOME System Monitor
+|gnome-system-monitor
+|Monitors processes, CPU, memory usage, etc...
+
+|GNOME Calculator
+|gnome-characters
+|A character map viewer
+
+|GNOME Character map
+|gnome-calculator
+|A scientific calculator
+
+|GNOME Disk Utility
+|gnome-disk-utility
+|Utility to view, partition disks
+
+|GNOME Font viewer
+|gnome-font-viewer
+|Visualize fonts installed on the computer
+
+|GNOME Logs
+|gnome-logs
+|`systemd` logs viewer
+
+|dconf-editor
+|dconf-editor
+|Visual editor of GNOME dconf
+
+|GNOME Tweaks
+|gnome-tweaks
+|Advanced GNOME settings UI
+
+.3+|File viewers
+|Eye of GNOME
+|eog
+|GNOME image viewer
+
+|Evince
+|evince
+|GNOME PDF viewer
+
+|GNOME Archive Manager
+|file-roller
+|GNOME Archive manager, supporting all main formats
+
+.2+|Content authoring
+|GNOME Screenshot
+|gnome-screenshot
+|GNOME Screenshot / screencast app
+
+|Flameshot
+|flameshot
+|Powerful screenshot app with the ability to edit screenshots
+
+|===
+
+[source, bash]
+----
+yay -S baobab eog evince file-roller gdm gedit gnome-calculator gnome-characters gnome-control-center gnome-disk-utility gnome-font-viewer gnome-logs gnome-screenshot flameshot gnome-session gnome-settings-daemon gnome-shell gnome-shell-extensions gnome-system-monitor gvfs gvfs-google gvfs-smb mutter nautilus sushi dconf-editor
+----
+
+----
 sudo vim /etc/gdm/custom.conf
-```
+----
 
 - Uncomment the line `WaylandEnable=false`
 
-```shell
-sudo systemctl enable gdm.service       #ensures gdm will start and provide a graphical login after the boot
-```
+[source, bash]
+----
+sudo systemctl enable gdm.service <1>
+----
+<1> ensures gdm will start and provide a graphical login after the boot
 
-### Configure Keyboard as US intl with Dead keys in GNOME
+=== Configure Keyboard as US intl with Dead keys in GNOME
 
-#### Reference
+Reference: https://askubuntu.com/a/1033461
 
-[https://askubuntu.com/a/1033461]
+==== Using gsettings to configure xkb
 
-#### Using gsettings to configure xkb
-
-```shell
+[source, bash]
+----
 gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'us+intl')]"
-```
+----
 
-### Activate numlock on startup via GDM
+=== Activate bluetooth service
 
-#### Reference
+[source, bash]
+----
+sudo systemctl start bluetooth.service
+sudo systemctl enable bluetooth.service
+----
+
+=== Activate numlock on startup via GDM
+
+==== Reference
 
 [https://wiki.archlinux.org/index.php/Activating_Numlock_on_Bootup]
 
-#### Install numlockx
+==== Install numlockx
 
-```shell
+[source, bash]
+----
 yay -S numlockx
 vim ~/.xprofile
-```
+----
 
-- Edit the file as follows :
+Edit the file as follows :
 
-```shell
+[source, bash]
+----
 if [ -x /usr/bin/numlockx ]; then
         /usr/bin/numlockx on
-Fi
-```
+fi
+----
 
-#### Reboot
+==== Reboot
 
-```shell
+[source, bash]
+----
 sudo reboot
-```
+----
 
-- after the reboot you should get the graphical login provided by GDM
+NOTE: After the reboot you should get the graphical login provided by GDM
 
-## Select the right sound device
+== Select the right sound device
 In Settings > Sounds > Output device, make sure the right device is selected.
 
-## Install Chrome
+== Install Chrome
 
-```shell
+[source, bash]
+----
 yay -S google-chrome
-```
+----
 
 - Log in Chrome
-- Activate the extensions
+- Activate the Chrome extensions
 
-## GNOME add-ons
+== GNOME add-ons
 
-```shell
-yay -S chrome-gnome-shell gnome-tweaks
-```
+[source, bash]
+----
+yay -S chrome-gnome-shell
+----
 
-### Arc Menu and Dash to panel
+=== Install GNOME extensions
 
-- Go to https://extensions.gnome.org/
-- Install the Chrome extension
-- Browse the catalog and install :
-  - Arc Menu
-  - Dash to Panel
-  - No overview at start-up
+* Go to https://extensions.gnome.org/
+* Install the Chrome extension
+* Browse the catalog and install :
+** Arc Menu
+** Dash to Panel
+** No overview at start-up
+** Tray Icons: Reloaded
 
-### Configure Adwaita theme and font antialiasing
+=== Configure GNOME extensions
 
-#### Reference
+==== Arc Menu
 
-[Antialiasing and font rendering on linux](https://pandasauce.org/post/linux-fonts/)
+* Display Arc menu on : Dash to Panel
 
-#### Configure theme and antialiasing
+=== Dash to Panel
+
+* Panel screen position: On top
+
+=== Configure Adwaita theme and font antialiasing
+
+==== Reference
+
+https://pandasauce.org/post/linux-fonts/[Antialiasing and font rendering on linux]
+
+==== Configure theme and antialiasing
 
 - Launch Tweaks app
 - Appearance > Themes > Applications > `Adwaita-Dark`
 - Fonts > Antialiasing > `Subpixel`
 
-### Wallpaper
+=== Wallpaper
 
-#### Reference
+==== Reference
 
-[Thinkpad exploded wallpaper howto](https://imgur.com/a/i1ASd)
+https://imgur.com/a/i1ASd[Thinkpad exploded wallpaper howto]
 
-#### Set the wallpaper
+==== Set the wallpaper
 
 - Download wallpaper from Google Drive : `/Documents/_IT/PCs/03 - T480s/wallpaper` (go on reddit/r/thinkpad to find cool Thinkpad wallpapers)
 - Move the wallpaper to `~/`
 - Right click on the wallpaper > Change background… > Background > Pictures > pick the wallpaper
 
-## Install fonts
+== Install fonts
 
-### Install windows 10 fonts
+=== Install windows 10 fonts
 
 Due to copyright issue, you will have to build your own Windows 10 font package.
 
-#### Reference
+==== Reference
 
-[AUR ttf-ms-win10 package PKGBUILD (provides a howto)](https://aur.archlinux.org/cgit/aur.git/tree/PKGBUILD?h=ttf-ms-win10)
+https://aur.archlinux.org/cgit/aur.git/tree/PKGBUILD?h=ttf-ms-win10[AUR ttf-ms-win10 package PKGBUILD (provides a howto)]
 
-#### Install
+==== Install
 
-**Note** : I cannot legally provide the set of Windows 10 fonts. If you have a valid Windows 10 installation, you can retrieve the fonts in `c:\Windows\Fonts`. I have simply taken the PKGBUILD from the `ttf-ms-win10` and modified it to match the checksum of some of my files (notably the license which didn't match). You can do the same, by gathering the windows fonts and the PKGBUILD on the same place.
+**Note** : I cannot legally provide the set of Windows 10 fonts. If you have a valid Windows 10 installation, you can retrieve the fonts in `c:\Windows\Fonts`. I have simply taken the PKGBUILD from the `ttf-ms-win10` and modified it to match the checksum of some of my files (notably the license which didn\'t match). You can do the same, by gathering the windows fonts and the PKGBUILD on the same place.
 
 - Download the package containing the fonts (On my Google drive : /Documents/\_IT/PCs/Apps/Linux/ttf-ms-win10-fonts.tar.bz2)
 
-```shell
-tar -xjvf ttf-ms-win10-fonts.tar.bz2
-cd fonts
-curl -L https://gitlab.com/Jubijub/linux-config-files/raw/master/ttf-ms-win10/PKGBUILD -O
+[source, bash]
+----
+yay -S
+tar -xJvf source_fonts.tar.xz
+cd source_fonts
+curl -L https://raw.githubusercontent.com/Jubijub/arch-config/master/ttf-ms-win10/PKGBUILD -O
 makepkg
- 26 aoû 21:41 ttf-ms-win10-10.0.19042.789-1-any.pkg.tar.zst
-sudo pacman -U ttf-ms-win10-japanese-10.0.19042.789-1-any.pkg.tar.zst
-sudo pacman -U ttf-ms-win10-korean-10.0.19042.789-1-any.pkg.tar.zst
-sudo pacman -U ttf-ms-win10-other-10.0.19042.789-1-any.pkg.tar.zst
-sudo pacman -U ttf-ms-win10-sea-10.0.19042.789-1-any.pkg.tar.zst
-sudo pacman -U ttf-ms-win10-thai-10.0.19042.789-1-any.pkg.tar.zst
-sudo pacman -U ttf-ms-win10-zh_cn-10.0.19042.789-1-any.pkg.tar.zst
-sudo pacman -U ttf-ms-win10-zh_tw-10.0.19042.789-1-any.pkg.tar.zst
-```
+sudo pacman -U ttf-ms-win10-10.0.19042.789-1-any.pkg.tar.zst
+----
 
-### Install other ttf fonts
+=== Install other ttf fonts
 
-```shell
+[source, bash]
+----
 yay -S ttf-dejavu noto-fonts
-```
+----
 
-### Install Nerd fonts (for console and coding)
+=== Install Nerd fonts (for console and coding)
 
-Nerd fonts are mostly well known monospace coding & terminal fonts (JetBrains Mono, FiraCode, Inconsolatas, Droid Mono, etc...) patched with extra glyphs. See [Nerd fonts Github](https://github.com/ryanoasis/nerd-fonts). Installing these fonts is the last thing required to have a fully functional Powerlevel9k Zsh prompt.
+Nerd fonts are well known monospace coding & terminal fonts (JetBrains Mono, FiraCode, Inconsolatas, Droid Mono, etc...) patched with extra glyphs. See https://github.com/ryanoasis/nerd-fonts[Nerd fonts Github]. Installing these fonts is the last thing required to have a fully functional Tide Fish prompt.
 
 **Note** : Make sure you use version 2.1 as it fixes a bug with monotype fonts
 
-Fonts are packaged individually, and can be found searching [aur.archlinux.org](https://aur.archlinux.org/packages/?O=0&SeB=nd&K=nerd-fonts&outdated=&SB=n&SO=a&PP=50&do_Search=Go).
+Fonts are packaged individually, and can be found searching https://aur.archlinux.org/packages/?O=0&SeB=nd&K=nerd-fonts&outdated=&SB=n&SO=a&PP=50&do_Search=Go[aur.archlinux.org].
 
-```shell
+[source, bash]
+----
 yay -S nerd-fonts-jetbrains-mono
 yay -S nerd-fonts-fira-code
-```
+----
 
-## Install kitty
+== Install kitty
 
-### Install
+=== Install
 
-```shell
+[source, bash]
+----
 yay -S kitty
-yay -R xterm      # Unless you use raw X.org, you probably won't need this :)
-```
+yay -R xterm <1>
+----
+<1> Unless you use raw X.org, you probably won't need this :)
 
-### Reference
+=== Reference
 
-- [Terminal colors description](https://jonasjacek.github.io/colors/)
-- [List of Kitty themes](https://github.com/dexpota/kitty-themes)
-  - Afterglow
+* https://jonasjacek.github.io/colors/[Terminal colors description]
+* https://github.com/dexpota/kitty-themes[List of Kitty themes]
+** Afterglow
 
-### Configure
+=== Configure
 
-```shell
+[source, bash]
+----
 mkdir -p ~.config/kitty
-curl -L https://gitlab.com/Jubijub/linux-config-files/raw/master/dotfiles/kitty.conf > ~/.config/kitty/kitty.conf
-```
+curl -L https://raw.githubusercontent.com/Jubijub/arch-config/master/dotfiles/kitty.conf > ~/.config/kitty/kitty.conf
+----
 
-## Install apps
+== Ergodox EZ Keyboard flasher
 
-### Reference
+Reference : https://github.com/zsa/wally/wiki/Linux-install[Wally Linux install]
 
-https://wiki.archlinux.org/index.php/List_of_applications
-
-### List of apps
-
-(apps with a \* have been installed already along GNOME)
-
-#### File management
-
-| Usage                | App                                 | package name                            |
-| :------------------- | :---------------------------------- | :-------------------------------------- |
-| Archive manager      | File-roller\*                       | `file-roller`                           |
-| File finder          | GNOME Search Tool                   | `gnome-search-tool`                     |
-| OneDrive client sync | https://skilion.github.io/onedrive/ |                                         |
-| Google Drive Sync    | https://github.com/vitalif/grive2   | `grive`                                 |
-| Bittorrent           | Fragment <br> Transmission          | `fragments-git` <br> `transmission-gtk` |
-
-#### Viewers
-
-| Usage          | App            | package name     |
-| :------------- | :------------- | :--------------- |
-| Podcast player | GNOME Podcast  | `gnome-podcasts` |
-| Video player   | GNOME MPV      | `gnome-mpv`      |
-| Image viewer   | Eye of Gnome\* | `eog`            |
-| PDF viewer     | Evince\*       | `evince`         |
-
-#### Editors
-
-| Usage          | App                  | package name           |
-| :------------- | :------------------- | :--------------------- |
-| Image editor   | Gimp                 | `gimp`                 |
-| Screenshots    | GNOME Screenshots\*  | `gnome-screenshot`     |
-| Sound recorder | GNOME Sound recorder | `gnome-sound-recorder` |
-
-#### System admin
-
-| Usage           | App                         | package name           |
-| :-------------- | :-------------------------- | :--------------------- |
-| Archive manager | GNOME Disk Usage analyzer\* | `baobab`               |
-| System monitor  | GNOME System Monitor\*      | `gnome-system-monitor` |
-| Log viewer      | GNOME logs\*                | `gnome-logs`           |
-| System Info     | screenfetch                 | `screenfetch`          |
-| Wifi scanner    | LinSSID                     | `linssid`              |
-
-## Ergodox EZ Keyboard flasher
-
-Reference : [Wally Linux install](https://github.com/zsa/wally/wiki/Linux-install)
-
-```shell
+[source, bash]
+----
 yay -S gtk3 webkit2gtk libusb
-```
+----
 
-## Configure udev rules
+=== Configure udev rules
 
-```shell
+[source, bash]
+----
 sudo vim /etc/udev/rules.d/50-wally.rules
-```
+----
 
-```shell
-## Teensy rules for the Ergodox EZ Original / Shine / Glow
+[source, bash]
+----
+== Teensy rules for the Ergodox EZ Original / Shine / Glow
 ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="04[789B]?", ENV{ID_MM_DEVICE_IGNORE}="1"
 ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="04[789A]?", ENV{MTP_NO_PROBE}="1"
 SUBSYSTEMS=="usb", ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="04[789ABCD]?", MODE:="0666"
@@ -278,15 +379,15 @@ KERNEL=="ttyACM*", ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="04[789B]?", MODE:
 SUBSYSTEMS=="usb", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="df11", \
     MODE:="0666", \
     SYMLINK+="stm32_dfu"
-```
+----
 
-## Install Wally (the keyboard flasher)
+=== Install Wally (the keyboard flasher)
 
 Download the latest version [here](https://configure.ergodox-ez.com/wally/linux), and make it executable `chmod +x`
 
-## i3-wm [Exploration, nothing finished]
+== i3-wm [Exploration, nothing finished]
 
-## Nice themes
+=== Nice themes
 
 https://www.reddit.com/r/unixporn/comments/ddjfct/i3_happy_spooktober/
 
@@ -307,45 +408,45 @@ https://www.reddit.com/r/unixporn/comments/5l930l/i3_my_second_arch_rice/
 Greenleaf theme
 https://github.com/Neilana/dotfiles_desktop_green
 
-## Tutorials
+=== Tutorials
 
 - detailed i3 setup with explanations and source : https://confluence.jaytaala.com/display/TKB/My+Manjaro+i3+setup
 
-## Modules
+=== Modules
 
-### App launcher / window switcher
+==== App launcher / window switcher
 
 - rofi : https://github.com/davatorium/rofi
 
-### Status bars
+==== Status bars
 
 - py3status
 - Polybar
 - i3blocks
 
-#### Sound in status bar
+===== Sound in status bar
 
 - PNMixer : https://github.com/nicklan/pnmixer
 - volumicon : https://github.com/Maato/volumeicon
 - i3-volume : https://github.com/hastinbe/i3-volume
 
-#### Wifi in status bar
+===== Wifi in status bar
 
 - nm-applet : http://manpages.ubuntu.com/manpages/trusty/man1/nm-applet.1.html
 - nm-tui (curses based)
 
-### Notifications
+==== Notifications
 
 - Dunst : https://github.com/dunst-project/dunst
 
-### Monitoring
+==== Monitoring
 
 - Conky : https://github.com/brndnmtthws/conky
 
-### Lock screen
+==== Lock screen
 
 - i3 lock (bundles with i3)
 
-### Power management
+==== Power management
 
 - use systemd : https://www.freedesktop.org/software/systemd/man/logind.conf.html
