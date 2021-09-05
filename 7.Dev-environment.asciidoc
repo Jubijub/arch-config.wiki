@@ -84,7 +84,7 @@ yay –S cuda
 
 * Edit shell config
 * Add to `$PATH` : `/opt/cuda/bin`
-* Add to `.zshenv` : `export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/opt/cuda/lib64`
+* Add to `fish.config` : `set -gx LD_LIBRARY_PATH LD_LIBRARY_PATH /opt/cuda/lib64`
 
 === Install samples
 
