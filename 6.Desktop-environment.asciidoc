@@ -291,7 +291,7 @@ https://aur.archlinux.org/cgit/aur.git/tree/PKGBUILD?h=ttf-ms-win10[AUR ttf-ms-w
 
 ==== Install
 
-**Note** : I cannot legally provide the set of Windows 10 fonts. If you have a valid Windows 10 installation, you can retrieve the fonts in `c:\Windows\Fonts`. I have simply taken the PKGBUILD from the `ttf-ms-win10` and modified it to match the checksum of some of my files (notably the license which didn\'t match). You can do the same, by gathering the windows fonts and the PKGBUILD on the same place.
+IMPORTANT: I cannot legally provide the set of Windows 10 fonts. If you have a valid Windows 10 installation, you can retrieve the fonts in `c:\Windows\Fonts`. I have simply taken the PKGBUILD from the `ttf-ms-win10` and modified it to match the checksum of some of my files (notably the license which didn\'t match). You can do the same, by gathering the windows fonts and the PKGBUILD on the same place.
 
 - Download the package containing the fonts (On my Google drive : /Documents/\_IT/PCs/Apps/Linux/ttf-ms-win10-fonts.tar.bz2)
 
@@ -316,7 +316,7 @@ yay -S ttf-dejavu noto-fonts
 
 Nerd fonts are well known monospace coding & terminal fonts (JetBrains Mono, FiraCode, Inconsolatas, Droid Mono, etc...) patched with extra glyphs. See https://github.com/ryanoasis/nerd-fonts[Nerd fonts Github]. Installing these fonts is the last thing required to have a fully functional Tide Fish prompt.
 
-**Note** : Make sure you use version 2.1 as it fixes a bug with monotype fonts
+WARNING: Make sure you use at least version 2.1 as it fixes a bug with monotype fonts
 
 Fonts are packaged individually, and can be found searching https://aur.archlinux.org/packages/?O=0&SeB=nd&K=nerd-fonts&outdated=&SB=n&SO=a&PP=50&do_Search=Go[aur.archlinux.org].
 
