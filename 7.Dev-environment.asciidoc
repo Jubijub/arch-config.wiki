@@ -1115,15 +1115,6 @@ echo 'Hidden=true' >> ~/.config/autostart/gnome-keyring-ssh.desktop
 
 == Docker
 
-=== Enable VSsysCall emulation
-
-[source, bash]
-----
-sudo vim /boot/loader/entries/arch.conf
-----
-
-* Add to options line `vsyscall=emulate`
-
 === Install
 
 [source, bash]
