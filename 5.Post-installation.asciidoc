@@ -81,7 +81,7 @@ curl -L "https://github.com/Jubijub/arch-config/blob/master/dotfiles/config.fish
 
 ----
 
-== Fix /data ownershio
+== Fix /data ownership
 [source, bash]
 ----
 sudo chown jubi /data
