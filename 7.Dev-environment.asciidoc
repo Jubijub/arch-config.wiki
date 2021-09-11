@@ -30,7 +30,15 @@ yay -S jdk-openjdk
 
 [source, bash]
 ----
-yay -S python
+yay -S python python-pip python-pipenv
+fisher install sentriz/fish-pipenv <1>
+----
+<1> auto `pipenv shell` when cd into a pipenv controlled project
+
+=== Configure Pipenv
+[source, bash]
+----
+mkdir -p /data/Projects/.virtualenvs
 ----
 
 === Anaconda
