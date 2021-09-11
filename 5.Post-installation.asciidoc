@@ -70,6 +70,15 @@ Execute the prompt config wizard.
 ----
 sudo pacman -S fzf fd bat exa
 fisher install PatrickF1/fzf.fish
+curl -L "https://raw.githubusercontent.com/ogham/exa/master/completions/fish/exa.fish" -o ~/.config/fish/completions/exa.fish
+----
+
+=== Import `config.fish`
+
+[source, bash]
+----
+curl -L "https://github.com/Jubijub/arch-config/blob/master/dotfiles/config.fish" -o ~/.config/fish/config.fish
+
 ----
 
 == Fix /data ownershio
