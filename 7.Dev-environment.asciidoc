@@ -1076,7 +1076,7 @@ ssb*  rsa4096/0x3F29127E79649A3D
 ----
 
 ==== Export the update public key
-This public key will contained updated expiry dates, and that's all that is required.
+This public key will contained updated expiry dates, and that\'s all that is required.
 
 [source, bash]
 ----
@@ -1097,10 +1097,12 @@ $ gpg --import gpg-0x*.asc
 
 [source, bash]
 ----
-GSM_SKIP_SSH_AGENT_WORKAROUND	DEFAULT=1                                          #Prevent GNOME <3.24 keyring from overwriting SSH_AUTH_SOCK
+GSM_SKIP_SSH_AGENT_WORKAROUND	DEFAULT=1 <1>
 SSH_AGENT_PID                   DEFAULT=
-SSH_AUTH_SOCK	                DEFAULT="${XDG_RUNTIME_DIR}/gnupg/S.gpg-agent.ssh" #says we will use gpg-agent implementation (not keyring, not ssh-agent)
+SSH_AUTH_SOCK	                DEFAULT="${XDG_RUNTIME_DIR}/gnupg/S.gpg-agent.ssh" <2>
 ----
+<1> Prevent GNOME <3.24 keyring from overwriting SSH_AUTH_SOCK
+<2> Says we will use gpg-agent implementation (not keyring, not ssh-agent)
 
 ==== Prevent GNOME keyring ssh-agent from starting
 
