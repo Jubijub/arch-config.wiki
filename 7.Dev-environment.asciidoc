@@ -1090,31 +1090,6 @@ Transfer that public key to the computer from which you use your GPG key, and th
 $ gpg --import gpg-0x*.asc
 ----
 
-
-=== Legacy workarounds, may still be useful
-
-* Edit the `~/.pam_environment` as follows :
-
-[source, bash]
-----
-GSM_SKIP_SSH_AGENT_WORKAROUND	DEFAULT=1 <1>
-SSH_AGENT_PID                   DEFAULT=
-SSH_AUTH_SOCK	                DEFAULT="${XDG_RUNTIME_DIR}/gnupg/S.gpg-agent.ssh" <2>
-----
-<1> Prevent GNOME <3.24 keyring from overwriting SSH_AUTH_SOCK
-<2> Says we will use gpg-agent implementation (not keyring, not ssh-agent)
-
-==== Prevent GNOME keyring ssh-agent from starting
-
-[source, bash]
-----
-mkdir ~/.config/autostart
-cp /etc/xdg/autostart/gnome-keyring-ssh.desktop ~/.config/autostart/ &&
-echo 'Hidden=true' >> ~/.config/autostart/gnome-keyring-ssh.desktop
-----
-
-
-
 == Docker
 
 === Install
