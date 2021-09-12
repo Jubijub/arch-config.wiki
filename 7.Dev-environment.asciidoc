@@ -1090,6 +1090,34 @@ Transfer that public key to the computer from which you use your GPG key, and th
 $ gpg --import gpg-0x*.asc
 ----
 
+=== Change the default physical key
+
+`gpg-agent` will cache the serial number of the Yubikey, which prevents using another Yubikey.
+
+To force `gpg-agent` to learn the new serial number
+[source, bash]
+----
+$ gpg-connect-agent "scd serialno" "learn --force" /bye
+----
+
+=== Troubleshooting
+
+==== If commit signature, or SSH signature fails
+If you get a message like `sign_and_send_pubkey: signing failed for RSA "cardno:9 031 456" from agent: agent refused operation` : 
+
+[source, bash]
+----
+gpg-connect-agent updatestartuptty /bye
+----
+
+`gpg-agent` will cache the serial number of the Yubikey, which prevents using another Yubikey.
+
+To force `gpg-agent` to learn the new serial number
+[source, bash]
+----
+gpg-connect-agent "scd serialno" "learn --force" /bye
+----
+
 == Docker
 
 === Install
