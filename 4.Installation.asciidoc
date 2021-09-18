@@ -245,10 +245,12 @@ Type=oneshot
 WantedBy=multi-user.target
 ----
 
+WARNING: Check the exact name of the interface. Depending on what is activate or not, the name can be `enp10` or `enp12`.
+
 [source, bash]
 ----
-sudo systemctl enable ethtool@enp12s0f0.service
-sudo systemctl enable ethtool@enp12s0f1.service
+sudo systemctl enable ethtool@enp10s0f0.service
+sudo systemctl enable ethtool@enp10s0f1.service
 ----
 
 === (Laptop) Network configuration 
