@@ -30,15 +30,19 @@ yay -S jdk-openjdk
 
 [source, bash]
 ----
-yay -S python python-pip python-pipenv
-fisher install sentriz/fish-pipenv <1>
+yay -S python python-pip
+curl -sSL https://install.python-poetry.org | python3 - <1>
+fisher install 'ryoppippi/fish-poetry'  <2>
 ----
-<1> auto `pipenv shell` when cd into a pipenv controlled project
+<1> installs Poetry
+<2> auto activates poetry when cd into a poetry controlled project
 
-=== Configure Pipenv
+=== Configure Poetry
 [source, bash]
 ----
+poetry completions fish > ~/.config/fish/completions/poetry.fish
 mkdir -p /data/Projects/.virtualenvs
+poetry config cache-dir /data/Projects/.virtualenvs/
 ----
 
 === Anaconda
