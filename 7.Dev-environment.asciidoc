@@ -1146,3 +1146,33 @@ Add Ruby gems to your path
 vim ~/.zshenv
 # append /home/jubi/.gem/ruby/2.7.0/bin
 ----
+
+== Manim (Community)
+
+=== Reference
+
+https://docs.manim.community/en/stable/installation/linux.html#required-dependencies[Manim CE install guide]
+
+=== Dependencies
+
+[source, bash]
+----
+paru -S cairo pango ffmpeg texlive-most texlive-fontsextra
+----
+
+=== Create project folder / virtualenv
+
+[source, bash]
+----
+poetry new /data/Projects/your-project
+----
+
+* Open the `/data/Projects/your-project/pyproject.toml` and change the python version from `python = "^3.xx"` to `python = "~3.xx"`
+
+[source, bash]
+----
+poetry add pycairo
+poetry add manim
+----
+
+* Make sure to activate the virtualenv so that all those dependencies are usable
