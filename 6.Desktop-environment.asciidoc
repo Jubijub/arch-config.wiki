@@ -281,28 +281,39 @@ https://imgur.com/a/i1ASd[Thinkpad exploded wallpaper howto]
 
 == Install fonts
 
-=== Install windows 10 fonts
+=== Install windows 11 fonts
 
 Due to copyright issue, you will have to build your own Windows 10 font package.
 
 ==== Reference
 
-https://aur.archlinux.org/cgit/aur.git/tree/PKGBUILD?h=ttf-ms-win10[AUR ttf-ms-win10 package PKGBUILD (provides a howto)]
+https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=ttf-ms-win11[AUR ttf-ms-win11 package PKGBUILD (provides a howto)]
+
+==== Retrieve the fonts from a Windows install
+[source, bash]
+----
+paru -S ntfs-3g
+sudo mkdir /mnt/win11
+sudo ntfs-3g <your_windows_partition> /mnt/win11
+mkdir -p ~/Downloads/source_fonts_11
+cp /mnt/win11/Windows/Fonts/*.tt* ~/Downloads/source_fonts_11
+cp /mnt/winnt/Windows/System32/Licenses/neutral/_Default/Core/license.rtf ~/Downloads/source_fonts_11 
+----
 
 ==== Install
 
-IMPORTANT: I cannot legally provide the set of Windows 10 fonts. If you have a valid Windows 10 installation, you can retrieve the fonts in `c:\Windows\Fonts`. I have simply taken the PKGBUILD from the `ttf-ms-win10` and modified it to match the checksum of some of my files (notably the license which didn\'t match). You can do the same, by gathering the windows fonts and the PKGBUILD on the same place.
+IMPORTANT: I cannot legally provide the set of Windows 11 fonts. If you have a valid Windows 11 installation, you can retrieve the fonts in `c:\Windows\Fonts` (all *.ttf and *.ttc files).
 
-- Download the package containing the fonts (On my Google drive : /Documents/\_IT/PCs/Apps/Linux/ttf-ms-win10-fonts.tar.bz2)
+- Download the package containing the fonts (On my Google drive : /Documents/\_IT/PCs/Apps/Linux/ttf-ms-win11-fonts.tar.bz2)
 
 [source, bash]
 ----
 yay -S
-tar -xJvf source_fonts.tar.xz
+tar -xJvf source_fonts_11.tar.xz
 cd source_fonts
-curl -L https://raw.githubusercontent.com/Jubijub/arch-config/master/ttf-ms-win10/PKGBUILD -O
+curl -L 'https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=ttf-ms-win11' -o PKGBUILD
 makepkg
-sudo pacman -U ttf-ms-win10-10.0.19042.789-1-any.pkg.tar.zst
+sudo pacman -U ttf-ms-win11-TAB-FOR-COMPLETION.pkg.tar.zst
 ----
 
 === Install other ttf fonts
