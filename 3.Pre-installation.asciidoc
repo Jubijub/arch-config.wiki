@@ -85,38 +85,45 @@ image::workstation.png[]
 
 |931.51 GiB    
 |Crucial SSD MX200 1TiB SATA           
-|Disk 1
+|Disk 0
 |/dev/sda     
 |Windows   
 |Data
 
+|953.87 GiB    
+|Samsung SSD 850 Pro 1TiB SATA         
+|Disk 1 
+|/dev/sdb    
+|Windows
+|Video 2 / cache
+
 |931.51 GiB    
 |Samsung SSD 860 EVO 1TiB SATA         
 |Disk 2 
-|/dev/sdb     
-|Windows   
-|Video
-
-|953.87 GiB    
-|Samsung SSD 850 Pro 1TiB SATA         
-|Disk 3 
-|/dev/sdc    
-|Linux     
+|/dev/sdc     
+|Linux
 |/data
 
 |931.50 GiB    
 |Western Digital Black SN850 1TiB M2.2280 NVME
-|Disk 4 
+|Disk 3 
 |/dev/nvme0n1 
 |Windows     
 |OS
 
 |931.50 GiB    
 |Samsung SSD 960 EVO 1TiB M2.2280 NVME 
-|Disk 5
+|Disk 4
 |/dev/nvme1n1 
 |Linux     
 |OS + home
+
+|1863 GiB    
+|Samsung SSD 980 Pro 2Tib M2.2280 NVME
+|Disk 5
+|/dev/nvme1n1 
+|Windows
+|Videos
 |====
 
 ==== Partition tables
