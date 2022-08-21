@@ -20,7 +20,7 @@ https://wiki.archlinux.org/index.php/java#OpenJDK[ArchLinux Wiki on OpenJDK] to 
 
 [source, bash]
 ----
-yay -S jdk-openjdk
+paru -S jdk-openjdk
 ----
 
 
@@ -30,7 +30,7 @@ yay -S jdk-openjdk
 
 [source, bash]
 ----
-yay -S python python-pip
+paru -S python python-pip
 curl -sSL https://install.python-poetry.org | python3 - <1>
 fisher install 'ryoppippi/fish-poetry'  <2>
 ----
@@ -76,7 +76,7 @@ bash ~/Downloads/Anaconda3-2020.02-Linux-x86_64.sh
 
 [source, bash]
 ----
-yay –S jetbrains-toolbox
+paru –S jetbrains-toolbox
 ----
 
 == CUDA
@@ -89,7 +89,7 @@ https://docs.nvidia.com/cuda/cuda-installation-guide-linux/index.html[nVidia CUD
 
 [source, bash]
 ----
-yay –S cuda
+paru –S cuda
 ----
 
 === Configure CUDA
@@ -1143,7 +1143,7 @@ gpg-connect-agent "scd serialno" "learn --force" /bye
 
 [source, bash]
 ----
-yay –S docker
+paru –S docker
 sudo systemctl start docker.service
 sudo systemctl enable docker.service
 ----
@@ -1152,7 +1152,7 @@ sudo systemctl enable docker.service
 
 [source, bash]
 ----
-yay -S ruby ruby-bundler
+paru -S ruby ruby-bundler
 ----
 
 Add Ruby gems to your path

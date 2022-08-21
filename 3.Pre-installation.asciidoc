@@ -146,14 +146,10 @@ My workstation has 64GiB of ram, so I am using 64GiB of swap size. This is proba
 |swap
 
 |/dev/nvme1n1p3
-|64GiB
+|(~867Gio)
 |Linux Filesystem - 8300
 |/
 
-|/dev/nvme1n1p4
-|* (~800GiB)
-|Linux Filesystem - 8300
-|/home
 |====
 
 [%header,cols=4*]
@@ -171,7 +167,8 @@ image::workstation.png[]
 
 [source, bash]
 ----
-lsblk # <.>      
+lsblk # <.>  
+lsblk -o name,size,type,mountpoints,vendor,model,label,partuuid    
 fdisk -l # <.>
 ----
 <.> shows an overview as a tree
@@ -219,12 +216,6 @@ cgdisk /dev/nvme1n1
 ** `64G` (default value for end sector)
 ** kbd:[Enter] (partition type = Linux Filesystem 8300)
 ** `root` (partition name)
-* Create home partition (`/dev/nvme1n1p4`)
-** Select free space (the large one), choose menu:new[]  option
-** kbd:[Enter] (to set first sector)
-** kbd:[Enter] (default value for end sector)
-** kbd:[Enter] (partition type = Linux Filesystem 8300)
-** Home (partition name)
 * Select menu:write[] 
 * Confirm by typing `yes`
 * Select menu:quit[] 
@@ -250,7 +241,7 @@ This follows exactly the partition structure given in the tables above.
 
 [source, bash]
 ----
-cgdisk /dev/sda
+cgdisk /dev/sdc
 ----
 
 * Confirm warning with kbd:[Enter]
@@ -271,14 +262,12 @@ image::workstation.png[]
 ----
 mkfs.fat -F32 /dev/nvme1n1p1 # <.>               
 mkfs.ext4 /dev/nvme1n1p3 -L ArchLinux # <.>
-mkfs.ext4 /dev/nvme1n1p4 -L JubiHome # <.>
 mkfs.ext4 /dev/sdc1 -L JubiData # <.>             
 mkswap /dev/nvme1n1p2 -L Swap # <.>
 swapon /dev/nvme1n1p2 # <.>                       
 ----
 <.> formats /boot
 <.> formats /
-<.> formats /home
 <.> formats /data
 <.> declares /swap
 <.> enables swapping
@@ -301,15 +290,12 @@ image::workstation.png[]
 ----
 
 mount /dev/nvme1n1p3 /mnt # <.>
-mkdir /mnt/home # <.>
-mount /dev/nvme1n1p4 /mnt/home
 mkdir /mnt/data # <.>
 mount /dev/sdc1 /mnt/data
 mkdir /mnt/boot # <.>
 mount /dev/nvme1n1p1 /mnt/boot
 ----
 <.> Mount / 
-<.> creates the `home` mounting point and mounts /home
 <.> creates the `data` mounting point and mounts /data
 <.> creates the `boot` mounting point and mounts /boot
 

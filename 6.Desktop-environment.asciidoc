@@ -15,9 +15,8 @@ image::workstation.png[]
 
 [source, bash]
 ----
-yay -S xorg-server xorg-xinit xterm <1>
+paru -S xorg-server xorg-xinit xterm
 ----
-<1> Chose all nvidia packages when queried
 
 [source, bash]
 ----
@@ -32,7 +31,7 @@ image::laptop.png[]
 
 [source, bash]
 ----
-yay -S xorg-server xorg-xinit xterm
+paru -S xorg-server xorg-xinit xterm
 ----
 
 == Install GNOME
@@ -149,9 +148,10 @@ Reference: https://wiki.archlinux.org/index.php/List_of_applications
 
 [source, bash]
 ----
-yay -S baobab eog evince file-roller gdm gedit gnome-calculator gnome-characters gnome-control-center gnome-disk-utility gnome-font-viewer gnome-logs gnome-screenshot flameshot gnome-session gnome-settings-daemon gnome-shell gnome-shell-extensions gnome-system-monitor gvfs gvfs-google gvfs-smb mutter nautilus sushi dconf-editor
+paru -S baobab eog evince file-roller gdm gedit gnome-calculator gnome-characters gnome-control-center gnome-disk-utility gnome-font-viewer gnome-logs gnome-screenshot flameshot gnome-session gnome-settings-daemon gnome-shell gnome-shell-extensions gnome-system-monitor gvfs gvfs-google gvfs-smb mutter nautilus sushi dconf-editor
 ----
 
+[source, bash]
 ----
 sudo vim /etc/gdm/custom.conf
 ----
@@ -193,7 +193,7 @@ sudo systemctl enable bluetooth.service
 
 [source, bash]
 ----
-yay -S numlockx
+paru -S numlockx
 vim ~/.xprofile
 ----
 
@@ -222,7 +222,7 @@ In Settings > Sounds > Output device, make sure the right device is selected.
 
 [source, bash]
 ----
-yay -S google-chrome
+paru -S google-chrome
 ----
 
 - Log in Chrome
@@ -232,7 +232,7 @@ yay -S google-chrome
 
 [source, bash]
 ----
-yay -S chrome-gnome-shell
+paru -S chrome-gnome-shell
 ----
 
 === Install GNOME extensions
@@ -308,19 +308,18 @@ IMPORTANT: I cannot legally provide the set of Windows 11 fonts. If you have a v
 
 [source, bash]
 ----
-yay -S
 tar -xJvf source_fonts_11.tar.xz
 cd source_fonts
 curl -L 'https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=ttf-ms-win11' -o PKGBUILD
 makepkg
-sudo pacman -U ttf-ms-win11-TAB-FOR-COMPLETION.pkg.tar.zst
+sudo paru -U ttf-ms-win11-TAB-FOR-COMPLETION.pkg.tar.zst
 ----
 
 === Install other ttf fonts
 
 [source, bash]
 ----
-yay -S ttf-dejavu noto-fonts
+paru -S ttf-dejavu noto-fonts
 ----
 
 === Install Nerd fonts (for console and coding)
@@ -333,8 +332,8 @@ Fonts are packaged individually, and can be found searching https://aur.archlinu
 
 [source, bash]
 ----
-yay -S nerd-fonts-jetbrains-mono
-yay -S nerd-fonts-fira-code
+paru -S nerd-fonts-jetbrains-mono
+paru -S nerd-fonts-fira-code
 ----
 
 == Install kitty
@@ -343,8 +342,8 @@ yay -S nerd-fonts-fira-code
 
 [source, bash]
 ----
-yay -S kitty
-yay -R xterm <1>
+paru -S kitty
+paru -R xterm <1>
 ----
 <1> Unless you use raw X.org, you probably won't need this :)
 
@@ -361,40 +360,6 @@ yay -R xterm <1>
 mkdir -p ~.config/kitty
 curl -L https://raw.githubusercontent.com/Jubijub/arch-config/master/dotfiles/kitty.conf > ~/.config/kitty/kitty.conf
 ----
-
-== Ergodox EZ Keyboard flasher
-
-Reference : https://github.com/zsa/wally/wiki/Linux-install[Wally Linux install]
-
-[source, bash]
-----
-yay -S gtk3 webkit2gtk libusb
-----
-
-=== Configure udev rules
-
-[source, bash]
-----
-sudo vim /etc/udev/rules.d/50-wally.rules
-----
-
-[source, bash]
-----
-== Teensy rules for the Ergodox EZ Original / Shine / Glow
-ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="04[789B]?", ENV{ID_MM_DEVICE_IGNORE}="1"
-ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="04[789A]?", ENV{MTP_NO_PROBE}="1"
-SUBSYSTEMS=="usb", ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="04[789ABCD]?", MODE:="0666"
-KERNEL=="ttyACM*", ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="04[789B]?", MODE:="0666"
-
-# STM32 rules for the Planck EZ Standard / Glow
-SUBSYSTEMS=="usb", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="df11", \
-    MODE:="0666", \
-    SYMLINK+="stm32_dfu"
-----
-
-=== Install Wally (the keyboard flasher)
-
-Download the latest version [here](https://configure.ergodox-ez.com/wally/linux), and make it executable `chmod +x`
 
 == i3-wm [Exploration, nothing finished]
 

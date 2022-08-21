@@ -30,7 +30,7 @@ sudo curl -l "https://archlinux.org/mirrorlist/?country=CH&protocol=https&ip_ver
 
 [source, bash]
 ----
-pacstrap /mnt base base-devel dosfstools e2fsprogs linux linux-firmware upd72020x-fw aic94xx-firmware wd719x-firmware vim which fish
+pacstrap /mnt base base-devel dosfstools e2fsprogs linux linux-firmware upd72020x-fw aic94xx-firmware wd719x-firmware vim which zsh
 ----
 
 * `dosfstools` : userspace utilities for managing vfat (for /boot)
@@ -75,13 +75,14 @@ Living in Switzerland (CH), I set my locale to fr_CH, except for language where 
 vim /etc/locale.gen     #<.>
 locale-gen              #<.>
 ----
-<.> uncomment en_US.UTF-8 UTF-8
+<.> uncomment en_US.UTF-8 UTF-8 and fr_CH.UTF-8 UTF-8
 <.> Regenerates the locales
 
 === Configure locales for various usage
 ==== Option 1 - Via my dotfiles
 [source, bash]
 ----
+cd /etc
 sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/dotfiles/locale.conf" -O
 ----
 
@@ -156,7 +157,6 @@ EDITOR=vim visudo
 ----
 sudo pacman -S lshw ethtool
 sudo lshw -C network # <1>
-sudo ethtool -s <interface>
 ----
 <.> _Logical_ name gives you the network interface name.
 _Configuration_ > _Driver_ gives you the driver name
@@ -185,7 +185,7 @@ My Gigabyte X570 Aorus Master exposes 3 interfaces, and the Intel X550-T2 also e
 |Wifi
 |Intel Wi_fi 6 AX200
 |iwlwifi  
-|wlp5s0 
+|wlan0 
 
 |Wired
 |Intel i211 Gigabit
@@ -200,20 +200,22 @@ My Gigabyte X570 Aorus Master exposes 3 interfaces, and the Intel X550-T2 also e
 |Wired
 |Intel X550-T2 port #1
 |ixgbe  
-|enp12s0f0 
+|enp11s0f0 *
 
 |Wired
 |Intel X550-T2 port #2
 |ixgbe  
-|enp12s0f1 
-|====      
+|enp11s0f1 *
+|====  
+
+The name sometimes starts with enp10, enp11 or enp12.
 
 ==== Set hostname
 image::workstation.png[]
 
 [source, bash]
 ----
-echo fastlearner > /etc/hostname
+echo uglybutcool > /etc/hostname
 sudo vim /etc/hosts      
 ----
 
@@ -323,11 +325,14 @@ sudo vim /boot/loader/entries/arch.conf
 ./boot/loader/entries/arch.conf
 [source, bash]
 ----
-title Arch Linux
+title ArchLinux
 linux vmlinuz-linux
 initrd /amd-ucode.img
 initrd /initramfs-linux.img
+----
 
+[source, bash]
+----
 echo "options root=PARTUUID=$(blkid -s PARTUUID -o value /dev/nvme1n1p3) rw" >> /boot/loader/entries/arch.conf # <.>
 ----
 <.> /dev/nvme1n1p3 is your / partition
@@ -374,7 +379,7 @@ bootctl update
 bootctl status
 ----
 
-Bootctl will report if the boot loader entry is misconfigured, and will usually give clear pointers. Check that all source, linux, initrd paths start with a `/`, and that your root= PARTUUID points to your / partition.
+Bootctl will report if the boot loader entry is misconfigured, and will usually give clear pointers. Check that all initrd paths start with a `/`, and that your root= PARTUUID points to your / partition.
 
 
 === Create a hook to update the boot configuration upon `bootctl` updates

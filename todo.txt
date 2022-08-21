@@ -12,7 +12,7 @@
 - explain how to compare arch.conf with ls -l /dev/disk/by-partuuid (cf wiki.archlinux.org/index.php/Persistent-block-device-naming)
 
 +++++ Post-install +++++
-- Put [Yay] at the begining of Post-installation
+- Put [paru] at the begining of Post-installation
 
 [Install Zsh]
 Separate in 2 blocks : step by step install + zshrc edit, and copy of dotfiles+postconfig
@@ -26,12 +26,12 @@ REWRITE
 
 [exa]
 NEW
-- yay -S exa
+- paru -S exa
 - add aliases to .zshrc
 
 [bat]
 NEW
-- yay -S bat
+- paru -S bat
 
 [nvidia]
     [Manual edit of the nvidia.hooks]

@@ -209,7 +209,7 @@ default arch
 [source, bash]
 ----
 sudo bootctl update
-
+sudo bootctl status
 ----
 
 == Install and configure Git
@@ -229,19 +229,19 @@ git config --global user.name "<name>"      #put your desired <name>
 git config --global user.email "<email>"    #put your <email>
 ----
 
-== Install and configure Yay
+== Install and configure Paru (AUR heper)
 
-I use Yay as my AUR helper of choice as it is a maintained successor of Yaourt.
+I use paru as my AUR helper of choice as it is a maintained successor of Yaourt.
 
-=== Install Yay
+=== Install Paru
 
 [source, bash]
 ----
 cd ~
 mkdir Downloads
 cd Downloads
-git clone https://aur.archlinux.org/yay.git
-cd yay
+git clone https://aur.archlinux.org/paru.git
+cd paru
 less PKGBUILD <1>
 makepkg –si
 ----
@@ -255,16 +255,6 @@ sudo vim /etc/pacman.conf
 #Uncomment the line Color
 ----
 
-=== Enable package version comparison mode aka "combinedupgrade"
-
-**WARNING** : when using yay under this mode, NEVER reject a package install or this could leave your system in a https://wiki.archlinux.org/index.php/System_maintenance#Partial_upgrades_are_unsupported[partially updated mode]. You can see https://github.com/Jguer/yay/commit/3bdb534[the yay commit] that enabled a safe mode by disabling combined updates. However doing so also removed the version comparison feature that was so useful. I therefore use the combinedupgrade mode, with no issues so far.
-
-[source, bash]
-----
-yay --combinedupgrade --save <1>
-----
-<1> this turns on and save combinedupgrade, allowing to see version differences during a yay system update
-
 == Install `reflector` to manage `/etc/pacmand.d/mirrorlist` automatically
 
 === Reference
@@ -275,7 +265,7 @@ yay --combinedupgrade --save <1>
 
 [source, bash]
 ----
-yay -S reflector
+paru -S reflector
 ----
 
 ==== Configure reflector (run once)
@@ -324,13 +314,14 @@ rm -f /etc/pacman.d/mirrorlist.pacnew"
 
 [source, bash]
 ----
-yay -S openresolv dnsutils
+paru -S openresolv dnsutils
 ----
 
 === Fetch resolvconf.conf
 
 [source, bash]
 ----
+cd /etc
 sudo curl -L -O "https://raw.githubusercontent.com/Jubijub/arch-config/master/dotfiles/resolvconf.conf"
 ----
 
@@ -365,7 +356,7 @@ rc-manager=resolvconf
 ----
 sudo resolvconf -u  
 sudo systemctl restart NetworkManager.service  
-vim /etc/resolv.conf
+cat /etc/resolv.conf
 ----
 
 * Verify the file looks like this
