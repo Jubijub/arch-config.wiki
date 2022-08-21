@@ -138,7 +138,7 @@ https://github.com/drduh/YubiKey-Guide[DrDuh Yubikey Guide] : the procedure belo
 
 [source, bash]
 ----
-yay –S gnupg pcsclite ccid hopenpgp-tools yubikey-manager yubikey-manager-qt yubikey-personalization 
+yay –S gnupg pcsclite ccid hopenpgp-tools yubikey-personalization
 ----
 
 === Configure the services
@@ -157,7 +157,7 @@ A reboot might be required
 
 [source, bash]
 ----
-set -x GNUPGHOME (mktemp -d) 
+export GNUPGHOME=$(mktemp -d -t gnupg_$(date +%Y%m%d%H%M)_XXX)
 ----
 Now import DrDuh's GPG config
 
@@ -252,28 +252,26 @@ some other action (type on the keyboard, move the mouse, utilize the
 disks) during the prime generation; this gives the random number
 generator a better chance to gain enough entropy.
 
-gpg: /tmp.FLZC0xcM/trustdb.gpg: trustdb created
-gpg: key 0xFF3E7D88647EBCDB marked as ultimately trusted
-gpg: directory '/tmp.FLZC0xcM/openpgp-revocs.d' created
+gpg: /tmp/gnupg_202208211208_bAi/trustdb.gpg: trustdb created
+gpg: directory '/tmp/gnupg_202208211208_bAi/openpgp-revocs.d' created
 gpg: revocation certificate stored as '/tmp.FLZC0xcM/openpgp-revocs.d/011CE16BD45B27A55BA8776DFF3E7D88647EBCDB.rev'
 public and secret key created and signed.
 
-pub   rsa4096/0xFF3E7D88647EBCDB 2017-10-09 [C] <1>
+pub   rsa4096/0xFF3E7D88647EBCDB 2017-10-09 [C]
       Key fingerprint = 011C E16B D45B 27A5 5BA8  776D FF3E 7D88 647E BCDB
-uid 
+uid                              Dr Duh <doc@duh.to>
 ----
-<1> This is the private key ID : 0xFF3E7D88647EBCDB
 
-===== Export the KEYID in a variable for later use
+===== Export the KEYID in a variable for later use. The key id is what comes after rsa4096/
 
 [source, bash]
 ----
-set -x KEYID 0xFF3E7D88647EBCDB
+export KEYID=0xFF3E7D88647EBCDB 
 ----
 
 ==== Create the subkeys
 
-dit the main key again:
+Edit the main key again:
 
 [source, bash]
 ----
@@ -298,9 +296,14 @@ Please select what kind of key you want:
    (6) RSA (encrypt only)
    (7) DSA (set your own capabilities)
    (8) RSA (set your own capabilities)
+  (10) ECC (sign only)
+  (11) ECC (set your own capabilities)
+  (12) ECC (encrypt only)
+  (13) Existing key
+  (14) Existing key from card
 Your selection? 4
 RSA keys may be between 1024 and 4096 bits long.
-What keysize do you want? (2048) 4096
+What keysize do you want? (3072) 4096
 Requested keysize is 4096 bits
 Please specify how long the key should be valid.
          0 = key does not expire
@@ -309,7 +312,7 @@ Please specify how long the key should be valid.
       <n>m = key expires in n months
       <n>y = key expires in n years
 Key is valid for? (0) 1y
-Key expires at Mon 10 Sep 2018 00:00:00 PM UTC
+Key expires at Mon 21 Aug 2023 12:17:52 CEST
 Is this correct? (y/N) y
 Really create? (y/N) y
 We need to generate a lot of random bytes. It is a good idea to perform
@@ -322,7 +325,7 @@ sec  rsa4096/0xFF3E7D88647EBCDB
     trust: ultimate      validity: ultimate
 ssb  rsa4096/0xBECFA3C1AE191D15
     created: 2017-10-09  expires: 2018-10-09       usage: S
-[ultimate] (1). Dr Duh <doc@duh.to>
+[ultimate] (1). <your_name> <your_email>
 ----
 
 ===== Create the encryption key
@@ -341,9 +344,10 @@ Please select what kind of key you want:
   (11) ECC (set your own capabilities)
   (12) ECC (encrypt only)
   (13) Existing key
+  (14) Existing key from card
 Your selection? 6
 RSA keys may be between 1024 and 4096 bits long.
-What keysize do you want? (2048) 4096
+What keysize do you want? (3072) 4096
 Requested keysize is 4096 bits
 Please specify how long the key should be valid.
          0 = key does not expire
@@ -352,7 +356,7 @@ Please specify how long the key should be valid.
       <n>m = key expires in n months
       <n>y = key expires in n years
 Key is valid for? (0) 1y
-Key expires at Mon 10 Sep 2018 00:00:00 PM UTC
+Key expires at Mon 21 Aug 2023 12:22:11 CEST
 Is this correct? (y/N) y
 Really create? (y/N) y
 We need to generate a lot of random bytes. It is a good idea to perform
@@ -360,14 +364,14 @@ some other action (type on the keyboard, move the mouse, utilize the
 disks) during the prime generation; this gives the random number
 generator a better chance to gain enough entropy.
 
-sec  rsa4096/0xFF3E7D88647EBCDB
-    created: 2017-10-09  expires: never       usage: C
-    trust: ultimate      validity: ultimate
-ssb  rsa4096/0xBECFA3C1AE191D15
-    created: 2017-10-09  expires: 2018-10-09       usage: S
-ssb  rsa4096/0x5912A795E90DD2CF
-    created: 2017-10-09  expires: 2018-10-09       usage: E
-[ultimate] (1). Dr Duh <doc@duh.to>
+sec  rsa4096/0x7C7529C9B98642F9
+     created: 2022-08-21  expires: never       usage: C   
+     trust: ultimate      validity: ultimate
+ssb  rsa4096/0xF6D610FDC391D8CA
+     created: 2022-08-21  expires: 2023-08-21  usage: S   
+ssb  rsa4096/0xE293FEB3DEF47638
+     created: 2022-08-21  expires: 2023-08-21  usage: E   
+[ultimate] (1). <your_name> <your_email>
 ----
 
 ===== Create the authentication key
@@ -386,10 +390,11 @@ Please select what kind of key you want:
   (11) ECC (set your own capabilities)
   (12) ECC (encrypt only)
   (13) Existing key
+  (14) Existing key from card
 Your selection? 8
 
-Possible actions for a RSA key: Sign Encrypt Authenticate
-Current allowed actions: Sign Encrypt
+Possible actions for a RSA key: Sign Encrypt Authenticate 
+Current allowed actions: Sign Encrypt 
 
    (S) Toggle the sign capability
    (E) Toggle the encrypt capability
@@ -398,8 +403,8 @@ Current allowed actions: Sign Encrypt
 
 Your selection? S
 
-Possible actions for a RSA key: Sign Encrypt Authenticate
-Current allowed actions: Encrypt
+Possible actions for a RSA key: Sign Encrypt Authenticate 
+Current allowed actions: Encrypt 
 
    (S) Toggle the sign capability
    (E) Toggle the encrypt capability
@@ -408,8 +413,8 @@ Current allowed actions: Encrypt
 
 Your selection? E
 
-Possible actions for a RSA key: Sign Encrypt Authenticate
-Current allowed actions:
+Possible actions for a RSA key: Sign Encrypt Authenticate 
+Current allowed actions: 
 
    (S) Toggle the sign capability
    (E) Toggle the encrypt capability
@@ -418,8 +423,8 @@ Current allowed actions:
 
 Your selection? A
 
-Possible actions for a RSA key: Sign Encrypt Authenticate
-Current allowed actions: Authenticate
+Possible actions for a RSA key: Sign Encrypt Authenticate 
+Current allowed actions: Authenticate 
 
    (S) Toggle the sign capability
    (E) Toggle the encrypt capability
@@ -428,7 +433,7 @@ Current allowed actions: Authenticate
 
 Your selection? Q
 RSA keys may be between 1024 and 4096 bits long.
-What keysize do you want? (2048) 4096
+What keysize do you want? (3072) 4096
 Requested keysize is 4096 bits
 Please specify how long the key should be valid.
          0 = key does not expire
@@ -437,7 +442,7 @@ Please specify how long the key should be valid.
       <n>m = key expires in n months
       <n>y = key expires in n years
 Key is valid for? (0) 1y
-Key expires at Mon 10 Sep 2018 00:00:00 PM UTC
+Key expires at Mon 21 Aug 2023 12:26:34 CEST
 Is this correct? (y/N) y
 Really create? (y/N) y
 We need to generate a lot of random bytes. It is a good idea to perform
@@ -453,8 +458,8 @@ ssb  rsa4096/0xBECFA3C1AE191D15
 ssb  rsa4096/0x5912A795E90DD2CF
     created: 2017-10-09  expires: 2018-10-09       usage: E
 ssb  rsa4096/0x3F29127E79649A3D
-    created: 2017-10-09  expires: 2018-10-09       usage: A
-[ultimate] (1). Dr Duh <doc@duh.to>
+    created: 2017-10-09  expires: 2018-10-09       usage: A 
+[ultimate] (1). <your_name> <your_email>
 ----
 
 ===== Add an extra identity
@@ -606,7 +611,7 @@ $ sudo cp -avi $GNUPGHOME /mnt/usbstick/
 
 [source, bash]
 ----
-$ gpg --armor --export $KEYID | sudo tee /mnt/usbstick/gpg-public-$KEYID-(date +%F).asc
+$ gpg --armor --export $KEYID | sudo tee /mnt/public/gpg-$KEYID-$(date +%F).asc
 $ gpg --keyserver hkps://keyserver.ubuntu.com:443 --send-key $KEYID
 ----
 
@@ -700,6 +705,13 @@ Authentication key: [none]
 General key info..: [none]
 
 gpg/card> quit
+----
+
+===== Set retries to 5 attempts
+
+[source, bash]
+----
+ykman openpgp access set-retries 5 5 5
 ----
 
 === Transfer the keys on the Yubikey
@@ -825,7 +837,9 @@ ssb>  rsa4096/0xBECFA3C1AE191D15 2017-10-09 [S] [expires: 2018-10-09]
 ssb>  rsa4096/0x5912A795E90DD2CF 2017-10-09 [E] [expires: 2018-10-09]
 ssb>  rsa4096/0x3F29127E79649A3D 2017-10-09 [A] [expires: 2018-10-09]
 ----
-==== Provision the second key
+==== Provision the other keys
+
+Repeat this process for each key.
 
 ===== Restore the temp directory
 
@@ -852,9 +866,10 @@ The repeat the previous steps to transfer all 3 keys to the cards
 
 [source, bash]
 ----
+$ paru -S srm
 $ sudo srm -r $GNUPGHOME || sudo rm -rf $GNUPGHOME
 $ gpg --delete-secret-key $KEYID
-$ set -e GNUPGHOME
+$ unset GNUPGHOME
 ----
 Make sure GNUPGHOME is unset, otherwise the commands below won't work, as it points to a temp directory instead of pointing to `~/.gnupg`
 
@@ -874,7 +889,7 @@ chmod 700 ~/.gnupg
 [source, bash]
 ----
 gpg --homedir ~/.gnupg/ --import /mnt/usbstick/tmp.bbQ3eQ7IdJ/gpg-public-0x756F5AB61B7494C9-2021-08-28.asc
-set -x KEYID 0x756F5AB61B7494C9
+export KEYID=0x756F5AB61B7494C9
 ----
 Reset the trust to 'Ultimate'
 
