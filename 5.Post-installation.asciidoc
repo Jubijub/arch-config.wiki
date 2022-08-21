@@ -33,53 +33,53 @@ ping -c 3 www.google.com <3>
 sudo systemctl enable fstrim.timer
 ----
 
-== Configure Fish
+== Configure Zsh
 
-=== Install Docker completion
+I use Zsh as an alternative to Bash, due to its amazing completion capabilities, and the superb command line theme Powerlevel9k.
 
-[source, bash]
-----
-mkdir -p ~/.config/fish/completions/ 
-curl -L https://raw.githubusercontent.com/docker/cli/master/contrib/completion/fish/docker.fish > ~/.config/fish/completions/docker.fish 
-----
+note : configuration is shown for information only. If you use my `.zshenv` and `.zshrc` files, all the plugins will be configured already.
 
-=== Install Fisher plugin manager
+=== Install Zsh extensions
 
 [source, bash]
 ----
-curl -sL https://git.io/fisher | source && fisher install jorgebucaran/fisher
+pacman -S zsh-completions zsh-autosuggestions zsh-fast-syntax-highlighting fzf
 ----
 
-=== Install Tide prompt config
+=== Configure Syntax highlighting
+Add to `.zshrc`
 
 [source, bash]
 ----
-fisher install ilancosman/tide
+source /usr/share/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
+fast-theme free
 ----
-Execute the prompt config wizard.
 
-=== Install better command line tools
-
-* https://github.com/sharkdp/bat[bat] : cat replacement with syntax highlighting and line numbering
-* https://the.exa.website/[exa] : ls replacement with better highlighting
-* fd : alternative to find with an easier syntax
-* fzf : fuzzy search plugin
-* fzf.fish : fzf integration with Fish
+=== Configure Fish-like auto-suggestions
+Add to `.zshrc`
 
 [source, bash]
 ----
-sudo pacman -S fzf fd bat exa
-fisher install PatrickF1/fzf.fish
-curl -L "https://raw.githubusercontent.com/ogham/exa/master/completions/fish/exa.fish" -o ~/.config/fish/completions/exa.fish
+source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh
 ----
 
-=== Import `config.fish`
+=== Configure fzf
+Add to `.zshrc`
 
 [source, bash]
 ----
-curl -L "https://github.com/Jubijub/arch-config/blob/master/dotfiles/config.fish" -o ~/.config/fish/config.fish
-
+#fzf
+source /usr/share/fzf/key-bindings.zsh
+source /usr/share/fzf/completion.zsh
 ----
+
+Add to `.zshenv`
+
+[source, bash]
+----
+export FZF_DEFAULT_OPTS='--height 20% --border'
+----
+
 
 == Fix /data ownership
 [source, bash]
