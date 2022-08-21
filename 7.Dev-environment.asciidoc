@@ -138,7 +138,7 @@ https://github.com/drduh/YubiKey-Guide[DrDuh Yubikey Guide] : the procedure belo
 
 [source, bash]
 ----
-yay –S gnupg pcsclite ccid hopenpgp-tools yubikey-personalization
+paru –S gnupg pcsclite ccid hopenpgp-tools yubikey-personalization
 ----
 
 === Configure the services
