@@ -283,7 +283,7 @@ sudo reflector --country Switzerland --age 24 --protocol https --sort rate --ver
 [source, bash]
 ----
 cd /etc/pacman.d/hooks
-sudo curl -L -O "https://github.com/Jubijub/arch-config/blob/master/dotfiles/hooks/mirrorupgrade.hook"
+sudo curl -L -O "https://raw.githubusercontent.com/Jubijub/arch-config/master/dotfiles/hooks/mirrorupgrade.hook"
 ----
 
 ===== Manual edit of mirrorupgrade.hook
