@@ -232,7 +232,7 @@ paru -S google-chrome
 
 [source, bash]
 ----
-paru -S chrome-gnome-shell
+paru -S gnome-browser-connector
 ----
 
 === Install GNOME extensions
