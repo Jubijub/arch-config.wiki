@@ -289,6 +289,16 @@ makepkg –si
 ----
 <1> Check that everything is OK
 
+=== Configure Paru
+Make sure that CombinedUpgrade, UpgradeMenu, NewsOnUpgrade are activated.
+Add SkipReview
+[source, bash]
+----
+sudo vim /etc/paru.conf
+----
+
+
+
 === Enable colored output
 
 [source, bash]
