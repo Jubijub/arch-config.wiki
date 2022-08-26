@@ -80,6 +80,48 @@ Add to `.zshenv`
 export FZF_DEFAULT_OPTS='--height 20% --border'
 ----
 
+== Install useful command line tools
+
+[source, bash]
+----
+pacman -S bat exa fd
+----
+
+* `bat`` is a replacement of `cat` with syntax higlighting, line numbers, etc...
+* `exa` is a replacement of `ls` with better coloring, Git support, etc...
+
+
+
+
+=== Configure Bat
+Edit `.zshenv`
+
+[source, bash]
+----
+export FZF_DEFAULT_OPTS="--height 20% --border --preview 'bat --style=numbers --color=always --line-range :500 {}'"
+----
+
+=== Configure Bat
+Edit `.zshrc`
+
+[source, bash]
+----
+alias exa"exa --color --time-style=long-iso"
+alias ls="exa"
+alias la="ls --long --header --icons"
+alias lg="ls --long --header --icons --git"
+----
+
+=== Configure fd
+
+Edit `.zshrc`
+
+[source, bash]
+----
+alias fd="fd -HI" #<.>
+----
+<.> Ensures fd doesn't filter hidden directories or files
+
 
 == Fix /data ownership
 [source, bash]
