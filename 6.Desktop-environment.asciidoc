@@ -378,19 +378,6 @@ paru -S zsh-theme-powerlevel10k
 p10k configure
 ----
 
-=== Install LS_COLORS
-[source, bash]
-----
-cd ~/Downloads
-git clone https://github.com/trapd00r/LS_COLORS.git
-mkdir -p ~/.local/share/lscolors
-cd LS_COLORS
-cp lscolors.sh ~/.local/share/lscolors
-----
-
-Add `source ~/.local/share/lscolors` to `~/.zshrc`
-
-
 == i3-wm [Exploration, nothing finished]
 
 === Nice themes
