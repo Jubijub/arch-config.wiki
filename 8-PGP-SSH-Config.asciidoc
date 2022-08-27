@@ -63,6 +63,7 @@ gpg --expert --full-generate-key
 
 Answers to the questions : 
 
+[source, bash]
 ----
 Please select what kind of key you want:
    (1) RSA and RSA (default)
@@ -89,6 +90,7 @@ Your selection? E
 
 Possible actions for a RSA key: Sign Certify Encrypt Authenticate
 Current allowed actions: Sign Certify
+
 
    (S) Toggle the sign capability
    (E) Toggle the encrypt capability
@@ -142,6 +144,7 @@ public and secret key created and signed.
 pub   rsa4096/0xFF3E7D88647EBCDB 2017-10-09 [C]
       Key fingerprint = 011C E16B D45B 27A5 5BA8  776D FF3E 7D88 647E BCDB
 uid                              Dr Duh <doc@duh.to>
+
 ----
 
 ===== Export the KEYID in a variable for later use. The key id is what comes after rsa4096/
@@ -447,7 +450,7 @@ gpg> save
 ----
 gpg -K
 /tmp.FLZC0xcM/pubring.kbx
--------------------------------------------------------------------------
+............................................................................
 sec   rsa4096/0xFF3E7D88647EBCDB 2017-10-09 [C]
       Key fingerprint = 011C E16B D45B 27A5 5BA8  776D FF3E 7D88 647E BCDB
 uid                            Dr Duh <doc@duh.to>
@@ -711,7 +714,7 @@ Verify the sub-keys have been moved to YubiKey as indicated by `ssb>`:
 ----
 $ gpg -K
 /tmp.FLZC0xcM/pubring.kbx
--------------------------------------------------------------------------
+..................................................................................
 sec   rsa4096/0xFF3E7D88647EBCDB 2017-10-09 [C]
       Key fingerprint = 011C E16B D45B 27A5 5BA8  776D FF3E 7D88 647E BCDB
 uid                            Dr Duh <doc@duh.to>
@@ -719,6 +722,7 @@ ssb>  rsa4096/0xBECFA3C1AE191D15 2017-10-09 [S] [expires: 2018-10-09]
 ssb>  rsa4096/0x5912A795E90DD2CF 2017-10-09 [E] [expires: 2018-10-09]
 ssb>  rsa4096/0x3F29127E79649A3D 2017-10-09 [A] [expires: 2018-10-09]
 ----
+
 ==== Provision the other keys
 
 Repeat this process for each key.
@@ -773,6 +777,7 @@ chmod 700 ~/.gnupg
 gpg --homedir ~/.gnupg/ --import /mnt/usbstick/tmp.bbQ3eQ7IdJ/gpg-public-0x756F5AB61B7494C9-2021-08-28.asc
 export KEYID=0x756F5AB61B7494C9
 ----
+
 Reset the trust to 'Ultimate'
 
 [source, bash]
@@ -816,6 +821,7 @@ Check the card
 ----
 gpg --card-status
 ----
+
 Note : if it doesn't work, try : 
 
 [source, bash]
@@ -840,14 +846,12 @@ max-cache-ttl 120
 pinentry-program /usr/bin/pinentry-curses
 ----
 
-==== Configure Fish for use with gpg-agent
-
-Edit config.fish, in the section `if interactive`
+==== Configure Bash for use with gpg-agent
+Add to .zshrc
 
 [source, bash]
 ----
-set -x GPG_TTY (tty)
-set -x SSH_AUTH_SOCK (gpgconf --list-dirs agent-ssh-socket)
+export SSH_AUTH_SOCK=$(gpgconf --list-dirs agent-ssh-socket)
 gpgconf --launch gpg-agent
 ----
 
