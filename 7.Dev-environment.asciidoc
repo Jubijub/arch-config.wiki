@@ -31,17 +31,42 @@ paru -S jdk-openjdk
 [source, bash]
 ----
 paru -S python python-pip
-curl -sSL https://install.python-poetry.org | python3 - <1>
-fisher install 'ryoppippi/fish-poetry'  <2>
 ----
-<1> installs Poetry
-<2> auto activates poetry when cd into a poetry controlled project
+
+=== Install Poetry
+[source, bash]
+----
+cd ~/Downloads
+curl -sSL https://install.python-poetry.org | python3 - <1>
+mkdir ~/.zfunc
+poetry completions zsh > ~/.zfunc/_poetry
+----
+
+Add to .zshrc, before the `autoload -Uz compinit && compinit` line
+[source, bash]
+----
+fpath+=~/.zfunc
+----
+
+=== Install zsh-poetry
+Automatically active the virtual env when CDint into a Poetry project
+----
+mkdir -p ~/.local/share/zsh-poetry
+cd ~/.local/share/zsh-poetry
+curl -L git.io/Jinm5 > poetry.zsh
+----
+
+Add to .zshrc
+[source, bash]
+----
+source ~/.local/share/zsh-poetry/poetry.zsh
+----
+
 
 === Configure Poetry
 [source, bash]
 ----
-poetry completions fish > ~/.config/fish/completions/poetry.fish
-mkdir -p /data/Projects/.virtualenvs
+mkdir -p /data/projects/.virtualenvs
 poetry config cache-dir /data/Projects/.virtualenvs/
 ----
 
