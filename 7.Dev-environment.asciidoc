@@ -8,7 +8,7 @@
 = Introduction
 Julien Chappuis <jubijub@gmail.com>
 
-The goal is to reach a fully development environment including code editors, IDEs  and main dev libraries.
+The goal is to reach a complete development environment including code editors, IDEs  and main dev libraries.
 
 == Java
 
@@ -97,11 +97,47 @@ bash ~/Downloads/Anaconda3-2020.02-Linux-x86_64.sh
 /home/jubi/anaconda3/bin/conda init fish
 ----
 
-== Jetbrains Toolbox
+== Visual Studio Code (VSCode)
+
+=== Install
 
 [source, bash]
 ----
 paru –S jetbrains-toolbox
+----
+
+[%header,cols="1,3,2"]
+.Extensions
+|====
+|Name|Install command|Description
+
+|Asciidoctor
+|`code --install-extension asciidoctor.asciidoctor-vscode`
+|Extension for highlighting and authoring ASCIIDoctor content
+
+|Python
+|`code --install-extension ms-python.python`
+|The Official Python extension
+|====
+
+[%header,cols="1,3,2"]
+.Themes
+|====
+|Name|Install command|Description
+
+|Catppuccin
+|`code --install-extension catppuccin.catppuccin-vsc`
+|https://github.com/catppuccin/catppuccin[Catppuccin color theme]
+
+|====
+
+
+
+== Jetbrains Toolbox
+
+[source, bash]
+----
+paru -S visual-studio-code-bin 
 ----
 
 == CUDA
