@@ -242,7 +242,7 @@ sudo vim loader.conf        #this option will provide options at boottime
 
 [source, bash]
 ----
-timeout 3 (uncomment this line)
+timeout 5 (uncomment this line)
 console-mode keep
 #default xxxxxxxxxxxx       #comment this line
 default arch
