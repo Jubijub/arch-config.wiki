@@ -77,7 +77,14 @@ Add to `.zshenv`
 
 [source, bash]
 ----
-export FZF_DEFAULT_OPTS='--height 20% --border'
+#Catpuccin Macchiato theme
+export FZF_DEFAULT_OPTS="--height 20% --border \
+     --preview 'bat --style=numbers --color=always --line-range :500 {}' \
+     --color=bg+:#363a4f,bg:#24273a,spinner:#f4dbd6,hl:#ed8796 \
+     --color=fg:#cad3f5,header:#ed8796,info:#c6a0f6,pointer:#f4dbd6 \
+     --color=marker:#f4dbd6,fg+:#cad3f5,prompt:#c6a0f6,hl+:#ed8796"
+
+export MANPAGER="sh -c 'col -bx | bat -l man -p'"
 ----
 
 == Install useful command line tools
@@ -94,6 +101,27 @@ pacman -S bat exa fd
 
 
 === Configure Bat
+
+==== Configure Bat theme
+
+[source, bash]
+----
+cd ~/Download
+git clone git@github.com:catppuccin/bat.git
+cd bat
+mkdir -p "$(bat --config-dir)/themes"
+cp *.tmTheme "$(bat --config-dir)/themes"
+bat cache --build
+bat --list-themes
+----
+
+Edit `~/.config/bat/config`
+[source, bash]
+----
+--theme="Catppuccin-macchiato"
+----
+
+==== Set bat as the fzf previewer
 Edit `.zshenv`
 
 [source, bash]
@@ -101,7 +129,7 @@ Edit `.zshenv`
 export FZF_DEFAULT_OPTS="--height 20% --border --preview 'bat --style=numbers --color=always --line-range :500 {}'"
 ----
 
-=== Configure Bat
+=== Configure Exa
 Edit `.zshrc`
 
 [source, bash]
