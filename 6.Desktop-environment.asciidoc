@@ -8,7 +8,7 @@
 = Desktop environment
 Julien Chappuis <jubijub@gmail.com>
 
-The goal is to reach a fully working GNOME environment with graphical apps configured.
+The goal is to reach a fully working Qtile (or GNOME) environment with graphical apps configured.
 
 == Install X.org (Workstation)
 image::workstation.png[]
@@ -33,6 +33,218 @@ image::laptop.png[]
 ----
 paru -S xorg-server xorg-xinit xterm
 ----
+
+== Install Qtile
+
+=== Clone my repository of config files
+
+[source, bash]
+----
+cd ~/Downloads
+git clone git@github.com:Jubijub/arch-config.git 
+----
+
+=== Install GDM as the display manager
+
+[source, bash]
+----
+paru -S gdm
+----
+
+[source, bash]
+----
+sudo vim /etc/gdm/custom.conf
+----
+- Uncomment the line `WaylandEnable=false`
+
+[source, bash]
+----
+sudo systemctl enable gdm.service <1>
+----
+<1> ensures gdm will start and provide a graphical login after the boot
+
+=== Install Qtile
+
+[source, bash]
+----
+paru -S qtile qtile-extras-git rofi python-dbus-next network-manager-applet pasystray blueman bottom picom-git
+----
+
+=== Install useful GNOME softwares
+
+(see the table of GNOME apps below)
+
+[source, bash]
+----
+paru -S baobab eog evince file-roller gnome-calculator gnome-characters gnome-disk-utility gnome-font-viewer gnome-logs flameshot gnome-settings-daemon nautilus
+----
+
+=== Configure picom
+[source, bash]
+----
+cp -R ~/Downloads/arch-config/home/jubi/.config/qtile/ ~/.config/
+----
+
+=== Configure picom
+
+[source, bash]
+----
+mkdir -p ~/.config/picom
+cp ~/Downloads/arch-config/home/jubi/.config/picom/picom.conf ~/.config/picom/
+----
+
+==== How to get the window class (to target specific programs with Picom)
+
+* *Reference* : https://www.youtube.com/watch?v=_RrJSKr-o8A
+* Run `xprop`
+* click on the window whose WM_CLASS you want to know
+* Use the `WM_CLASS(STRING)`` name
+
+=== Configure the Catppuccin theme (wallpaper / color / icons / cursors)
+
+* *Source* : Deviantart dpcdpc11 : https://www.deviantart.com/dpcdpc11/art/Beyond-the-Clouds-Wallpaper-Pack-5120x2880px-915981762
+* *Source* : Catppuccin wallpapers : https://github.com/catppuccin/wallpapers
+
+* [Download](https://www.deviantart.com/dpcdpc11/art/Beyond-the-Clouds-Wallpaper-Pack-5120x2880px-915981762) the wallpaper, and copy it in `~/.local/share/backgrounds`.
+* Add the wallpaper in the screens variable in `config.py`.`
+
+[source, python]
+----
+wallpaper_path = os.path.expanduser("~") + "/.local/share/backgrounds/"
+
+screens = Screen(
+        top=bar.Bar(
+            widgets=init_bar_widgets(primary=False),
+            size=24,
+            margin=[5, 5, 0, 5],
+        ),
+        wallpaper=wallpaper_path + "beyond_the_clouds_v01.png", # you need to add this for each screen
+        wallpaper_mode="fill"
+    ),
+----
+
+==== Cursors
+
+* *Reference* : https://wiki.archlinux.org/title/Cursor_themes
+* [Catppuccin Cursors page](https://github.com/catppuccin/cursors)
+
+[source, bash]
+----
+cd ~/Downloads
+mkdir ~/.local/share/icons
+git clone https://github.com/catppuccin/cursors.git
+cd cursors/cursors
+unzip Catppuccin-Macchiato-Dark-Cursors.zip
+sudo mv Catppuccin-Macchiato-Dark-Cursors ~/.local/share/icons/Catppuccin-Machiato-Dark
+----
+
+* Copy the config files from my config repo, or create manually (see below) : 
+
+
+[source, ini]
+----
+[icon theme]
+Inherits=Catppuccin-Macchiato-Dark
+----
+
+
+* Create `~/.icon/default/index.theme`
+
+[source, ini]
+----
+[icon theme]
+Inherits=Catppuccin-Macchiato-Dark
+----
+
+* Create `~/.config/gtk-3.0/settings.ini`
+
+[source, ini]
+----
+[Settings]
+gtk-cursor-theme-name = Catppuccin-Macchiato-Dark
+----
+
+* Create `~/.Xresources`
+
+[source, bash]
+----
+Xcursor.theme: Catppuccin-Macchiato-Dark
+Xcursor.size: 24
+----
+
+* Create `~/.xinitrc`
+
+[source, bash]
+----
+xrfb -merge ~/.Xresources
+----
+
+* Execute the following : 
+
+[source, bash]
+----
+gsettings set org.gnome.desktop.interface cursor-theme Catppuccin-Macchiato-Dark
+gsettings set org.gnome.desktop.interface cursor-size 24
+----
+
+==== GTK Cattppuccin theme & Papirus Icons
+
+* *Source* : [Papirus-folders](https://github.com/catppuccin/papirus-folders) Catppuccin theme 
+* *Source* : [Catppuccin GTK theme](https://github.com/catppuccin/gtk)
+* *Reference* : How to override theme icons : https://unix.stackexchange.com/questions/404955/is-there-a-home-directory-location-for-overriding-icons
+
+[source, bash]
+----
+paru -S paru -S catppuccin-gtk-theme-macchiato
+paru -S papirus-icon-theme
+cd ~/Downloads
+git clone https://github.com/catppuccin/papirus-folders.git
+cd papirus-folders
+sudo cp -r src/* /usr/share/icons/Papirus
+./papirus-folders -C cat-macchiato-blue --theme Papirus-Dark
+----
+
+* Edit `~/.config/gtk-3.0/settings.ini`
+
+[source, ini]
+----
+[Settings]
+gtk-theme-name = Catppuccin-Macchiato
+gtk-icon-theme-name=Papirus
+gtk-cursor-theme-name = Catppuccin-Macchiato-Dark
+----
+
+=== Configure other apps
+
+==== Exploring Bluetooth
+This is useful if you want to use the Qtile bluetooth widget, as it will require the dbus address.
+
+[source, bash]
+----
+paru -S d-feet
+----
+
+* Using d-feet, explore the dbus system. Search for `org.bluez`
+* Search for `/org/bluez/hci0/dev_xx_xx_xx_xx_xx_xx`
+* Test the address 
+
+[source, bash]
+----
+dbus-send --system --dest=org.bluez --print-reply "/org/bluez/hci0/dev_78_2B_64_EB_A6_62" org.freedesktop.DBus.Properties.Get string:'org.bluez.Device1' string:'Name'
+----
+
+==== Volume systray
+
+Add `pasystray &` to the `~/.config/qtile/autostart.sh`
+
+==== Network systray
+
+Add `nm-applet &` to the `~/.config/qtile/autostart.sh`
+
+==== Bluetooth systray
+
+Add `blueman-applet &` to the `~/.config/qtile/autostart.sh`
+
 
 == Install GNOME
 
@@ -168,11 +380,12 @@ sudo systemctl enable gdm.service <1>
 
 Reference: https://askubuntu.com/a/1033461
 
-==== Using gsettings to configure xkb
+==== Configure Keyboard
 
 [source, bash]
 ----
 gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'us+intl')]"
+localectl set-x11-keymap us "" altgr-intl 
 ----
 
 === Activate bluetooth service
@@ -445,68 +658,3 @@ Attempting to connect to 00:12:34:56:78:90
 Connection successful
 ----
 
-== i3-wm [Exploration, nothing finished]
-
-=== Nice themes
-
-https://www.reddit.com/r/unixporn/comments/ddjfct/i3_happy_spooktober/
-
-https://www.reddit.com/r/unixporn/comments/dcnqw8/bspwm_plain_and_simple/
-
-https://www.reddit.com/r/unixporn/comments/dcdjxw/bspwm_molokai/
-
-https://bbs.archlinux.org/viewtopic.php?pid=1660988#p1660988
-https://github.com/Neilana/myConfigs_laptop
-
-- nice status bar
-- nice automn colour scheme
-
-https://www.reddit.com/r/unixporn/comments/5l930l/i3_my_second_arch_rice/
-
-- desk icon + nice status bar
-
-Greenleaf theme
-https://github.com/Neilana/dotfiles_desktop_green
-
-=== Tutorials
-
-- detailed i3 setup with explanations and source : https://confluence.jaytaala.com/display/TKB/My+Manjaro+i3+setup
-
-=== Modules
-
-==== App launcher / window switcher
-
-- rofi : https://github.com/davatorium/rofi
-
-==== Status bars
-
-- py3status
-- Polybar
-- i3blocks
-
-===== Sound in status bar
-
-- PNMixer : https://github.com/nicklan/pnmixer
-- volumicon : https://github.com/Maato/volumeicon
-- i3-volume : https://github.com/hastinbe/i3-volume
-
-===== Wifi in status bar
-
-- nm-applet : http://manpages.ubuntu.com/manpages/trusty/man1/nm-applet.1.html
-- nm-tui (curses based)
-
-==== Notifications
-
-- Dunst : https://github.com/dunst-project/dunst
-
-==== Monitoring
-
-- Conky : https://github.com/brndnmtthws/conky
-
-==== Lock screen
-
-- i3 lock (bundles with i3)
-
-==== Power management
-
-- use systemd : https://www.freedesktop.org/software/systemd/man/logind.conf.html
