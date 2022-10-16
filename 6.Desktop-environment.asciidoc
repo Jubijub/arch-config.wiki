@@ -85,14 +85,6 @@ paru -S baobab eog evince file-roller gnome-calculator gnome-characters gnome-di
 cp -R ~/Downloads/arch-config/home/jubi/.config/qtile/ ~/.config/
 ----
 
-=== Configure picom
-
-[source, bash]
-----
-mkdir -p ~/.config/picom
-cp ~/Downloads/arch-config/home/jubi/.config/picom/picom.conf ~/.config/picom/
-----
-
 ==== How to get the window class (to target specific programs with Picom)
 
 * *Reference* : https://www.youtube.com/watch?v=_RrJSKr-o8A
