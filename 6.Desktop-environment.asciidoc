@@ -610,15 +610,19 @@ sudo systemctl enable bluetooth.service
 sudo systemctl start bluetooth.service
 ----
 
+=== Sync with Windows to prevent Windows and Linux stealing each other's pairings
+
+**Reference:** https://github.com/x2es/bt-dualboot
+
+* Start with Windows, and pair the device there (mine is a pair of Bose QuietConnect headsets) : test that it works there
+* Go to Arch, and do the pairing as described below
+
 === Pair a device
 Reference: https://wiki.archlinux.org/title/Bluetooth
 
 [source]
 ----
  bluetoothctl
-[NEW] Controller 00:10:20:30:40:50 hostname [default]
-[bluetooth]# agent KeyboardOnly
-Agent registered
 
 [bluetooth]# default-agent
 Default agent request successful
@@ -650,3 +654,17 @@ Attempting to connect to 00:12:34:56:78:90
 Connection successful
 ----
 
+* Once paired, use `bt-dualboot`
+
+[source, bash]
+----
+paru -S bt-dualboot
+sudo mount -t ntfs3 /dev/nvme0n1p3 /mnt/win  <1>
+sudo bt-dualboot --list-win-mounts <2>
+sudo bt-dualboot -l <3>
+sudo bt-dualboot --sync-all -b /tmp/backup/dualboot <4>
+----
+<1> Mount your C:\windows partition (as `bt-dualboot` needs to read from windows registry)
+<2> Ensures `bt-dualboot` detects the windows partition mount
+<3> Lists all devices paired on both OS : your device must be listed there
+<4> Sync the pairing keys and backup the existing setup
