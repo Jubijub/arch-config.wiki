@@ -76,7 +76,7 @@ paru -S qtile qtile-extras-git rofi python-dbus-next network-manager-applet pasy
 
 [source, bash]
 ----
-paru -S baobab eog evince file-roller gnome-calculator gnome-characters gnome-disk-utility gnome-font-viewer gnome-logs flameshot gnome-settings-daemon nautilus
+paru -S baobab eog evince file-roller gnome-calculator gnome-characters gnome-disk-utility gnome-font-viewer gnome-logs flameshot gnome-settings-daemon gvfs gvfs-nfs gvfs-smb nautilus
 ----
 
 === Configure picom
@@ -352,7 +352,7 @@ Reference: https://wiki.archlinux.org/index.php/List_of_applications
 
 [source, bash]
 ----
-paru -S baobab eog evince file-roller gdm gedit gnome-calculator gnome-characters gnome-control-center gnome-disk-utility gnome-font-viewer gnome-logs gnome-screenshot flameshot gnome-session gnome-settings-daemon gnome-shell gnome-shell-extensions gnome-system-monitor gvfs gvfs-google gvfs-smb mutter nautilus sushi dconf-editor
+paru -S baobab eog evince file-roller gdm gedit gnome-calculator gnome-characters gnome-control-center gnome-disk-utility gnome-font-viewer gnome-logs gnome-screenshot flameshot gnome-session gnome-settings-daemon gnome-shell gnome-shell-extensions gnome-system-monitor gvfs gvfs-google gvfs-smb  mutter nautilus sushi dconf-editor
 ----
 
 [source, bash]
