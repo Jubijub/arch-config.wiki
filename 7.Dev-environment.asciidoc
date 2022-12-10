@@ -174,13 +174,14 @@ bash ~/Downloads/Anaconda3-2020.02-Linux-x86_64.sh
 /home/jubi/anaconda3/bin/conda init fish
 ----
 
-== Visual Studio Code (VSCode)
+== Visual Studio Code (code)
 
 === Install
 
 [source, bash]
 ----
-paru –S jetbrains-toolbox
+paru -S visual-studio-code-bin
+
 ----
 
 [%header,cols="1,3,2"]
@@ -195,7 +196,12 @@ paru –S jetbrains-toolbox
 |Python
 |`code --install-extension ms-python.python`
 |The Official Python extension
+
+|Even-better-toml
+|`code --install-extension tamasfe.even-better-toml`
+|A TOML support extension
 |====
+
 
 [%header,cols="1,3,2"]
 .Themes
@@ -208,13 +214,15 @@ paru –S jetbrains-toolbox
 
 |====
 
+=== Configure
 
+* Change the font to `JetBrainsMono Nerd Font Mono`
 
 == Jetbrains Toolbox
 
 [source, bash]
 ----
-paru -S visual-studio-code-bin 
+paru –S jetbrains-toolbox 
 ----
 
 == CUDA
