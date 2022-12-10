@@ -94,29 +94,29 @@ image::workstation.png[]
 |Samsung SSD 850 Pro 1TiB SATA         
 |Disk 1 
 |/dev/sdb    
-|Windows
-|Video 2 / cache
+|Linux
+|Data
 
 |931.51 GiB    
 |Samsung SSD 860 EVO 1TiB SATA         
 |Disk 2 
 |/dev/sdc     
-|Linux
-|/data
+|Windows
+|/Videos2
 
 |931.50 GiB    
-|Western Digital Black SN850 1TiB M2.2280 NVME
-|Disk 3 
-|/dev/nvme0n1 
+|Samsung SSD 990 Pro 2Tib M2.2280 NVME
+|Disk 3
+|/dev/nvmeon1 
 |Windows     
 |OS
 
 |931.50 GiB    
-|Samsung SSD 960 EVO 1TiB M2.2280 NVME 
+|Western Digital Black SN850 1TiB M2.2280 NVME
 |Disk 4
-|/dev/nvme1n1 
+|/dev/nvme2n1 
 |Linux     
-|OS + home
+|OS + Home + Projects
 
 |1863 GiB    
 |Samsung SSD 980 Pro 2Tib M2.2280 NVME
@@ -126,7 +126,7 @@ image::workstation.png[]
 |Videos
 |====
 
-==== Partition tables
+==== Linux Partition tables
 image::workstation.png[]
 
 My workstation has 64GiB of ram, so I am using 64GiB of swap size. This is probably overkill :smiley:
@@ -135,20 +135,30 @@ My workstation has 64GiB of ram, so I am using 64GiB of swap size. This is proba
 .Partition table for the main Arch drive
 |====
 |Linux Path|Size|Type|Usage
-|/dev/nvme1n1p1
+|/dev/nvme2n1p1
 |550MiB       
 |EFI System - ef00       
 |/boot
 
-|/dev/nvme1n1p2
+|/dev/nvme2n1p2
 |64GiB
 |Linux Swap - 8200
 |swap
 
-|/dev/nvme1n1p3
-|(~867Gio)
+|/dev/nvme2n1p3
+|(128Gio)
 |Linux Filesystem - 8300
 |/
+
+|/dev/nvme2n1p4
+|(300Gio)
+|Linux Filesystem - 8300
+|/home
+
+|/dev/nvme2n1p5
+|(~439Gio)
+|Linux Filesystem - 8300
+|/projects
 
 |====
 
@@ -156,7 +166,7 @@ My workstation has 64GiB of ram, so I am using 64GiB of swap size. This is proba
 .Partition table for the "data" drive
 |====
 |Linux Path|Size|Type|Usage
-|/dev/sdc1
+|/dev/sdb1
 |* (~953GiB)
 |EFI System - ef00
 |/data
@@ -182,7 +192,7 @@ image::workstation.png[]
 
 [source, bash]
 ----
-gdisk /dev/nvme1n1
+gdisk /dev/nvme2n1
 ----
 
 * kbd:[X] then kbd:[Z] then confirm with kbd:[Y], kbd:[Y] 
@@ -194,28 +204,40 @@ This follows exactly the partition structure given in the tables above.
 
 [source, bash]
 ----
-cgdisk /dev/nvme1n1
+cgdisk /dev/nvme2n1
 ----
 
 * Confirm warning with kbd:[Enter]
-* Create boot partition (`/dev/nvme1n1p1`)
+* Create boot partition (`/dev/nvme2n1p1`)
 ** Select free space, choose menu:new[]  option
 ** kbd:[Enter] (to set first sector)
 ** `550M` (for end sector)
 ** `ef00` (partition type = EFI system)
 ** `boot` (partition name)
-* Create swap partition (`/dev/nvme1n1p2`)
+* Create swap partition (`/dev/nvme2n1p2`)
 ** Select free space (the large one), choose menu:new[] option
 ** `-64G` (to set first sector, starting from the end)
 ** kbd:[Enter] (default value for end sector)
 ** `8200` (partition type = Linux swap 8200)
 ** `swap` (partition name)
-* Create root partition (`/dev/nvme1n1p3`)
+* Create root partition (`/dev/nvme2n1p3`)
 ** Select free space (the large one), choose menu:new[]  option
-** kbd:[Enter] (to set first sector)
-** `64G` (default value for end sector)
+** kbd:[Enter] (default value for first sector)
+** `128G` (to set the end sector)
 ** kbd:[Enter] (partition type = Linux Filesystem 8300)
 ** `root` (partition name)
+* Create home partition (`/dev/nvme2n1p4`)
+** Select free space (the large one), choose menu:new[]  option
+** kbd:[Enter] (default value for first sector)
+** `300G` (to set the end sector)
+** kbd:[Enter] (partition type = Linux Filesystem 8300)
+** `home` (partition name)
+* Create projects partition (`/dev/nvme2n1p5`)
+** Select free space (the large one), choose menu:new[]  option
+** kbd:[Enter] (default value for first sector)
+** kbd:[Enter] (default value for end sector)
+** kbd:[Enter] (partition type = Linux Filesystem 8300)
+** `projects` (partition name)
 * Select menu:write[] 
 * Confirm by typing `yes`
 * Select menu:quit[] 
@@ -229,7 +251,7 @@ image::workstation.png[]
 
 [source, bash]
 ----
-gdisk /dev/sdc
+gdisk /dev/sdb
 ----
 
 * kbd:[X] then kbd:[Z] then confirm with kbd:[Y], kbd:[Y]
@@ -241,13 +263,13 @@ This follows exactly the partition structure given in the tables above.
 
 [source, bash]
 ----
-cgdisk /dev/sdc
+cgdisk /dev/sdb
 ----
 
 * Confirm warning with kbd:[Enter]
-* Create data partition (`/dev/sdc1`)
+* Create data partition (`/dev/sdb1`)
 ** Select free space (the large one), choose `[new]` option
-** kbd:[Enter] (to set first sector)
+** kbd:[Enter] (default value for first sector)
 ** kbd:[Enter] (default value for end sector)
 ** kbd:[Enter] (partition type = Linux Filesystem 8300)
 ** `Data` (partition name)
@@ -260,14 +282,18 @@ image::workstation.png[]
 
 [source, bash]
 ----
-mkfs.fat -F32 /dev/nvme1n1p1 # <.>               
-mkfs.ext4 /dev/nvme1n1p3 -L ArchLinux # <.>
-mkfs.ext4 /dev/sdc1 -L JubiData # <.>             
-mkswap /dev/nvme1n1p2 -L Swap # <.>
-swapon /dev/nvme1n1p2 # <.>                       
+mkfs.fat -F32 /dev/nvme2n1p1 # <.>               
+mkfs.ext4 /dev/nvme2n1p3 -L ArchLinux # <.>
+mkfs.ext4 /dev/nvme2n1p4 -L Home # <.>
+mkfs.ext4 /dev/nvme2n1p5 -L Projects # <.>
+mkfs.ext4 /dev/sdb1 -L JubiData # <.>             
+mkswap /dev/nvme2n1p2 -L Swap # <.>
+swapon /dev/nvme2n1p2 # <.>                       
 ----
 <.> formats /boot
 <.> formats /
+<.> formats /home
+<.> formats /projects
 <.> formats /data
 <.> declares /swap
 <.> enables swapping
@@ -280,7 +306,7 @@ image::workstation.png[]
 [source, bash]
 ----
 ls -l /dev/disk/by-partuuid
-lsblk -o name,fstype,parttype,mountpoint,label,size,uuid
+lsblk -o name,model,fstype,parttype,mountpoint,label,size,partuuid
 ----
 
 * Standard Linux partition should have parttype `0FC63DAF-8483-4772-8E79-3D69D8477DE4`
@@ -292,15 +318,23 @@ image::workstation.png[]
 [source, bash]
 ----
 
-mount /dev/nvme1n1p3 /mnt # <.>
-mkdir /mnt/data # <.>
-mount /dev/sdc1 /mnt/data
+mount /dev/nvme2n1p3 /mnt # <.>
 mkdir /mnt/boot # <.>
-mount /dev/nvme1n1p1 /mnt/boot
+mount /dev/nvme2n1p1 /mnt/boot
+mkdir /mnt/home # <.>
+mount /dev/nvme2n1p4 /mnt/home
+mkdir /mnt/projects # <.>
+mount /dev/nvme2n1p5 /mnt/projects
+mkdir /mnt/data # <.>
+mount /dev/sdb1 /mnt/data
+
 ----
 <.> Mount / 
-<.> creates the `data` mounting point and mounts /data
 <.> creates the `boot` mounting point and mounts /boot
+<.> creates the `data` mounting point and mounts /data
+
+NOTE: You can proceed to the next section.
+
 
 === (Laptop) Dual boot
 image::laptop.png[]

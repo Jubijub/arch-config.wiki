@@ -333,9 +333,9 @@ initrd /initramfs-linux.img
 
 [source, bash]
 ----
-echo "options root=PARTUUID=$(blkid -s PARTUUID -o value /dev/nvme1n1p3) rw" >> /boot/loader/entries/arch.conf # <.>
+echo "options root=PARTUUID=$(blkid -s PARTUUID -o value /dev/nvme2n1p3) rw" >> /boot/loader/entries/arch.conf # <.>
 ----
-<.> /dev/nvme1n1p3 is your / partition
+<.> /dev/nvme2n1p3 is your / partition
 
 Verify by typing `cat/boot/loader/entries/arch.conf` that a new line got added with a proper UUID similar to what blkid outputs (the UUID must match that of the root partition). You can check quickly using `lsblk -o name,fstype,parttype,mountpoint,label,size,partuuid`
 
