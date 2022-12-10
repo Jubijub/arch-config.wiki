@@ -33,127 +33,11 @@ ping -c 3 www.google.com <3>
 sudo systemctl enable fstrim.timer
 ----
 
-== Configure Zsh
-
-I use Zsh as an alternative to Bash, due to its amazing completion capabilities, and the superb command line theme Powerlevel9k.
-
-note : configuration is shown for information only. If you use my `.zshenv` and `.zshrc` files, all the plugins will be configured already.
-
-=== Install Zsh extensions
-
-[source, bash]
-----
-pacman -S zsh-completions zsh-autosuggestions zsh-fast-syntax-highlighting fzf
-----
-
-=== Configure Syntax highlighting
-Add to `.zshrc`
-
-[source, bash]
-----
-source /usr/share/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
-fast-theme free
-----
-
-=== Configure Fish-like auto-suggestions
-Add to `.zshrc`
-
-[source, bash]
-----
-source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh
-----
-
-=== Configure fzf
-Add to `.zshrc`
-
-[source, bash]
-----
-#fzf
-source /usr/share/fzf/key-bindings.zsh
-source /usr/share/fzf/completion.zsh
-----
-
-Add to `.zshenv`
-
-[source, bash]
-----
-#Catpuccin Macchiato theme
-export FZF_DEFAULT_OPTS="--height 20% --border \
-     --preview 'bat --style=numbers --color=always --line-range :500 {}' \
-     --color=bg+:#363a4f,bg:#24273a,spinner:#f4dbd6,hl:#ed8796 \
-     --color=fg:#cad3f5,header:#ed8796,info:#c6a0f6,pointer:#f4dbd6 \
-     --color=marker:#f4dbd6,fg+:#cad3f5,prompt:#c6a0f6,hl+:#ed8796"
-
-export MANPAGER="sh -c 'col -bx | bat -l man -p'"
-----
-
-== Install useful command line tools
-
-[source, bash]
-----
-pacman -S bat exa fd
-----
-
-* `bat`` is a replacement of `cat` with syntax higlighting, line numbers, etc...
-* `exa` is a replacement of `ls` with better coloring, Git support, etc...
-
-
-
-
-=== Configure Bat
-
-==== Configure Bat theme
-
-[source, bash]
-----
-cd ~/Download
-git clone git@github.com:catppuccin/bat.git
-cd bat
-mkdir -p "$(bat --config-dir)/themes"
-cp *.tmTheme "$(bat --config-dir)/themes"
-bat cache --build
-bat --list-themes
-----
-
-Edit `~/.config/bat/config`
-[source, bash]
-----
---theme="Catppuccin-macchiato"
-----
-
-==== Set bat as the fzf previewer
-Edit `.zshenv`
-
-[source, bash]
-----
-export FZF_DEFAULT_OPTS="--height 20% --border --preview 'bat --style=numbers --color=always --line-range :500 {}'"
-----
-
-=== Configure Exa
-Edit `.zshrc`
-
-[source, bash]
-----
-alias exa"exa --color --time-style=long-iso"
-alias ls="exa"
-alias la="ls --long --header --icons"
-alias lg="ls --long --header --icons --git"
-----
-
-=== Configure fd
-
-Edit `.zshrc`
-
-[source, bash]
-----
-alias fd="fd -HI" #<.>
-----
-<.> Ensures fd doesn't filter hidden directories or files
-
 
 == Fix /data ownership
 [source, bash]
 ----
+sudo chown jubi /projects
 sudo chown jubi /data
 ----
 
@@ -192,7 +76,7 @@ nvidia-drm.modeset=1
 [source, bash]
 ----
 cd /etc/pacman.d/hooks
-sudo curl -L "https://github.com/Jubijub/arch-config/blob/master/dotfiles/hooks/nvidia.hook" -O
+sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/etc/pacman.d/hooks/nvidia.hook" -O
 ----
 
 === Manual edit of the nvidia.hooks
@@ -222,6 +106,7 @@ Exec=/usr/bin/mkinitcpio -P
 
 [source, bash]
 ----
+mkinitcpio -P
 sudo reboot
 ----
 
@@ -278,6 +163,7 @@ default arch
 
 [source, bash]
 ----
+mkinitcpio -P
 sudo bootctl update
 sudo bootctl status
 ----
@@ -297,6 +183,7 @@ sudo pacman -S git
 ----
 git config --global user.name "<name>"      #put your desired <name>
 git config --global user.email "<email>"    #put your <email>
+git config --global init.defaultBranch main
 ----
 
 == Install and configure Paru (AUR heper)
@@ -451,7 +338,7 @@ paru -S openresolv dnsutils
 [source, bash]
 ----
 cd /etc
-sudo curl -L -O "https://raw.githubusercontent.com/Jubijub/arch-config/master/dotfiles/resolvconf.conf"
+sudo curl -L -O "https://raw.githubusercontent.com/Jubijub/arch-config/master/etc/resolvconf.conf"
 ----
 
 === Manually edit `resolvconf.conf`

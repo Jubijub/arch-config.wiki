@@ -30,12 +30,11 @@ sudo curl -l "https://archlinux.org/mirrorlist/?country=CH&protocol=https&ip_ver
 
 [source, bash]
 ----
-pacstrap /mnt base base-devel dosfstools e2fsprogs linux linux-firmware upd72020x-fw aic94xx-firmware wd719x-firmware vim which zsh
+pacstrap /mnt base base-devel dosfstools e2fsprogs linux linux-firmware upd72020x-fw aic94xx-firmware wd719x-firmware vim which zsh fish
 ----
 
 * `dosfstools` : userspace utilities for managing vfat (for /boot)
 * `e2fsprogs` : userspace utilities for managing ext4
-* `ethtool` : tool to configure a network card
 * `linux` : the standard kernel
 * `linux-firmware` : binary firmwares likely required by some of your hardware to run (wifi, graphic cards)
 * `upd72020x-fw` : USB 3.0 firware for Renesas controller (removes xhci_pci warning during mkinitcpio).
@@ -43,7 +42,8 @@ pacstrap /mnt base base-devel dosfstools e2fsprogs linux linux-firmware upd72020
 * `wd719x-firmware` : Western Digital controler firmware. Probably not needed, but removes a warning during mkinitcpio.
 * `vim` : a text-editor. I kid you not.
 * `which` : executable path locator
-* `fish` : the FIsh shell
+* `zsh` : the Zsh shell
+* `fish` : the Fish shell
 
 Why so many things ?
 In order to cater for container installs (that aim to be lightweight), Arch https://www.archlinux.org/news/base-group-replaced-by-mandatory-base-package-manual-intervention-required/[took the decision] to remove a lot of package from `base`. The above list of packages reflects the latest https://wiki.archlinux.org/index.php/Talk:Installation_guide[discussions and recommendations] on the Arch Wiki. I also added a few utilities that will be needed on this page.
@@ -55,7 +55,7 @@ In order to cater for container installs (that aim to be lightweight), Arch http
 genfstab -U -p /mnt >> /mnt/etc/fstab
 ----
 
-* verify that the file contains `/`, `/home`, `/boot` and `swap`
+* verify that the file contains `/`, `/home`, , `/projects`, `/boot` and `swap`
 
 == Enter the freshly installed Arch
 
@@ -83,7 +83,7 @@ locale-gen              #<.>
 [source, bash]
 ----
 cd /etc
-sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/dotfiles/locale.conf" -O
+sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/etc/locale.conf" -O
 ----
 
 
@@ -224,7 +224,7 @@ sudo vim /etc/hosts
 ----
 127.0.0.1	localhost
 ::1		    localhost
-127.0.0.1	fastlearner.localdomain	fastlearner 
+127.0.0.1	uglybutcool.localdomain	uglybutcool 
 ----
 
 ==== Advertise 2500mbps on Intel X550
@@ -250,12 +250,12 @@ Type=oneshot
 WantedBy=multi-user.target
 ----
 
-WARNING: Check the exact name of the interface. Depending on what is activate or not, the name can be `enp10` or `enp12`.
+WARNING: Check the exact name of the interface. Depending on what is activate or not, the name can be `enp10` or `enp11`.
 
 [source, bash]
 ----
-sudo systemctl enable ethtool@enp10s0f0.service
-sudo systemctl enable ethtool@enp10s0f1.service
+sudo systemctl enable ethtool@enp11s0f0.service
+sudo systemctl enable ethtool@enp11s0f1.service
 ----
 
 === (Laptop) Network configuration 
@@ -395,7 +395,7 @@ cd /etc/pacman.d/hooks
 
 [source, bash]
 ----
-sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/dotfiles/hooks/systemd-boot.hook" -O
+sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/etc/pacman.d/hooks/systemd-boot.hook" -O
 ----
 
 ==== Option 2 - Manual update
