@@ -33,23 +33,86 @@ paru -S jdk-openjdk
 paru -S python python-pip
 ----
 
-=== Install Poetry
+=== Pyenv
+
+==== Install Pyenv
+[source, bash]
+----
+paru -S pyenv
+----
+
+==== Configure Zsh
+
+* Add to `.zshenv`
+
+[source, bash]
+----
+#Add to path
+$HOME/.pyenv
+
+export PYENV_ROOT="$HOME/.pyenv"
+----
+
+* Add to `.zshrc`
+
+[source, bash]
+----
+eval "$(pyenv init -)"
+----
+
+==== Configure Fish
+
+* Add to `config.fish`
+
+[source, bash]
+----
+fish_add_path $HOME/.pyenv
+
+#Pyenv
+set -Ux PYENV_ROOT $HOME/.pyenv
+pyenv init - | source
+----
+
+==== Install a recent Python version
+[source, bash]
+----
+pyenv install 3.11
+pyenv global 3.11
+----
+
+=== Poetry
+
+IMPORTANT: Make sure Pyenv has been installed before, and that the desired environment is sourced.
+
+==== Install Poetry
+
 [source, bash]
 ----
 cd ~/Downloads
 curl -sSL https://install.python-poetry.org | python3 - <1>
+----
+<1> this python3 should be the pyenv one.
+
+==== Configure Zsh
+
+* Install the Zsh completions
+
+[source, bash]
+----
 mkdir ~/.zfunc
 poetry completions zsh > ~/.zfunc/_poetry
 ----
 
-Add to .zshrc, before the `autoload -Uz compinit && compinit` line
+* Add to .zshrc, before the `autoload -Uz compinit && compinit` line
+
 [source, bash]
 ----
 fpath+=~/.zfunc
 ----
 
-=== Install zsh-poetry
-Automatically active the virtual env when CDint into a Poetry project
+===== Install zsh-poetry
+
+Automatically active the virtual env when CDing into a Poetry project
 ----
 mkdir -p ~/.local/share/zsh-poetry
 cd ~/.local/share/zsh-poetry
@@ -62,12 +125,26 @@ Add to .zshrc
 source ~/.local/share/zsh-poetry/poetry.zsh
 ----
 
+==== Configure Fish
 
-=== Configure Poetry
+* Install the Fish completions
+
 [source, bash]
 ----
-mkdir -p /data/projects/.virtualenvs
-poetry config cache-dir /data/Projects/.virtualenvs/
+poetry completions fish > ~/.config/fish/completions/poetry.fish
+----
+
+===== Install fish-poetry
+Automatically active the virtual env when CDing into a Poetry project
+----
+fisher install 'ryoppippi/fish-poetry'
+----
+
+==== Configure Poetry
+[source, bash]
+----
+mkdir -p /projects/.virtualenvs
+poetry config cache-dir /projects/.virtualenvs/
 ----
 
 === Anaconda
