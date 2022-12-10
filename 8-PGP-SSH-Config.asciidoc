@@ -8,22 +8,24 @@
 = Introduction
 Julien Chappuis <jubijub@gmail.com>
 
-The goal is to explain the generation and usage of PGP and SSH keys using Yubikeys.
+The goal is to explain the generation and usage of PGP and SSH keys with Yubikeys.
 
-== Yubikey + SSH/GPG configuration
-
-=== Reference
+== Reference
 
 https://github.com/drduh/YubiKey-Guide[DrDuh Yubikey Guide] : the procedure below is adapted from DrDuh guide, albeit simplified (and less secure).
+
+== Preparation
 
 === Install required packages
 
 [source, bash]
 ----
-paru –S gnupg pcsclite ccid hopenpgp-tools yubikey-personalization
+paru –S openssh gnupg pcsclite ccid hopenpgp-tools yubikey-personalization
 ----
 
-=== Configure the services
+IMPORTANT: hopenpgp-tools installs 100+ Haskell dependencies which are updated super frequently. Uninstall it after this procedure with `paru -Rns hopenpgp-tools` if you don't want to be bothered by this.
+
+==== Configure the services
 
 [source, bash]
 ----
@@ -31,11 +33,9 @@ sudo systemctl enable pcscd.service
 sudo systemctl start pcscd.service
 ----
 
-A reboot might be required
+A reboot might be required.
 
-=== Preparation
-
-==== Create a temp work environment
+=== Create a temp work environment
 
 [source, bash]
 ----
@@ -45,312 +45,60 @@ Now import DrDuh's GPG config
 
 [source, bash]
 ----
-wget -O $GNUPGHOME/gpg.conf https://raw.githubusercontent.com/drduh/config/master/gpg.conf
+cd $GNUPGHOME
+curl -L "https://raw.githubusercontent.com/drduh/config/master/gpg.conf" -O
 grep -ve "^#" $GNUPGHOME/gpg.conf
 ----
 
-=== Generate the keys
+== Generate the keys
 
-==== Create the master key
+We will use the "batch" procedure. For full step by step, check https://github.com/drduh/YubiKey-Guide[DrDuh Yubikey Guide].
 
+Reference : https://www.gnupg.org/documentation/manuals/gnupg/Unattended-GPG-key-generation.html
 
-TIP: Generate a strong passphrase for the private key, and get ready to copy/paste it as it will be required several times
+=== Create the master key
+
+TIP: Generate a strong passphrase for the private key, and get ready to copy/paste it as it will be required many times.
+
 
 [source, bash]
 ----
-gpg --expert --full-generate-key
+gpgconf --kill gpg-agent
+cd $GNUPGHOME 
+curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/home/jubi/.gnupg/gen-params-rsa4096" -O
+gpg --batch --generate-key gen-params-rsa4096
 ----
 
-Answers to the questions : 
+Verify the key
+[source, bash]
+----
+gpg --list-key
+----
+
+==== Export the key ID and the key fingerprint
 
 [source, bash]
 ----
-Please select what kind of key you want:
-   (1) RSA and RSA (default)
-   (2) DSA and Elgamal
-   (3) DSA (sign only)
-   (4) RSA (sign only)
-   (7) DSA (set your own capabilities)
-   (8) RSA (set your own capabilities)
-   (9) ECC and ECC
-  (10) ECC (sign only)
-  (11) ECC (set your own capabilities)
-  (13) Existing key
-Your selection? 8
-
-Possible actions for a RSA key: Sign Certify Encrypt Authenticate
-Current allowed actions: Sign Certify Encrypt
-
-   (S) Toggle the sign capability
-   (E) Toggle the encrypt capability
-   (A) Toggle the authenticate capability
-   (Q) Finished
-
-Your selection? E
-
-Possible actions for a RSA key: Sign Certify Encrypt Authenticate
-Current allowed actions: Sign Certify
-
-
-   (S) Toggle the sign capability
-   (E) Toggle the encrypt capability
-   (A) Toggle the authenticate capability
-   (Q) Finished
-
-Your selection? S
-
-Possible actions for a RSA key: Sign Certify Encrypt Authenticate
-Current allowed actions: Certify
-
-   (S) Toggle the sign capability
-   (E) Toggle the encrypt capability
-   (A) Toggle the authenticate capability
-   (Q) Finished
-
-Your selection? Q
-RSA keys may be between 1024 and 4096 bits long.
-What keysize do you want? (2048) 4096
-Requested keysize is 4096 bits
-Please specify how long the key should be valid.
-         0 = key does not expire
-      <n>  = key expires in n days
-      <n>w = key expires in n weeks
-      <n>m = key expires in n months
-      <n>y = key expires in n years
-Key is valid for? (0) 0
-Key does not expire at all
-Is this correct? (y/N) y
-
-GnuPG needs to construct a user ID to identify your key.
-
-Real name: <your_name>
-Email address: <your_email>
-Comment: [Optional - leave blank]
-You selected this USER-ID:
-    "<your_name> <your_email>"
-
-Change (N)ame, (C)omment, (E)mail or (O)kay/(Q)uit? o
-
-We need to generate a lot of random bytes. It is a good idea to perform
-some other action (type on the keyboard, move the mouse, utilize the
-disks) during the prime generation; this gives the random number
-generator a better chance to gain enough entropy.
-
-gpg: /tmp/gnupg_202208211208_bAi/trustdb.gpg: trustdb created
-gpg: directory '/tmp/gnupg_202208211208_bAi/openpgp-revocs.d' created
-gpg: revocation certificate stored as '/tmp.FLZC0xcM/openpgp-revocs.d/011CE16BD45B27A55BA8776DFF3E7D88647EBCDB.rev'
-public and secret key created and signed.
-
-pub   rsa4096/0xFF3E7D88647EBCDB 2017-10-09 [C]
-      Key fingerprint = 011C E16B D45B 27A5 5BA8  776D FF3E 7D88 647E BCDB
-uid                              Dr Duh <doc@duh.to>
-
+export KEYID=<copy paste what was after the rsa4096/, usually something like 0x12345467>
+export KEYFP=<copy the fingerprint after Key fingerprint = , a bunch of 4 digit groups>
 ----
 
-===== Export the KEYID in a variable for later use. The key id is what comes after rsa4096/
+=== Create the subkeys
 
 [source, bash]
 ----
-export KEYID=0xFF3E7D88647EBCDB 
+gpg --quick-add-key $KEYFP  rsa4096 sign 1y
+gpg --quick-add-key $KEYFP rsa4096 encr 1y
+gpg --quick-add-key $KEYFP  rsa4096 auth 1y
 ----
 
-==== Create the subkeys
-
-Edit the main key again:
+=== Add an extra identity (OPTIONNAL)
 
 [source, bash]
 ----
 gpg --expert --edit-key $KEYID
-----
 
-===== Create the signing key
 
-[source, bash]
-----
-gpg> addkey
-Key is protected.
-
-You need a passphrase to unlock the secret key for
-user: "Dr Duh <doc@duh.to>"
-4096-bit RSA key, ID 0xFF3E7D88647EBCDB, created 2016-05-24
-
-Please select what kind of key you want:
-   (3) DSA (sign only)
-   (4) RSA (sign only)
-   (5) Elgamal (encrypt only)
-   (6) RSA (encrypt only)
-   (7) DSA (set your own capabilities)
-   (8) RSA (set your own capabilities)
-  (10) ECC (sign only)
-  (11) ECC (set your own capabilities)
-  (12) ECC (encrypt only)
-  (13) Existing key
-  (14) Existing key from card
-Your selection? 4
-RSA keys may be between 1024 and 4096 bits long.
-What keysize do you want? (3072) 4096
-Requested keysize is 4096 bits
-Please specify how long the key should be valid.
-         0 = key does not expire
-      <n>  = key expires in n days
-      <n>w = key expires in n weeks
-      <n>m = key expires in n months
-      <n>y = key expires in n years
-Key is valid for? (0) 1y
-Key expires at Mon 21 Aug 2023 12:17:52 CEST
-Is this correct? (y/N) y
-Really create? (y/N) y
-We need to generate a lot of random bytes. It is a good idea to perform
-some other action (type on the keyboard, move the mouse, utilize the
-disks) during the prime generation; this gives the random number
-generator a better chance to gain enough entropy.
-
-sec  rsa4096/0xFF3E7D88647EBCDB
-    created: 2017-10-09  expires: never       usage: C
-    trust: ultimate      validity: ultimate
-ssb  rsa4096/0xBECFA3C1AE191D15
-    created: 2017-10-09  expires: 2018-10-09       usage: S
-[ultimate] (1). <your_name> <your_email>
-----
-
-===== Create the encryption key
-
-[source, bash]
-----
-gpg> addkey
-Please select what kind of key you want:
-   (3) DSA (sign only)
-   (4) RSA (sign only)
-   (5) Elgamal (encrypt only)
-   (6) RSA (encrypt only)
-   (7) DSA (set your own capabilities)
-   (8) RSA (set your own capabilities)
-  (10) ECC (sign only)
-  (11) ECC (set your own capabilities)
-  (12) ECC (encrypt only)
-  (13) Existing key
-  (14) Existing key from card
-Your selection? 6
-RSA keys may be between 1024 and 4096 bits long.
-What keysize do you want? (3072) 4096
-Requested keysize is 4096 bits
-Please specify how long the key should be valid.
-         0 = key does not expire
-      <n>  = key expires in n days
-      <n>w = key expires in n weeks
-      <n>m = key expires in n months
-      <n>y = key expires in n years
-Key is valid for? (0) 1y
-Key expires at Mon 21 Aug 2023 12:22:11 CEST
-Is this correct? (y/N) y
-Really create? (y/N) y
-We need to generate a lot of random bytes. It is a good idea to perform
-some other action (type on the keyboard, move the mouse, utilize the
-disks) during the prime generation; this gives the random number
-generator a better chance to gain enough entropy.
-
-sec  rsa4096/0x7C7529C9B98642F9
-     created: 2022-08-21  expires: never       usage: C   
-     trust: ultimate      validity: ultimate
-ssb  rsa4096/0xF6D610FDC391D8CA
-     created: 2022-08-21  expires: 2023-08-21  usage: S   
-ssb  rsa4096/0xE293FEB3DEF47638
-     created: 2022-08-21  expires: 2023-08-21  usage: E   
-[ultimate] (1). <your_name> <your_email>
-----
-
-===== Create the authentication key
-
-[source, bash]
-----
-gpg> addkey
-Please select what kind of key you want:
-   (3) DSA (sign only)
-   (4) RSA (sign only)
-   (5) Elgamal (encrypt only)
-   (6) RSA (encrypt only)
-   (7) DSA (set your own capabilities)
-   (8) RSA (set your own capabilities)
-  (10) ECC (sign only)
-  (11) ECC (set your own capabilities)
-  (12) ECC (encrypt only)
-  (13) Existing key
-  (14) Existing key from card
-Your selection? 8
-
-Possible actions for a RSA key: Sign Encrypt Authenticate 
-Current allowed actions: Sign Encrypt 
-
-   (S) Toggle the sign capability
-   (E) Toggle the encrypt capability
-   (A) Toggle the authenticate capability
-   (Q) Finished
-
-Your selection? S
-
-Possible actions for a RSA key: Sign Encrypt Authenticate 
-Current allowed actions: Encrypt 
-
-   (S) Toggle the sign capability
-   (E) Toggle the encrypt capability
-   (A) Toggle the authenticate capability
-   (Q) Finished
-
-Your selection? E
-
-Possible actions for a RSA key: Sign Encrypt Authenticate 
-Current allowed actions: 
-
-   (S) Toggle the sign capability
-   (E) Toggle the encrypt capability
-   (A) Toggle the authenticate capability
-   (Q) Finished
-
-Your selection? A
-
-Possible actions for a RSA key: Sign Encrypt Authenticate 
-Current allowed actions: Authenticate 
-
-   (S) Toggle the sign capability
-   (E) Toggle the encrypt capability
-   (A) Toggle the authenticate capability
-   (Q) Finished
-
-Your selection? Q
-RSA keys may be between 1024 and 4096 bits long.
-What keysize do you want? (3072) 4096
-Requested keysize is 4096 bits
-Please specify how long the key should be valid.
-         0 = key does not expire
-      <n>  = key expires in n days
-      <n>w = key expires in n weeks
-      <n>m = key expires in n months
-      <n>y = key expires in n years
-Key is valid for? (0) 1y
-Key expires at Mon 21 Aug 2023 12:26:34 CEST
-Is this correct? (y/N) y
-Really create? (y/N) y
-We need to generate a lot of random bytes. It is a good idea to perform
-some other action (type on the keyboard, move the mouse, utilize the
-disks) during the prime generation; this gives the random number
-generator a better chance to gain enough entropy.
-
-sec  rsa4096/0xFF3E7D88647EBCDB
-    created: 2017-10-09  expires: never       usage: C
-    trust: ultimate      validity: ultimate
-ssb  rsa4096/0xBECFA3C1AE191D15
-    created: 2017-10-09  expires: 2018-10-09       usage: S
-ssb  rsa4096/0x5912A795E90DD2CF
-    created: 2017-10-09  expires: 2018-10-09       usage: E
-ssb  rsa4096/0x3F29127E79649A3D
-    created: 2017-10-09  expires: 2018-10-09       usage: A 
-[ultimate] (1). <your_name> <your_email>
-----
-
-===== Add an extra identity
-
-[source, bash]
-----
 gpg> adduid
 Real name: Dr Duh
 Email address: DrDuh@other.org
@@ -435,16 +183,17 @@ ssb  rsa4096/0x3F29127E79649A3D
     created: 2017-10-09  expires: never       usage: A
 [ultimate] (1)* Dr Duh <doc@duh.to>
 [ unknown] (2)  Dr Duh <DrDuh@other.org>
-----
 
-* Save the key
-
-[source, bash]
-----
 gpg> save
 ----
 
-* Verify the key
+=== Verify the subkeys
+
+[source, bash]
+----
+gpg -K
+----
+It should displey something like this : 
 
 [source, bash]
 ----
@@ -466,57 +215,66 @@ ssb   rsa4096/0x3F29127E79649A3D 2017-10-09 [A] [expires: 2018-10-09]
 gpg --export $KEYID | hokey lint
 ----
 
-==== Export the key into files
+== Export the key into files
+
+=== Export the main and sub keys
 
 [source, bash]
 ----
 $ gpg --armor --export-secret-keys $KEYID > $GNUPGHOME/mastersub.key
-
 $ gpg --armor --export-secret-subkeys $KEYID > $GNUPGHOME/sub.key
 
 ----
 
-==== Create a revocation certificate
+=== Create a revocation certificate
 
 [source, bash]
 ----
 $ gpg --output $GNUPGHOME/revoke.asc --gen-revoke $KEYID
 ----
 
-==== Backup the keys on a USB key (non-encrypted)
+* No specific reason
+* Write a rationale like `General purpose revocation certificate` and finish with a blank line.
+
+=== Backup the keys / environment 
+I choose an insecure approach as I do this for convenience over security, follow https://github.com/drduh/YubiKey-Guide[DrDuh Yubikey Guide] for more secure options.
 
 [source, bash]
 ----
-$ mkdir /mnt/usbstick
-$ mount /dev/sde1 /mnt/usbstick
-$ sudo cp -avi $GNUPGHOME /mnt/usbstick/
+$ sudo cp -avi $GNUPGHOME ~/Downloads
 ----
 
 ==== Export and backup the public key
 
 [source, bash]
 ----
-$ gpg --armor --export $KEYID | sudo tee /mnt/public/gpg-$KEYID-$(date +%F).asc
+$ gpg --armor --export $KEYID | sudo tee ~/Downloads/<the name of your temp env>/gpg-$KEYID-$(date +%F).asc
+$ gpg --keyserver keys.gnupg.net --send-key $KEYID
 $ gpg --keyserver hkps://keyserver.ubuntu.com:443 --send-key $KEYID
+$ gpg --keyserver pgp.mit.edu --send-key $KEYID
 ----
 
-=== Configure the Yubikey as a Smartcard
+== Configure the Yubikey as a Smartcard
 
-==== Reset the cards if needed
+=== Reset the cards if needed
+
+WARNING: This will reset previously installed GPG keys, as well as the pin codes for the key.
+
+IMPORTANT: You need to do this for all keys you want to use.
 
 [source, bash]
 ----
 ykman openpgp reset
 ----
 
-==== Edit the card
+=== Edit the card
 
 [source, bash]
 ----
 gpg --card-edit
 ----
 
-===== Change the pin / admin pin
+==== Change the pin / admin pin
 
 [source, bash]
 ----
@@ -553,7 +311,7 @@ Q - quit
 Your selection? q
 ----
 
-===== Edit the other information (name, email, etc.)
+==== Edit the other information (name, email, etc.)
 
 [source, bash]
 ----
@@ -569,145 +327,46 @@ Login data (account name): doc@duh.to
 
 gpg/card> list
 
-Application ID ...: D2760001240102010006055532110000
-Version ..........: 3.4
-Manufacturer .....: unknown
-Serial number ....: 05553211
-Name of cardholder: Dr Duh
-Language prefs ...: en
-Sex ..............: unspecified
-URL of public key : [not set]
-Login data .......: doc@duh.to
-Private DO 4 .....: [not set]
-Signature PIN ....: not forced
-Key attributes ...: rsa2048 rsa2048 rsa2048
-Max. PIN lengths .: 127 127 127
-PIN retry counter : 3 0 3
-Signature counter : 0
-Signature key ....: [none]
-Encryption key....: [none]
-Authentication key: [none]
-General key info..: [none]
-
 gpg/card> quit
 ----
 
-===== Set retries to 5 attempts
+==== Set retries to 5 attempts
 
 [source, bash]
 ----
+ykman config mode ccid
 ykman openpgp access set-retries 5 5 5
 ----
 
-=== Transfer the keys on the Yubikey
+== Transfer the keys on the Yubikey (repeat for each key)
+
+This process is to be repeated on all keys. Doing so destroy the key, so you will need to restore the environment between keys.
+
+=== Transfer the keys
 
 [source, bash]
 ----
 $ gpg --edit-key $KEYID
 
-Secret key is available.
+key 1
+keytocard
+    Select the Sign key (1)
+key1
 
-sec  rsa4096/0xFF3E7D88647EBCDB
-    created: 2017-10-09  expires: never       usage: C
-    trust: ultimate      validity: ultimate
-ssb  rsa4096/0xBECFA3C1AE191D15
-    created: 2017-10-09  expires: 2018-10-09  usage: S
-ssb  rsa4096/0x5912A795E90DD2CF
-    created: 2017-10-09  expires: 2018-10-09  usage: E
-ssb  rsa4096/0x3F29127E79649A3D
-    created: 2017-10-09  expires: 2018-10-09  usage: A
-[ultimate] (1). Dr Duh <doc@duh.to>
+key 2
+keytocard
+    Select the Encryption key (2)
+key2
+
+key 3
+keytocard
+    Select the Authentication key (3)
+key3
+
+save
 ----
 
-==== Transfer the signing key
-
-[source, bash]
-----
-gpg> key 1
-
-sec  rsa4096/0xFF3E7D88647EBCDB
-    created: 2017-10-09  expires: never       usage: C
-    trust: ultimate      validity: ultimate
-ssb* rsa4096/0xBECFA3C1AE191D15
-    created: 2017-10-09  expires: 2018-10-09  usage: S
-ssb  rsa4096/0x5912A795E90DD2CF
-    created: 2017-10-09  expires: 2018-10-09  usage: E
-ssb  rsa4096/0x3F29127E79649A3D
-    created: 2017-10-09  expires: 2018-10-09  usage: A
-[ultimate] (1). Dr Duh <doc@duh.to>
-
-gpg> keytocard
-Please select where to store the key:
-   (1) Signature key
-   (3) Authentication key
-Your selection? 1
-
-You need a passphrase to unlock the secret key for
-user: "Dr Duh <doc@duh.to>"
-4096-bit RSA key, ID 0xBECFA3C1AE191D15, created 2016-05-24
-----
-
-==== Transfer the Encryption key
-
-Type key 1 again to de-select and key 2 to select the next key:
-
-[source, bash]
-----
-gpg> key 1
-
-gpg> key 2
-
-sec  rsa4096/0xFF3E7D88647EBCDB
-    created: 2017-10-09  expires: never       usage: C
-    trust: ultimate      validity: ultimate
-ssb  rsa4096/0xBECFA3C1AE191D15
-    created: 2017-10-09  expires: 2018-10-09  usage: S
-ssb* rsa4096/0x5912A795E90DD2CF
-    created: 2017-10-09  expires: 2018-10-09  usage: E
-ssb  rsa4096/0x3F29127E79649A3D
-    created: 2017-10-09  expires: 2018-10-09  usage: A
-[ultimate] (1). Dr Duh <doc@duh.to>
-
-gpg> keytocard
-Please select where to store the key:
-   (2) Encryption key
-Your selection? 2
-
-[...]
-----
-
-
-==== Transfer the Authentication key
-
-Type key 2 again to deselect and key 3 to select the last key:
-
-[source, bash]
-----
-gpg> key 2
-
-gpg> key 3
-
-sec  rsa4096/0xFF3E7D88647EBCDB
-    created: 2017-10-09  expires: never       usage: C
-    trust: ultimate      validity: ultimate
-ssb  rsa4096/0xBECFA3C1AE191D15
-    created: 2017-10-09  expires: 2018-10-09  usage: S
-ssb  rsa4096/0x5912A795E90DD2CF
-    created: 2017-10-09  expires: 2018-10-09  usage: E
-ssb* rsa4096/0x3F29127E79649A3D
-    created: 2017-10-09  expires: 2018-10-09  usage: A
-[ultimate] (1). Dr Duh <doc@duh.to>
-
-gpg> keytocard
-Please select where to store the key:
-   (3) Authentication key
-Your selection? 3
-Save and quit:
-
-gpg> save
-----
-
-==== Verify card
+=== Verify card
 Verify the sub-keys have been moved to YubiKey as indicated by `ssb>`:
 
 [source, bash]
@@ -723,32 +382,19 @@ ssb>  rsa4096/0x5912A795E90DD2CF 2017-10-09 [E] [expires: 2018-10-09]
 ssb>  rsa4096/0x3F29127E79649A3D 2017-10-09 [A] [expires: 2018-10-09]
 ----
 
-==== Provision the other keys
-
-Repeat this process for each key.
-
-===== Restore the temp directory
+=== Restore the temp directory
 
 `keytocard` is a destructive process, so you will need to restore your backup into $GNUPGHOME
 
 [source, bash]
 ----
-mv -vi $GNUPGHOME $GNUPGHOME.1
-cp -avi /mnt/encrypted-storage/tmp.XXX $GNUPGHOME
+mv -vi $GNUPGHOME $GNUPGHOME.1 <1>
+cp -avi ~/Downloads/<the name of your temp env>/ $GNUPGHOME
 cd $GNUPGHOME
 ----
+<1> If you provision more than 2 keys, iterate .1, .2, etc...
 
-==== Restore 1st key as the main key
-Rationale : https://github.com/drduh/YubiKey-Guide#switching-between-two-or-more-yubikeys
-
-[source, bash]
-----
-gpg-connect-agent "scd serialno" "learn --force" /bye
-----
-
-The repeat the previous steps to transfer all 3 keys to the cards
-
-=== Cleanup
+=== Cleanup (do last after the last key)
 
 [source, bash]
 ----
@@ -759,58 +405,47 @@ $ unset GNUPGHOME
 ----
 Make sure GNUPGHOME is unset, otherwise the commands below won't work, as it points to a temp directory instead of pointing to `~/.gnupg`
 
-=== GPG setup
+At this point your keys are ready to function
 
-==== Import GPG config
+== GPG setup
+
+NOTE: If you are reinstalling your computer with existing keys you'd like to reuse, you can directly start at this stage.
+
+=== Restore the public key (OPTIONNAL, if restoring a backup)
+
+* Download your $GNUPGHOME backup
+* Get hold of your passphrase
+
+=== Import GPG config
 
 [source, bash]
 ----
-cd ~/.gnupg ; wget https://raw.githubusercontent.com/drduh/config/master/gpg.conf
+cd ~/.gnupg
+curl -L "https://raw.githubusercontent.com/drduh/config/master/gpg.conf" -O
 chmod 600 ~/.gnupg/*
 chmod 700 ~/.gnupg
 ----
 
-==== Import public key
+=== Import public key
+
+==== Import the key
 
 [source, bash]
 ----
-gpg --homedir ~/.gnupg/ --import /mnt/usbstick/tmp.bbQ3eQ7IdJ/gpg-public-0x756F5AB61B7494C9-2021-08-28.asc
-export KEYID=0x756F5AB61B7494C9
+gpg --homedir ~/.gnupg/ --import ~/Downloads/<the name of your temp env>/gpg-public-0x<the key id>-YYYY-MM-DD.asc
+export KEYID=<the ID>
 ----
 
-Reset the trust to 'Ultimate'
+==== Reset the trust to 'Ultimate'
 
 [source, bash]
 ----
 $ gpg --edit-key $KEYID
 
 gpg> trust
-pub  4096R/0xFF3E7D88647EBCDB  created: 2016-05-24  expires: never       usage: C
-                               trust: unknown       validity: unknown
-sub  4096R/0xBECFA3C1AE191D15  created: 2017-10-09  expires: 2018-10-09  usage: S
-sub  4096R/0x5912A795E90DD2CF  created: 2017-10-09  expires: 2018-10-09  usage: E
-sub  4096R/0x3F29127E79649A3D  created: 2017-10-09  expires: 2018-10-09  usage: A
-[ unknown] (1). Dr Duh <doc@duh.to>
-
-Please decide how far you trust this user to correctly verify other users' keys
-(by looking at passports, checking fingerprints from different sources, etc.)
-
-  1 = I don't know or won't say
-  2 = I do NOT trust
-  3 = I trust marginally
-  4 = I trust fully
-  5 = I trust ultimately
-  m = back to the main menu
 
 Your decision? 5
 Do you really want to set this key to ultimate trust? (y/N) y
-
-pub  4096R/0xFF3E7D88647EBCDB  created: 2016-05-24  expires: never       usage: C
-                               trust: ultimate      validity: unknown
-sub  4096R/0xBECFA3C1AE191D15  created: 2017-10-09  expires: 2018-10-09  usage: S
-sub  4096R/0x5912A795E90DD2CF  created: 2017-10-09  expires: 2018-10-09  usage: E
-sub  4096R/0x3F29127E79649A3D  created: 2017-10-09  expires: 2018-10-09  usage: A
-[ unknown] (1). Dr Duh <doc@duh.to>
 
 gpg> quit
 ----
@@ -829,31 +464,57 @@ Note : if it doesn't work, try :
 sudo systemctl restart pcscd.service
 gpgconf --kill gpg-agent
 ----
-=== SSH configuration
 
-==== Configure gpg-agent
+== SSH configuration
+
+=== Configure gpg-agent
 
 [source, bash]
 ----
 $ cd ~/.gnupg
 
-$ wget https://raw.githubusercontent.com/drduh/config/master/gpg-agent.conf
+$ curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/home/jubi/.gnupg/gpg-agent.conf" -O
 
 $ grep -ve "^#" gpg-agent.conf
 enable-ssh-support
 default-cache-ttl 60
 max-cache-ttl 120
-pinentry-program /usr/bin/pinentry-curses
+pinentry-program /usr/bin/pinentry-gnome3
 ----
 
-==== Configure Bash for use with gpg-agent
-Add to .zshrc
+=== Configure ZSH / Fish for use with gpg-agent
+
+==== Zsh
+
+* Add to .zshrc
 
 [source, bash]
 ----
 export SSH_AUTH_SOCK=$(gpgconf --list-dirs agent-ssh-socket)
 gpgconf --launch gpg-agent
 ----
+
+* Add to .zshenv
+
+[source, bash]
+----
+# Set SSH to use gpg-agent
+unset SSH_AGENT_PID
+if [ "${gnupg_SSH_AUTH_SOCK_by:-0}" -ne $$ ]; then
+  export SSH_AUTH_SOCK="$(gpgconf --list-dirs agent-ssh-socket)"
+fi 
+----
+
+==== Fish
+
+[source, bash]
+----
+# GPG agent
+set -x GPG_TTY (tty)
+set -x SSH_AUTH_SOCK (gpgconf --list-dirs agent-ssh-socket)
+gpgconf --launch gpg-agent
+----
+
 
 === Configure Git, Github, etc.
 
@@ -889,21 +550,19 @@ gpg --armor --export $KEYID
 * Go in the https://github.com/settings/keys[interface]
 * Add the keys using the exported versions above.
 
-=== Rotating the keys
+== Modifying / Rotating the keys
 
-==== Restore the backup environment
+=== Restore the backup environment
 
 [source, bash]
 ----
-export GNUPGHOME=$(mktemp -d)
+export GNUPGHOME=$(mktemp -d -t gnupg_$(date +%Y%m%d%H%M)_XXX)
 
-gpg --import /mnt/usbstick/gpg-backup/mastersub.key <1>
-
-cp -v //mnt/usbstick/gpg-backup/gpg.conf $GNUPGHOME
+gpg --import /<your backup>/mastersub.key
+cp -v /<your backup>/gpg.conf $GNUPGHOME
 ----
-<1> if you didn't rename it and followed this procedure, gpg-backup will be called like `tmp.xxxx`.
 
-==== Edit the keys
+=== Change the expiry date
 
 Edit the main key:
 
@@ -912,10 +571,9 @@ Edit the main key:
 export KEYID=0xFF3E7D88647EBCDB
 
 gpg --expert --edit-key $KEYID
-
-Secret key is available
-[...]
 ----
+
+==== Select all 3 keys and change the date
 
 [source, bash]
 ----
@@ -932,52 +590,15 @@ ssb  rsa4096/0x5912A795E90DD2CF
     created: 2017-10-09  expires: 2018-10-09  usage: E
 ssb  rsa4096/0x3F29127E79649A3D
     created: 2017-10-09  expires: 2018-10-09  usage: A
-[ultimate] (1). Dr Duh <doc@duh.to>
 
 gpg> key 1
 
-Secret key is available.
-
-sec  rsa4096/0xFF3E7D88647EBCDB
-     created: 2017-10-09  expires: never       usage: C
-     trust: ultimate      validity: ultimate
-ssb* rsa4096/0xBECFA3C1AE191D15
-     created: 2017-10-09  expires: 2018-10-09  usage: S
-ssb  rsa4096/0x5912A795E90DD2CF
-     created: 2017-10-09  expires: 2018-10-09  usage: E
-ssb  rsa4096/0x3F29127E79649A3D
-     created: 2017-10-09  expires: 2018-10-09  usage: A
-[ultimate] (1). Dr Duh <doc@duh.to>
-
 gpg> key 2
-
-Secret key is available.
-
-sec  rsa4096/0xFF3E7D88647EBCDB
-     created: 2017-10-09  expires: never       usage: C
-     trust: ultimate      validity: ultimate
-ssb* rsa4096/0xBECFA3C1AE191D15
-     created: 2017-10-09  expires: 2018-10-09  usage: S
-ssb* rsa4096/0x5912A795E90DD2CF
-     created: 2017-10-09  expires: 2018-10-09  usage: E
-ssb  rsa4096/0x3F29127E79649A3D
-     created: 2017-10-09  expires: 2018-10-09  usage: A
-[ultimate] (1). Dr Duh <doc@duh.to>
 
 gpg> key 3
 
-Secret key is available.
-
-sec   rsa4096/0xFF3E7D88647EBCDB
-      created: 2017-10-09  expires: never       usage: C
-      trust: ultimate      validity: ultimate
-ssb*  rsa4096/0xBECFA3C1AE191D15
-      created: 2017-10-09  expires: 2018-10-09  usage: S
-ssb*  rsa4096/0x5912A795E90DD2CF
-      created: 2017-10-09  expires: 2018-10-09  usage: E
-ssb*  rsa4096/0x3F29127E79649A3D
-      created: 2017-10-09  expires: 2018-10-09  usage: A
-[ultimate] (1). Dr Duh <doc@duh.to>
+gpg> expire
+    Set a value of 1y
 ----
 
 ==== Export the update public key
@@ -1005,9 +626,9 @@ To force `gpg-agent` to learn the new serial number
 $ gpg-connect-agent "scd serialno" "learn --force" /bye
 ----
 
-=== Troubleshooting
+== Troubleshooting
 
-==== If commit signature, or SSH signature fails
+=== If commit signature, or SSH signature fails
 If you get a message like `sign_and_send_pubkey: signing failed for RSA "cardno:9 031 456" from agent: agent refused operation` : 
 
 [source, bash]
@@ -1015,6 +636,7 @@ If you get a message like `sign_and_send_pubkey: signing failed for RSA "cardno:
 gpg-connect-agent updatestartuptty /bye
 ----
 
+=== If you change your active Yubikey
 `gpg-agent` will cache the serial number of the Yubikey, which prevents using another Yubikey.
 
 To force `gpg-agent` to learn the new serial number
