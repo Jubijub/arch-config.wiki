@@ -10,115 +10,100 @@ Julien Chappuis <jubijub@gmail.com>
 
 The goal is to reach a complete development environment including code editors, IDEs  and main dev libraries.
 
+
 == Java
-
 === Reference
-
 https://wiki.archlinux.org/index.php/java#OpenJDK[ArchLinux Wiki on OpenJDK] to get the package name for the latest version of openjdk JDK.
 
 === Install
-
-[source, bash]
+[source, shell]
 ----
-paru -S jdk-openjdk
+$ paru -S jdk-openjdk
 ----
 
 
 == Python
-
 === Base python
-
-[source, bash]
+[source, shell]
 ----
-paru -S python python-pip
+$ paru -S python python-pip
 ----
 
 === Pyenv
 
 ==== Install Pyenv
-[source, bash]
+[source, shell]
 ----
-paru -S pyenv
+$ paru -S pyenv
 ----
 
 ==== Configure Zsh
-
-* Add to `.zshenv`
-
+Add to `.zshenv`
 [source, bash]
 ----
-#Add to path
-$HOME/.pyenv
+##Add to $PATH
+> $HOME/.pyenv
 
 export PYENV_ROOT="$HOME/.pyenv"
 ----
-
-* Add to `.zshrc`
-
+Add to `.zshrc`
 [source, bash]
 ----
 eval "$(pyenv init -)"
 ----
 
 ==== Configure Fish
-
-* Add to `config.fish`
-
+Add to `config.fish`
 [source, bash]
 ----
 fish_add_path $HOME/.pyenv
-
-#Pyenv
+##Pyenv
 set -Ux PYENV_ROOT $HOME/.pyenv
 pyenv init - | source
 ----
 
 ==== Install a recent Python version
-[source, bash]
+[source, shell]
 ----
-pyenv install 3.11
-pyenv global 3.11
+$ pyenv install 3.11
+$ pyenv global 3.11
 ----
 
 === Poetry
-
 IMPORTANT: Make sure Pyenv has been installed before, and that the desired environment is sourced.
 
 ==== Install Poetry
-
-[source, bash]
+[source, shell]
 ----
-cd ~/Downloads
-curl -sSL https://install.python-poetry.org | python3 - <1>
+$ cd ~/Downloads
+$ curl -sSL https://install.python-poetry.org | python3 - <1>
 ----
 <1> this python3 should be the pyenv one.
 
 ==== Configure Zsh
+Install the Zsh completions:
 
-* Install the Zsh completions
+[source, shell]
+----
+$ mkdir ~/.zfunc
+$ poetry completions zsh > ~/.zfunc/_poetry
+----
+Add to .zshrc, before the `autoload -Uz compinit && compinit` line
 
 [source, bash]
 ----
-mkdir ~/.zfunc
-poetry completions zsh > ~/.zfunc/_poetry
-----
-
-* Add to .zshrc, before the `autoload -Uz compinit && compinit` line
-
-[source, bash]
-----
+##Add before the autoload -Uz compinit && compinit line
 fpath+=~/.zfunc
 ----
 
 ===== Install zsh-poetry
-
 Automatically active the virtual env when CDing into a Poetry project
+[source, shell]
 ----
-mkdir -p ~/.local/share/zsh-poetry
-cd ~/.local/share/zsh-poetry
-curl -L git.io/Jinm5 > poetry.zsh
+$ mkdir -p ~/.local/share/zsh-poetry
+$ cd ~/.local/share/zsh-poetry
+$ curl -L git.io/Jinm5 > poetry.zsh
 ----
-
 Add to .zshrc
 [source, bash]
 ----
@@ -126,62 +111,59 @@ source ~/.local/share/zsh-poetry/poetry.zsh
 ----
 
 ==== Configure Fish
-
-* Install the Fish completions
-
-[source, bash]
+Install the Fish completions
+[source, shell]
 ----
-poetry completions fish > ~/.config/fish/completions/poetry.fish
+$ poetry completions fish > ~/.config/fish/completions/poetry.fish
 ----
 
 ===== Install fish-poetry
 Automatically active the virtual env when CDing into a Poetry project
+[source, shell]
 ----
-fisher install 'ryoppippi/fish-poetry'
+$ fisher install 'ryoppippi/fish-poetry'
 ----
 
 ==== Configure Poetry
-[source, bash]
+[source, shell]
 ----
-mkdir -p /projects/.virtualenvs
-poetry config cache-dir /projects/.virtualenvs/
+$ mkdir -p /projects/.virtualenvs
+$ poetry config cache-dir /projects/.virtualenvs/
 ----
 
 === Anaconda
-Reference : https://docs.anaconda.com/anaconda/install/linux/[Anaconda Linux install guide]
+*Reference:* https://docs.anaconda.com/anaconda/install/linux/[Anaconda Linux install guide]
 
 Install the pre-requisites : 
-
-[source, bash]
+[source, shell]
 ----
-pacman -Sy libxau libxi libxss libxtst libxcursor libxcomposite libxdamage libxfixes libxrandr libxrender mesa-libgl  alsa-lib libglvnd
+$ paru -Sy libxau libxi libxss libxtst libxcursor libxcomposite libxdamage libxfixes libxrandr libxrender mesa-libgl  alsa-lib libglvnd
 ----
 
+Download anaconda from the site https://www.anaconda.com/products/individual
 
-* Download anaconda from the site https://www.anaconda.com/products/individual
-
-[source, bash]
+[source, shell]
 ----
-bash ~/Downloads/Anaconda3-2020.02-Linux-x86_64.sh
+$ bash ~/Downloads/Anaconda3-2020.02-Linux-x86_64.sh
 ----
 
 * Accept the install path as /home/<user>/anaconda3
 * Accept conda init (it won't do much)
 * Configure Anaconda to work with Fish using the script :
 
-[source, bash]
+[source, shell]
 ----
-/home/jubi/anaconda3/bin/conda init fish
+$ /home/jubi/anaconda3/bin/conda init fish
 ----
+
 
 == Visual Studio Code (code)
 
 === Install
 
-[source, bash]
+[source, shell]
 ----
-paru -S visual-studio-code-bin
-
+$ paru -S visual-studio-code-bin
 ----
 
 [%header,cols="1,3,2"]
@@ -215,27 +197,25 @@ paru -S visual-studio-code-bin
 |====
 
 === Configure
+Change the font to `JetBrainsMono Nerd Font Mono`
 
-* Change the font to `JetBrainsMono Nerd Font Mono`
 
 == Jetbrains Toolbox
+[source, shell]
+----
+$ paru –S jetbrains-toolbox 
+----
 
-[source, bash]
-----
-paru –S jetbrains-toolbox 
-----
 
 == CUDA
 
 === Reference
-
 https://docs.nvidia.com/cuda/cuda-installation-guide-linux/index.html[nVidia CUDA on Linux installation guide]
 
 === Installation
-
-[source, bash]
+[source, shell]
 ----
-paru –S cuda
+$ paru –S cuda
 ----
 
 === Configure CUDA
@@ -249,54 +229,60 @@ paru –S cuda
 ==== Reference
 https://docs.nvidia.com/cuda/cuda-samples/index.html#getting-samples-on-linux[nVidia CUDA Sample guide - Getting samples on Linux]
 
-[source, bash]
+[source, shell]
 ----
-cd /data/Projects
-git clone git@github.com:NVIDIA/cuda-samples.git
-cd cuda-samples/Samples/deviceQuery
-vim Makefile
+$ cd /data/Projects
+$ git clone git@github.com:NVIDIA/cuda-samples.git
+$ cd cuda-samples/Samples/deviceQuery
+$ vim Makefile
 ----
 
-* Edit the path by changing `CUDA_PATH=/opt/cuda/`. This is required because the path is hardcoded in the Makefiles, and this is not the path Arch installer uses.
+Edit the path by changing `CUDA_PATH=/opt/cuda/`. This is required because the path is hardcoded in the Makefiles, and this is not the path Arch installer uses.
 
-[source, bash]
+[source, shell]
 ----
-make <1>
-./deviceQuery <2>
+$ make <1>
+$ ./deviceQuery <2>
 ----
 <1> should run with no issues
 <2> will display data about the installed graphic card CUDA capabilities
 
 You can cleanup the samples
-[source, bash]
+[source, shell]
 ----
-cd /data/Projects
-rm -rf cuda-samples
+$ cd /data/Projects
+$ rm -rf cuda-samples
 ----
 
 == Docker
 
 === Install
 
-[source, bash]
+[source, shell]
 ----
-paru –S docker
-sudo systemctl start docker.service
-sudo systemctl enable docker.service
+$ paru –S docker
+$ sudo systemctl start docker.service
+$ sudo systemctl enable docker.service
 ----
+
+=== Configure Fish
+[source, shell]
+----
+$ mkdir -p ~/.config/fish/completions/ 
+$ curl -L https://raw.githubusercontent.com/docker/cli/master/contrib/completion/fish/docker.fish > ~/.config/fish/completions/docker.fish 
+----
+
 == Asciidoctor
 === Install Ruby
 
-[source, bash]
+[source, shell]
 ----
-paru -S ruby ruby-bundler
+$ paru -S ruby ruby-bundler
 ----
-
 Add Ruby gems to your path
-[source, bash]
+[source, shell]
 ----
-vim ~/.zshenv
-# append /home/jubi/.gem/ruby/2.7.0/bin
+## append /home/jubi/.gem/ruby/2.7.0/bin
 ----
 
 == Manim (Community)
@@ -307,24 +293,24 @@ https://docs.manim.community/en/stable/installation/linux.html#required-dependen
 
 === Dependencies
 
-[source, bash]
+[source, shell]
 ----
-paru -S cairo pango ffmpeg texlive-most texlive-fontsextra
+$ paru -S cairo pango ffmpeg texlive-most texlive-fontsextra
 ----
 
 === Create project folder / virtualenv
 
-[source, bash]
+[source, shell]
 ----
-poetry new /data/Projects/your-project
+$ poetry new /data/Projects/your-project
 ----
 
-* Open the `/data/Projects/your-project/pyproject.toml` and change the python version from `python = "^3.xx"` to `python = "~3.xx"`
+Open the `/data/Projects/your-project/pyproject.toml` and change the python version from `python = "^3.xx"` to `python = "~3.xx"`
 
-[source, bash]
+[source, shell]
 ----
 poetry add pycairo
 poetry add manim
 ----
 
-* Make sure to activate the virtualenv so that all those dependencies are usable
+Make sure to activate the virtualenv so that all those dependencies are usable.
