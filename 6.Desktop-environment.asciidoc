@@ -8,171 +8,148 @@
 = Desktop environment
 Julien Chappuis <jubijub@gmail.com>
 
-The goal is to reach a fully working Qtile (or GNOME) environment with graphical apps configured.
+The goal is to reach a fully working Qtile (or GNOME) environment with
+graphical apps configured.
 
 == Install X.org (Workstation)
 image::workstation.png[]
 
-[source, bash]
+[source, shell]
 ----
-paru -S xorg-server xorg-xinit xterm
-----
-
-[source, bash]
-----
-sudo curl -L https://raw.githubusercontent.com/Jubijub/arch-config/master/dotfiles/20-nvidia.conf >> /etc/X11/xorg.conf.d/20-nvidia.conf
+$ paru -S xorg-server xorg-xinit xterm
 ----
 
-- Test it with `startx` : it should start X, and bring you to an old fashion style desktop environment, with a terminal window
-- If it works, exit X by typing `exit` in the terminal
+[source, shell]
+----
+$ cd /etc/X11/xorg.conf.d/
+$ sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/etc/X11/xorg.conf.d/20-nvidia.conf" -O
+----
+
+* Test it with `startx` : it should start X, and bring you to an old fashion
+  style desktop environment, with a terminal window
+* If it works, exit X by typing `exit` in the terminal
+
 
 == Install X.org (Laptop)
 image::laptop.png[]
-
-[source, bash]
+[source, shell]
 ----
-paru -S xorg-server xorg-xinit xterm
-----
-
-== Install Qtile
-
-=== Clone my repository of config files
-
-[source, bash]
-----
-cd ~/Downloads
-git clone git@github.com:Jubijub/arch-config.git 
+$ paru -S xorg-server xorg-xinit xterm
 ----
 
-=== Install GDM as the display manager
 
-[source, bash]
+== Install GDM as the display manager
+[source, shell]
 ----
-paru -S gdm
+$ paru -S gdm
 ----
+[source, shell]
+----
+$ sudo vim /etc/gdm/custom.conf
+----
+Uncomment the line `WaylandEnable=false`
 
-[source, bash]
+[source, shell]
 ----
-sudo vim /etc/gdm/custom.conf
-----
-- Uncomment the line `WaylandEnable=false`
-
-[source, bash]
-----
-sudo systemctl enable gdm.service <1>
+$ sudo systemctl enable gdm.service <1>
 ----
 <1> ensures gdm will start and provide a graphical login after the boot
 
-=== Install Qtile
-
-[source, bash]
+== Clone my repository of config files
+You can then use command line or Thunar to copy the `home/.conf`` folder
+into your `~/.config`.
+[source, shell]
 ----
-paru -S qtile qtile-extras-git rofi python-dbus-next network-manager-applet pasystray blueman bottom picom-git
+$ cd ~/Downloads
+$ git clone https://github.com/Jubijub/arch-config.git 
+----
+Overwrite the home folder with my settings.
+[source, shell]
+----
+$ cp -rf ~/Downloads/arch-config/home/jubi ~/
+----
+This will provide the needed configuration for all the tools listed below.
+
+== Install kitty
+
+=== Install
+[source, shell]
+----
+$ paru -S kitty
+$ paru -R xterm <1>
+----
+<1> Unless you use raw X.org, you probably won't need this :)
+
+=== Reference
+
+* https://jonasjacek.github.io/colors/[Terminal colors description]
+* https://github.com/dexpota/kitty-themes[List of Kitty themes]
+
+== Install Qtile
+
+=== Install Qtile
+[source, shell]
+----
+$ paru -S qtile qtile-extras-git rofi python-dbus-next network-manager-applet pasystray blueman bottom picom-git
 ----
 
 === Install useful GNOME softwares
-
 (see the table of GNOME apps below)
-
-[source, bash]
+[source, shell ]
 ----
-paru -S baobab eog evince file-roller gnome-calculator gnome-characters gnome-disk-utility gnome-font-viewer gnome-logs flameshot gnome-settings-daemon gvfs gvfs-nfs gvfs-smb nautilus
-----
-
-=== Configure picom
-[source, bash]
-----
-cp -R ~/Downloads/arch-config/home/jubi/.config/qtile/ ~/.config/
+$ paru -S baobab eog evince file-roller gnome-calculator gnome-characters gnome-disk-utility gnome-font-viewer gnome-logs flameshot gvfs gvfs-nfs gvfs-smb thunar thunar-archive-plugin tumbler thunar-volman
 ----
 
-==== How to get the window class (to target specific programs with Picom)
+=== Configure Keyboard as US intl with Dead keys in X and GNOME
+Reference: https://askubuntu.com/a/1033461
 
-* *Reference* : https://www.youtube.com/watch?v=_RrJSKr-o8A
-* Run `xprop`
-* click on the window whose WM_CLASS you want to know
-* Use the `WM_CLASS(STRING)`` name
+==== Configure Keyboard
+[source, shell]
+----
+$ gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'us+intl')]"
+$ localectl set-x11-keymap us "" altgr-intl 
+----
 
 === Configure the Catppuccin theme (wallpaper / color / icons / cursors)
-
-* *Source* : Deviantart dpcdpc11 : https://www.deviantart.com/dpcdpc11/art/Beyond-the-Clouds-Wallpaper-Pack-5120x2880px-915981762
-* *Source* : Catppuccin wallpapers : https://github.com/catppuccin/wallpapers
-
-* [Download](https://www.deviantart.com/dpcdpc11/art/Beyond-the-Clouds-Wallpaper-Pack-5120x2880px-915981762) the wallpaper, and copy it in `~/.local/share/backgrounds`.
-* Add the wallpaper in the screens variable in `config.py`.`
-
-[source, python]
-----
-wallpaper_path = os.path.expanduser("~") + "/.local/share/backgrounds/"
-
-screens = Screen(
-        top=bar.Bar(
-            widgets=init_bar_widgets(primary=False),
-            size=24,
-            margin=[5, 5, 0, 5],
-        ),
-        wallpaper=wallpaper_path + "beyond_the_clouds_v01.png", # you need to add this for each screen
-        wallpaper_mode="fill"
-    ),
-----
 
 ==== Cursors
 
 * *Reference* : https://wiki.archlinux.org/title/Cursor_themes
-* [Catppuccin Cursors page](https://github.com/catppuccin/cursors)
+* https://github.com/catppuccin/cursors[Catppuccin Cursors page]
 
-[source, bash]
+[source, shell]
 ----
-cd ~/Downloads
-mkdir ~/.local/share/icons
-git clone https://github.com/catppuccin/cursors.git
-cd cursors/cursors
-unzip Catppuccin-Macchiato-Dark-Cursors.zip
-sudo mv Catppuccin-Macchiato-Dark-Cursors ~/.local/share/icons/Catppuccin-Machiato-Dark
+$ cd ~/Downloads
+$ mkdir ~/.icons
+$ git clone https://github.com/catppuccin/cursors.git
+$ cd cursors/cursors
+$ unzip Catppuccin-Macchiato-Dark-Cursors.zip
+$ sudo mv Catppuccin-Macchiato-Dark-Cursors ~/.icons/Catppuccin-Machiato-Dark
 ----
-
-* Copy the config files from my config repo, or create manually (see below) : 
-
-
+Create `~/.icon/default/index.theme`
 [source, ini]
 ----
 [icon theme]
 Inherits=Catppuccin-Macchiato-Dark
 ----
-
-
-* Create `~/.icon/default/index.theme`
-
-[source, ini]
-----
-[icon theme]
-Inherits=Catppuccin-Macchiato-Dark
-----
-
-* Create `~/.config/gtk-3.0/settings.ini`
-
+Verify `~/.config/gtk-3.0/settings.ini`
 [source, ini]
 ----
 [Settings]
 gtk-cursor-theme-name = Catppuccin-Macchiato-Dark
 ----
-
-* Create `~/.Xresources`
-
+Verify `~/.Xresources`
 [source, bash]
 ----
 Xcursor.theme: Catppuccin-Macchiato-Dark
 Xcursor.size: 24
 ----
-
-* Create `~/.xinitrc`
-
+Verify `~/.xinitrc`
 [source, bash]
 ----
 xrfb -merge ~/.Xresources
 ----
-
-* Execute the following : 
-
+Set the cursor theme for GNOME :
 [source, bash]
 ----
 gsettings set org.gnome.desktop.interface cursor-theme Catppuccin-Macchiato-Dark
@@ -181,22 +158,20 @@ gsettings set org.gnome.desktop.interface cursor-size 24
 
 ==== GTK Cattppuccin theme & Papirus Icons
 
-* *Source* : [Papirus-folders](https://github.com/catppuccin/papirus-folders) Catppuccin theme 
-* *Source* : [Catppuccin GTK theme](https://github.com/catppuccin/gtk)
-* *Reference* : How to override theme icons : https://unix.stackexchange.com/questions/404955/is-there-a-home-directory-location-for-overriding-icons
+* *Source* :
+  https://github.com/catppuccin/papirus-folders[Papirus-folders Catppuccin theme]
+* *Source* : https://github.com/catppuccin/gtk[Catppuccin GTK theme]
+* *Reference* : 
+  https://unix.stackexchange.com/questions/404955/is-there-a-home-directory-location-for-overriding-icons[How to override theme icons]
 
-[source, bash]
+[source, shell]
 ----
-paru -S paru -S catppuccin-gtk-theme-macchiato
-paru -S papirus-icon-theme
-cd ~/Downloads
-git clone https://github.com/catppuccin/papirus-folders.git
-cd papirus-folders
-sudo cp -r src/* /usr/share/icons/Papirus
-./papirus-folders -C cat-macchiato-blue --theme Papirus-Dark
+$ paru -S catppuccin-gtk-theme-macchiato
+$ paru -S papirus-icon-theme papirus-folders-catppuccin-git
+$ papirus-folders -C cat-macchiato-blue --theme Papirus-Dark
 ----
 
-* Edit `~/.config/gtk-3.0/settings.ini`
+Verify `~/.config/gtk-3.0/settings.ini`
 
 [source, ini]
 ----
@@ -206,37 +181,434 @@ gtk-icon-theme-name=Papirus
 gtk-cursor-theme-name = Catppuccin-Macchiato-Dark
 ----
 
-=== Configure other apps
+==== Rofi
 
-==== Exploring Bluetooth
-This is useful if you want to use the Qtile bluetooth widget, as it will require the dbus address.
+Download the theme
+
+[source, shell]
+----
+$ mkdir ~/.config/rofi
+$ curl -L "https://raw.githubusercontent.com/catppuccin/rofi/main/basic/.local/share/rofi/themes/catppuccin-macchiato.rasi" -O
+----
+
+Verify the content of `~/.config/rofi/config.rasi`
+
+[source, shell]
+----
+@theme "catppuccin-macchiato"
+----
+
+
+=== Activate bluetooth service
+[source, shell]
+----
+$ sudo systemctl start bluetooth.service
+$ sudo systemctl enable bluetooth.service
+----
+
+==== Reboot
+[source, shell]
+----
+$ sudo reboot
+----
+
+NOTE: After the reboot you should get the graphical login provided by GDM
+
+
+== Install Chrome
+[source, shell]
+----
+$ paru -S google-chrome-beta
+----
+
+* Log in Chrome
+* Activate the Chrome extensions
+
+
+== Configure Fish
+I use Fish as my main shell for its amazing completions, and build in features (suggestions, etc...).
+
+=== Install Fisher plugin manager
+
+[source, shell]
+----
+$ curl -sL https://git.io/fisher | source && fisher install jorgebucaran/fisher
+----
+
+=== Catppuccin Macchiato Theme
+*Reference:* https://github.com/catppuccin/fish[Github Catppuccin Fish]
+
+[source, shell]
+----
+$ cd ~/.config/fish/themes
+$ curl -L "https://raw.githubusercontent.com/catppuccin/fish/main/themes/Catppuccin%20Macchiato.theme" -O
+$ fish_config theme save "Catppuccin Macchiato"
+----
+
+=== Configure fzf
+
+[source, shell]
+----
+$ fisher install PatrickF1/fzf.fish
+----
+
+Verify `~/.config/fish/config.fish`
 
 [source, bash]
 ----
-paru -S d-feet
+# fzf
+set -Ux FZF_DEFAULT_OPTS "\
+--height 20% --border \
+--preview 'bat --style=numbers --color=always --line-range :500 {}' \
+--color=bg+:#363a4f,bg:#24273a,spinner:#f4dbd6,hl:#ed8796 \
+--color=fg:#cad3f5,header:#ed8796,info:#c6a0f6,pointer:#f4dbd6 \
+--color=marker:#f4dbd6,fg+:#cad3f5,prompt:#c6a0f6,hl+:#ed8796"
 ----
 
-* Using d-feet, explore the dbus system. Search for `org.bluez`
-* Search for `/org/bluez/hci0/dev_xx_xx_xx_xx_xx_xx`
-* Test the address 
+=== Configure Starship.rs theme
+
+[source, shell]
+----
+paru -S starship
+----
+
+
+== Configure Zsh
+I use Zsh when a POSIX-compliant alternative is required, or when I used
+something that doesn't support Fish well, due to its amazing completion
+capabilities, and the superb command line theme Powerlevel10k.
+
+note : configuration is shown for information only.
+If you use my `.zshenv` and `.zshrc` files, all the plugins will be
+configured already.
+
+=== Catppuccin Machiato Theme
+*Reference:* https://github.com/catppuccin/zsh-syntax-highlighting[Github Catppuccin zsh]
+
+[source, shell]
+----
+$ cd ~/Downloads
+$ git clone https://github.com/catppuccin/zsh-syntax-highlighting.git
+$ cd zsh-syntax-highlighting/themes/
+$ mkdir ~/.zsh
+$ cp -v catppuccin_macchiato-zsh-syntax-highlighting.zsh ~/.zsh/
+----
+
+Edit `.zshrc`
+[source, bash]
+----
+source ~/.zsh/catppuccin_macchiato-zsh-syntax-highlighting.zsh
+----
+
+=== Install Zsh extensions
+[source, shell]
+----
+$ paru -S zsh-completions zsh-autosuggestions zsh-fast-syntax-highlighting fzf zsh-theme-powerlevel10k
+----
+
+=== Configure Syntax highlighting
+Add to `.zshrc`
 
 [source, bash]
 ----
-dbus-send --system --dest=org.bluez --print-reply "/org/bluez/hci0/dev_78_2B_64_EB_A6_62" org.freedesktop.DBus.Properties.Get string:'org.bluez.Device1' string:'Name'
+source /usr/share/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
+fast-theme free
 ----
 
-==== Volume systray
+=== Configure Fish-like auto-suggestions
+Add to `.zshrc`
 
-Add `pasystray &` to the `~/.config/qtile/autostart.sh`
+[source, bash]
+----
+source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh
+----
 
-==== Network systray
+=== Configure fzf
+Add to `.zshrc`
 
-Add `nm-applet &` to the `~/.config/qtile/autostart.sh`
+[source, bash]
+----
+#fzf
+source /usr/share/fzf/key-bindings.zsh
+source /usr/share/fzf/completion.zsh
+----
 
-==== Bluetooth systray
+Add to `.zshenv`
 
-Add `blueman-applet &` to the `~/.config/qtile/autostart.sh`
+[source, bash]
+----
+#Catpuccin Macchiato theme
+export FZF_DEFAULT_OPTS="--height 20% --border \
+     --preview 'bat --style=numbers --color=always --line-range :500 {}' \
+     --color=bg+:#363a4f,bg:#24273a,spinner:#f4dbd6,hl:#ed8796 \
+     --color=fg:#cad3f5,header:#ed8796,info:#c6a0f6,pointer:#f4dbd6 \
+     --color=marker:#f4dbd6,fg+:#cad3f5,prompt:#c6a0f6,hl+:#ed8796"
 
+export MANPAGER="sh -c 'col -bx | bat -l man -p'"
+----
+
+=== Install Powerlevel 10k
+
+[source, bash]
+----
+paru -S zsh-theme-powerlevel10k 
+----
+
+* Add `source /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme` to
+  `~/.zshrc`
+* Run Powerlevel10k configuration
+
+[source, bash]
+----
+p10k configure
+----
+
+== Install useful command line tools
+
+[source, shell]
+----
+$ pacman -S bat exa fd
+----
+
+* `bat`` is a replacement of `cat` with syntax higlighting, line numbers,
+  etc...
+* `exa` is a replacement of `ls` with better coloring, Git support, etc...
+* `fd` is an enhanced `find` with a simpler syntax.
+
+=== Configure Bat
+
+==== Configure Bat theme
+[source, shell]
+----
+$ cd ~/Download
+$ git clone git@github.com:catppuccin/bat.git
+$ cd bat
+$ mkdir -p "$(bat --config-dir)/themes"
+$ cp *.tmTheme "$(bat --config-dir)/themes"
+$ bat cache --build
+$ bat --list-themes
+----
+
+Edit `~/.config/bat/config`
+[source, bash]
+----
+--theme="Catppuccin-macchiato"
+----
+
+==== Set bat as the fzf previewer
+Edit `.zshenv`
+
+[source, bash]
+----
+export FZF_DEFAULT_OPTS="--height 20% --border --preview 'bat --style=numbers --color=always --line-range :500 {}'"
+----
+
+=== Configure Exa
+
+==== Install completion files
+For Zsh : 
+
+[source, bash]
+----
+cd ~/.zfunc
+curl -L "https://raw.githubusercontent.com/ogham/exa/master/completions/zsh/_exa" -O
+----
+
+For Fish : 
+
+[source, bash]
+----
+cd ~/.config/fish/completions
+curl -L "https://raw.githubusercontent.com/ogham/exa/master/completions/fish/exa.fish" -O
+----
+
+Verify `.zshrc`
+[source, bash]
+----
+alias exa"exa --color --time-style=long-iso"
+alias ls="exa"
+alias la="ls --long --header --icons"
+alias lg="ls --long --header --icons --git"
+----
+
+Verify `config.fish`
+[source, bash]
+----
+alias exa"exa --color --time-style=long-iso"
+alias ls="exa"
+alias la="ls --long --header --icons"
+alias lg="ls --long --header --icons --git"
+----
+
+=== Configure fd
+Verify `.zshrc`
+[source, bash]
+----
+alias fd="fd -HI" #<.>
+----
+<.> Ensures fd doesn't filter hidden directories or files
+
+Verify `config.fish`
+[source, bash]
+----
+alias fd="fd -HI" #<.>
+----
+<.> Ensures fd doesn't filter hidden directories or files
+
+
+== Install fonts
+
+=== Install windows 11 fonts
+Due to copyright issue, you will have to build your own Windows 11 font
+package.
+
+==== Reference
+
+https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=ttf-ms-win11[AUR
+ttf-ms-win11 package PKGBUILD (provides a howto)]
+
+==== Retrieve the fonts from a Windows install
+[source, shell]
+----
+$ paru -S ntfs-3g
+$ sudo mkdir /mnt/win11
+$ sudo ntfs-3g <your_windows_partition> /mnt/win11
+$ mkdir -p ~/Downloads/source_fonts_11
+$ cp /mnt/win11/Windows/Fonts/*.tt* ~/Downloads/source_fonts_11
+$ cp /mnt/winnt/Windows/System32/Licenses/neutral/_Default/Core/license.rtf ~/Downloads/source_fonts_11 
+----
+
+==== Install
+
+IMPORTANT: I cannot legally provide the set of Windows 11 fonts.
+If you have a valid Windows 11 installation, you can retrieve the fonts in
+`c:\Windows\Fonts` (all *.ttf and *.ttc files).
+
+- Download the package containing the fonts (On my Google drive :
+  /Documents/\_IT/PCs/Apps/Linux/ttf-ms-win11-fonts.tar.bz2)
+
+[source, shell]
+----
+$ tar -xJvf source_fonts_11.tar.xz
+$ cd source_fonts
+$ curl -L 'https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=ttf-ms-win11' -o PKGBUILD
+$ makepkg
+$ sudo paru -U ttf-ms-win11-TAB-FOR-COMPLETION.pkg.tar.zst
+----
+
+=== Install other ttf fonts
+
+[source, shell]
+----
+$ paru -S ttf-dejavu noto-fonts
+----
+
+=== Install Nerd fonts (for console and coding)
+
+Nerd fonts are well known monospace coding & terminal fonts (JetBrains Mono,
+FiraCode, Inconsolatas, Droid Mono, etc...) patched with extra glyphs.
+See https://github.com/ryanoasis/nerd-fonts[Nerd fonts Github].
+Installing these fonts is the last thing required to have a fully functional
+Tide Fish prompt.
+
+WARNING: Make sure you use at least version 2.1 as it fixes a bug with
+monotype fonts
+
+Fonts are packaged individually, and can be found searching
+https://aur.archlinux.org/packages/?O=0&SeB=nd&K=nerd-fonts&outdated=&SB=n&SO=a&PP=50&do_Search=Go[aur.archlinux.org].
+
+[source, shell]
+----
+$ paru -S nerd-fonts-jetbrains-mono
+$ paru -S nerd-fonts-fira-code
+----
+
+
+== Bluetooth
+
+=== Install the stack
+[source, shell]
+----
+$ paru -S bluez bluez-utils pipewire pipewire-pulse
+$ mkdir -p ~/.config/pipewire/media-session.d/
+$ cp /usr/share/pipewire/*.conf ~/.config/pipewire/
+----
+
+=== Configure
+Modify the ~/.config/pipewire/pipewire.conf
+[source, ini]
+----
+default.clock.allowed-rates = [ 44100 48000 ]
+----
+
+[source, shell]
+----
+$ systemctl --user enable pipewire.service 
+$ systemctl --user enable pipewire-pulse.service 
+$ sudo systemctl enable bluetooth.service
+$ sudo systemctl start bluetooth.service
+----
+
+=== Sync with Windows to prevent Windows and Linux stealing each other's pairings
+
+**Reference:** https://github.com/x2es/bt-dualboot
+
+* Start with Windows, and pair the device there (mine is a pair of Bose
+  QuietConnect headsets) : test that it works there
+* Go to Arch, and do the pairing as described below
+
+=== Pair a device
+Reference: https://wiki.archlinux.org/title/Bluetooth
+
+[source]
+----
+ bluetoothctl
+
+[bluetooth]# default-agent
+Default agent request successful
+
+[bluetooth]# power on
+Changing power on succeeded
+[CHG] Controller 00:10:20:30:40:50 Powered: yes
+
+[bluetooth]# scan on
+Discovery started
+[CHG] Controller 00:10:20:30:40:50 Discovering: yes
+[NEW] Device 00:12:34:56:78:90 device name
+[CHG] Device 00:12:34:56:78:90 LegacyPairing: yes
+
+[bluetooth]# pair 00:12:34:56:78:90
+Attempting to pair with 00:12:34:56:78:90
+[CHG] Device 00:12:34:56:78:90 Connected: yes
+[CHG] Device 00:12:34:56:78:90 Connected: no
+[CHG] Device 00:12:34:56:78:90 Connected: yes
+Request PIN code
+[agent] Enter PIN code: 1234
+[CHG] Device 00:12:34:56:78:90 Paired: yes
+Pairing successful
+[CHG] Device 00:12:34:56:78:90 Connected: no
+
+[bluetooth]# connect 00:12:34:56:78:90
+Attempting to connect to 00:12:34:56:78:90
+[CHG] Device 00:12:34:56:78:90 Connected: yes
+Connection successful
+----
+
+Once paired, use `bt-dualboot`
+
+[source, shell]
+----
+$ paru -S bt-dualboot
+$ sudo mount -t ntfs3 /dev/nvme0n1p3 /mnt/win  <1>
+$ sudo bt-dualboot --list-win-mounts <2>
+$ sudo bt-dualboot -l <3>
+$ sudo bt-dualboot --sync-all -b /tmp/backup/dualboot <4>
+----
+<1> Mount your C:\windows partition (as `bt-dualboot` needs to read from
+    windows registry)
+<2> Ensures `bt-dualboot` detects the windows partition mount
+<3> Lists all devices paired on both OS : your device must be listed there
+<4> Sync the pairing keys and backup the existing setup
 
 == Install GNOME
 
@@ -350,95 +722,23 @@ Reference: https://wiki.archlinux.org/index.php/List_of_applications
 
 |===
 
-[source, bash]
+[source, shell]
 ----
-paru -S baobab eog evince file-roller gdm gedit gnome-calculator gnome-characters gnome-control-center gnome-disk-utility gnome-font-viewer gnome-logs gnome-screenshot flameshot gnome-session gnome-settings-daemon gnome-shell gnome-shell-extensions gnome-system-monitor gvfs gvfs-google gvfs-smb  mutter nautilus sushi dconf-editor
+$ paru -S baobab eog evince file-roller gdm gedit gnome-calculator gnome-characters gnome-control-center gnome-disk-utility gnome-font-viewer gnome-logs gnome-screenshot flameshot gnome-session gnome-settings-daemon gnome-shell gnome-shell-extensions gnome-system-monitor gvfs gvfs-google gvfs-smb  mutter nautilus sushi dconf-editor
 ----
 
-[source, bash]
+[source, shell]
 ----
-sudo vim /etc/gdm/custom.conf
+$ sudo vim /etc/gdm/custom.conf
 ----
 
 - Uncomment the line `WaylandEnable=false`
 
-[source, bash]
+[source, shell]
 ----
-sudo systemctl enable gdm.service <1>
+$ sudo systemctl enable gdm.service <1>
 ----
 <1> ensures gdm will start and provide a graphical login after the boot
-
-=== Configure Keyboard as US intl with Dead keys in GNOME
-
-Reference: https://askubuntu.com/a/1033461
-
-==== Configure Keyboard
-
-[source, bash]
-----
-gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'us+intl')]"
-localectl set-x11-keymap us "" altgr-intl 
-----
-
-=== Activate bluetooth service
-
-[source, bash]
-----
-sudo systemctl start bluetooth.service
-sudo systemctl enable bluetooth.service
-----
-
-=== Activate numlock on startup via GDM
-
-==== Reference
-
-[https://wiki.archlinux.org/index.php/Activating_Numlock_on_Bootup]
-
-==== Install numlockx
-
-[source, bash]
-----
-paru -S numlockx
-vim ~/.xprofile
-----
-
-Edit the file as follows :
-
-[source, bash]
-----
-if [ -x /usr/bin/numlockx ]; then
-        /usr/bin/numlockx on
-fi
-----
-
-==== Reboot
-
-[source, bash]
-----
-sudo reboot
-----
-
-NOTE: After the reboot you should get the graphical login provided by GDM
-
-== Select the right sound device
-In Settings > Sounds > Output device, make sure the right device is selected.
-
-== Install Chrome
-
-[source, bash]
-----
-paru -S google-chrome
-----
-
-- Log in Chrome
-- Activate the Chrome extensions
-
-== GNOME add-ons
-
-[source, bash]
-----
-paru -S gnome-browser-connector
-----
 
 === Install GNOME extensions
 
@@ -464,7 +764,8 @@ paru -S gnome-browser-connector
 
 ==== Reference
 
-https://pandasauce.org/post/linux-fonts/[Antialiasing and font rendering on linux]
+https://pandasauce.org/post/linux-fonts/[Antialiasing and font rendering on
+linux]
 
 ==== Configure theme and antialiasing
 
@@ -480,191 +781,9 @@ https://imgur.com/a/i1ASd[Thinkpad exploded wallpaper howto]
 
 ==== Set the wallpaper
 
-- Download wallpaper from Google Drive : `/Documents/_IT/PCs/03 - T480s/wallpaper` (go on reddit/r/thinkpad to find cool Thinkpad wallpapers)
+- Download wallpaper from Google Drive : `/Documents/_IT/PCs/03 -
+  T480s/wallpaper` (go on reddit/r/thinkpad to find cool Thinkpad
+  wallpapers)
 - Move the wallpaper to `~/`
-- Right click on the wallpaper > Change background… > Background > Pictures > pick the wallpaper
-
-== Install fonts
-
-=== Install windows 11 fonts
-
-Due to copyright issue, you will have to build your own Windows 10 font package.
-
-==== Reference
-
-https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=ttf-ms-win11[AUR ttf-ms-win11 package PKGBUILD (provides a howto)]
-
-==== Retrieve the fonts from a Windows install
-[source, bash]
-----
-paru -S ntfs-3g
-sudo mkdir /mnt/win11
-sudo ntfs-3g <your_windows_partition> /mnt/win11
-mkdir -p ~/Downloads/source_fonts_11
-cp /mnt/win11/Windows/Fonts/*.tt* ~/Downloads/source_fonts_11
-cp /mnt/winnt/Windows/System32/Licenses/neutral/_Default/Core/license.rtf ~/Downloads/source_fonts_11 
-----
-
-==== Install
-
-IMPORTANT: I cannot legally provide the set of Windows 11 fonts. If you have a valid Windows 11 installation, you can retrieve the fonts in `c:\Windows\Fonts` (all *.ttf and *.ttc files).
-
-- Download the package containing the fonts (On my Google drive : /Documents/\_IT/PCs/Apps/Linux/ttf-ms-win11-fonts.tar.bz2)
-
-[source, bash]
-----
-tar -xJvf source_fonts_11.tar.xz
-cd source_fonts
-curl -L 'https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=ttf-ms-win11' -o PKGBUILD
-makepkg
-sudo paru -U ttf-ms-win11-TAB-FOR-COMPLETION.pkg.tar.zst
-----
-
-=== Install other ttf fonts
-
-[source, bash]
-----
-paru -S ttf-dejavu noto-fonts
-----
-
-=== Install Nerd fonts (for console and coding)
-
-Nerd fonts are well known monospace coding & terminal fonts (JetBrains Mono, FiraCode, Inconsolatas, Droid Mono, etc...) patched with extra glyphs. See https://github.com/ryanoasis/nerd-fonts[Nerd fonts Github]. Installing these fonts is the last thing required to have a fully functional Tide Fish prompt.
-
-WARNING: Make sure you use at least version 2.1 as it fixes a bug with monotype fonts
-
-Fonts are packaged individually, and can be found searching https://aur.archlinux.org/packages/?O=0&SeB=nd&K=nerd-fonts&outdated=&SB=n&SO=a&PP=50&do_Search=Go[aur.archlinux.org].
-
-[source, bash]
-----
-paru -S nerd-fonts-jetbrains-mono
-paru -S nerd-fonts-fira-code
-----
-
-== Install kitty
-
-=== Install
-
-[source, bash]
-----
-paru -S kitty
-paru -R xterm <1>
-----
-<1> Unless you use raw X.org, you probably won't need this :)
-
-=== Reference
-
-* https://jonasjacek.github.io/colors/[Terminal colors description]
-* https://github.com/dexpota/kitty-themes[List of Kitty themes]
-** Afterglow
-
-=== Configure
-
-[source, bash]
-----
-mkdir -p ~.config/kitty
-curl -L https://raw.githubusercontent.com/Jubijub/arch-config/master/dotfiles/kitty.conf > ~/.config/kitty/kitty.conf
-----
-
-== Configure ZSH appearance
-
-=== Install Powerlevel 10k
-
-[source, bash]
-----
-paru -S zsh-theme-powerlevel10k 
-----
-
-* Add `source /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme` to `~/.zshrc`
-* Run Powerlevel10k configuration
-
-[source, bash]
-----
-p10k configure
-----
-
-== Bluetooth
-
-=== Install the stack
-
-[source, bash]
-----
-paru -S bluez bluez-utils pipewire pipewire-pulse
-mkdir -p ~/.config/pipewire/media-session.d/
-cp /usr/share/pipewire/*.conf ~/.config/pipewire/
-----
-
-=== Configure
-
-Modify the ~/.config/pipewire/pipewire.conf
-[source, bash]
-----
-default.clock.allowed-rates = [ 44100 48000 ]
-----
-
-[source, bash]
-----
-systemctl --user enable pipewire.service 
-systemctl --user enable pipewire-pulse.service 
-sudo systemctl enable bluetooth.service
-sudo systemctl start bluetooth.service
-----
-
-=== Sync with Windows to prevent Windows and Linux stealing each other's pairings
-
-**Reference:** https://github.com/x2es/bt-dualboot
-
-* Start with Windows, and pair the device there (mine is a pair of Bose QuietConnect headsets) : test that it works there
-* Go to Arch, and do the pairing as described below
-
-=== Pair a device
-Reference: https://wiki.archlinux.org/title/Bluetooth
-
-[source]
-----
- bluetoothctl
-
-[bluetooth]# default-agent
-Default agent request successful
-
-[bluetooth]# power on
-Changing power on succeeded
-[CHG] Controller 00:10:20:30:40:50 Powered: yes
-
-[bluetooth]# scan on
-Discovery started
-[CHG] Controller 00:10:20:30:40:50 Discovering: yes
-[NEW] Device 00:12:34:56:78:90 device name
-[CHG] Device 00:12:34:56:78:90 LegacyPairing: yes
-
-[bluetooth]# pair 00:12:34:56:78:90
-Attempting to pair with 00:12:34:56:78:90
-[CHG] Device 00:12:34:56:78:90 Connected: yes
-[CHG] Device 00:12:34:56:78:90 Connected: no
-[CHG] Device 00:12:34:56:78:90 Connected: yes
-Request PIN code
-[agent] Enter PIN code: 1234
-[CHG] Device 00:12:34:56:78:90 Paired: yes
-Pairing successful
-[CHG] Device 00:12:34:56:78:90 Connected: no
-
-[bluetooth]# connect 00:12:34:56:78:90
-Attempting to connect to 00:12:34:56:78:90
-[CHG] Device 00:12:34:56:78:90 Connected: yes
-Connection successful
-----
-
-* Once paired, use `bt-dualboot`
-
-[source, bash]
-----
-paru -S bt-dualboot
-sudo mount -t ntfs3 /dev/nvme0n1p3 /mnt/win  <1>
-sudo bt-dualboot --list-win-mounts <2>
-sudo bt-dualboot -l <3>
-sudo bt-dualboot --sync-all -b /tmp/backup/dualboot <4>
-----
-<1> Mount your C:\windows partition (as `bt-dualboot` needs to read from windows registry)
-<2> Ensures `bt-dualboot` detects the windows partition mount
-<3> Lists all devices paired on both OS : your device must be listed there
-<4> Sync the pairing keys and backup the existing setup
+- Right click on the wallpaper > Change background… > Background > Pictures
+  > pick the wallpaper
