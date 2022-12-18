@@ -156,6 +156,30 @@ $ bash ~/Downloads/Anaconda3-2020.02-Linux-x86_64.sh
 $ /home/jubi/anaconda3/bin/conda init fish
 ----
 
+== Rust
+
+=== Install
+[source, shell]
+----
+$ paru -S rustup
+$ rustup component add rust-src rust-analyzer clippy rustfmt
+----
+
+=== Configure
+
+==== Rustup (Rust toolchain)
+[source, shell]
+----
+$ rustup toolchain install stable
+$ rustup default stable
+----
+
+==== Shell completions
+[source, shell]
+----
+$ rustup completions fish > ~/.config/fish/completions/rustup.fish
+$ rustup completions zsh > ~/.zfunc/_rustup
+----
 
 == Visual Studio Code (code)
 
@@ -182,6 +206,10 @@ $ paru -S visual-studio-code-bin
 |Even-better-toml
 |`code --install-extension tamasfe.even-better-toml`
 |A TOML support extension
+
+|rust-analyzer
+|`code --install-extension rust-lang.rust-analyzer`
+|The official Rust extension
 |====
 
 
