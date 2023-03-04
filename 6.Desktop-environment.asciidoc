@@ -610,6 +610,18 @@ $ sudo bt-dualboot --sync-all -b /tmp/backup/dualboot <4>
 <3> Lists all devices paired on both OS : your device must be listed there
 <4> Sync the pairing keys and backup the existing setup
 
+== Sounds
+
+=== Ensure Pipewire switches to the newly connected device
+*Reference*: https://wiki.archlinux.org/title/PipeWire#Sound_does_not_automatically_switch_when_connecting_a_new_device
+
+Add in the section `context.exe` of `~/.config/pipewire/pipewire.conf`
+
+[source, shell]
+----
+\{ path = "pactl"        args = "load-module module-switch-on-connect" \}
+----
+
 == Install GNOME
 
 === Install GNOME and graphical apps packages
