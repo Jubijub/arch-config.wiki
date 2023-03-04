@@ -30,17 +30,19 @@ sudo curl -l "https://archlinux.org/mirrorlist/?country=CH&protocol=https&ip_ver
 
 [source, bash]
 ----
-pacstrap /mnt base base-devel dosfstools e2fsprogs linux linux-firmware upd72020x-fw aic94xx-firmware wd719x-firmware vim which zsh fish
+pacstrap /mnt base base-devel dosfstools e2fsprogs pciutils usbutils linux linux-firmware upd72020x-fw aic94xx-firmware wd719x-firmware neovim which zsh fish
 ----
 
 * `dosfstools` : userspace utilities for managing vfat (for /boot)
 * `e2fsprogs` : userspace utilities for managing ext4
+* `pciutils` : provides `lspci`
+* `usbutils` : provides `lsusb`
 * `linux` : the standard kernel
 * `linux-firmware` : binary firmwares likely required by some of your hardware to run (wifi, graphic cards)
 * `upd72020x-fw` : USB 3.0 firware for Renesas controller (removes xhci_pci warning during mkinitcpio).
 * `aic94xx-firmware` : Adaptec firmware. Probably not needed, but removes a warning during mkinitcpio.
 * `wd719x-firmware` : Western Digital controler firmware. Probably not needed, but removes a warning during mkinitcpio.
-* `vim` : a text-editor. I kid you not.
+* `neovim` : a text-editor. I kid you not.
 * `which` : executable path locator
 * `zsh` : the Zsh shell
 * `fish` : the Fish shell
