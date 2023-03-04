@@ -136,7 +136,7 @@ My workstation has 64GiB of ram, so I am using 64GiB of swap size. This is proba
 |====
 |Linux Path|Size|Type|Usage
 |/dev/nvme2n1p1
-|550MiB       
+|2048MiB       
 |EFI System - ef00       
 |/boot
 
