@@ -210,23 +210,38 @@ $ paru -S visual-studio-code-bin
 [%header,cols="1,3,2"]
 .Extensions
 |====
-|Name|Install command|Description
+|Language|Name|Install command|Description
 
+|General
+|Error Lens
+|`code --install-extension usernamehw.errorlens`
+|Inline display of compiler errors
+
+|Asciidoc
 |Asciidoctor
 |`code --install-extension asciidoctor.asciidoctor-vscode`
 |Extension for highlighting and authoring ASCIIDoctor content
 
 |Python
+|Python
 |`code --install-extension ms-python.python`
 |The Official Python extension
 
+|TOML
 |Even-better-toml
 |`code --install-extension tamasfe.even-better-toml`
 |A TOML support extension
 
+|Rust
 |rust-analyzer
 |`code --install-extension rust-lang.rust-analyzer`
 |The official Rust extension
+
+|Rust
+|Crates
+|`code --install-extension serayuzgur.crates` 
+| Helper to discover creates versions in Cargo.toml
+
 |====
 
 
