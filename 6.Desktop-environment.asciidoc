@@ -612,6 +612,25 @@ $ sudo bt-dualboot --sync-all -b /tmp/backup/dualboot <4>
 
 == Sounds
 
+=== Set output to a different HDMI monitor
+
+List the available cards
+
+[source, shell]
+----
+pact list cards
+----
+
+Make note of the card number (eg: #48) for the card named like `alsa_card.pci-0000_0a_00.1`. It should contains various ports named `hdmi-output-n`, and those ports have a property `device.product.name` named after the monitor itself. This will give you the port. Make note of the profile listed in the `part of provile(s): output:hdmi-stereo-xxxxxx`
+
+Use tab completion to autocomplete : 
+[source, shell]
+----
+pact set-card-profile 48 output:hdmi-stereo-extra1
+----
+
+
+
 === Ensure Pipewire switches to the newly connected device
 *Reference*: https://wiki.archlinux.org/title/PipeWire#Sound_does_not_automatically_switch_when_connecting_a_new_device
 
