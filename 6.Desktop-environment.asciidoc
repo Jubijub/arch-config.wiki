@@ -66,9 +66,103 @@ $ git clone https://github.com/Jubijub/arch-config.git
 Overwrite the home folder with my settings.
 [source, shell]
 ----
-$ cp -rf ~/Downloads/arch-config/home/jubi ~/
+$ cp -rf ~/Downloads/arch-config/home/jubi /home
 ----
 This will provide the needed configuration for all the tools listed below.
+
+== Install useful command line tools
+
+Since my `zsh` and `fish` config use those tools, installing them will fix the errors about those tools missing.
+
+[source, shell]
+----
+$ pacman -S bat exa fd fzf
+----
+
+* `bat`` is a replacement of `cat` with syntax higlighting, line numbers, etc...
+* `exa` is a replacement of `ls` with better coloring, Git support, etc...
+* `fd` is an enhanced `find` with a simpler syntax.
+* ` fzf` is a fuzzy search tool, to search with partial names.
+
+=== Configure Bat
+
+==== Configure Bat theme
+[source, shell]
+----
+$ cd ~/Download
+$ git clone https://github.com/catppuccin/bat.git
+$ cd bat
+$ mkdir -p "$(bat --config-dir)/themes"
+$ cp *.tmTheme "$(bat --config-dir)/themes"
+$ bat cache --build
+$ bat --list-themes
+----
+
+Edit `~/.config/bat/config`
+[source, bash]
+----
+--theme="Catppuccin-macchiato"
+----
+
+==== Set bat as the fzf previewer
+Edit `.zshenv`
+
+[source, bash]
+----
+export FZF_DEFAULT_OPTS="--height 20% --border --preview 'bat --style=numbers --color=always --line-range :500 {}'"
+----
+
+=== Configure Exa
+
+==== Install completion files
+For Zsh : 
+
+[source, bash]
+----
+cd ~/.zfunc
+curl -L "https://raw.githubusercontent.com/ogham/exa/master/completions/zsh/_exa" -O
+----
+
+For Fish : 
+
+[source, bash]
+----
+cd ~/.config/fish/completions
+curl -L "https://raw.githubusercontent.com/ogham/exa/master/completions/fish/exa.fish" -O
+----
+
+Verify `.zshrc`
+[source, bash]
+----
+alias exa"exa --color --time-style=long-iso"
+alias ls="exa"
+alias la="ls --long --header --icons"
+alias lg="ls --long --header --icons --git"
+----
+
+Verify `config.fish`
+[source, bash]
+----
+alias exa"exa --color --time-style=long-iso"
+alias ls="exa"
+alias la="ls --long --header --icons"
+alias lg="ls --long --header --icons --git"
+----
+
+=== Configure fd
+Verify `.zshrc`
+[source, bash]
+----
+alias fd="fd -HI" #<.>
+----
+<.> Ensures fd doesn't filter hidden directories or files
+
+Verify `config.fish`
+[source, bash]
+----
+alias fd="fd -HI" #<.>
+----
+<.> Ensures fd doesn't filter hidden directories or files
 
 == Install kitty
 
@@ -90,7 +184,7 @@ $ paru -R xterm <1>
 === Install Qtile
 [source, shell]
 ----
-$ paru -S qtile qtile-extras-git rofi python-dbus-next network-manager-applet pasystray blueman bottom picom-git
+$ paru -S qtile qtile-extras-git rofi python-rofi python-dbus-next network-manager-applet blueman bottom picom-git
 ----
 
 === Install useful GNOME softwares
@@ -200,8 +294,15 @@ Verify `~/.config/gtk-3.0/settings.ini` and `~/.config/gtk-4.0/settings.ini`
 ----
 [Settings]
 ...
-gtk-icon-theme-name=Papirus
+gtk-icon-theme-name=Papirus-Dark
 ...
+----
+Choose the folder color : 
+
+[source, shell]
+----
+$ papirus-folders -l
+$ papirus-folders -C cat-macchiato-lavender
 ----
 
 ==== Rofi
@@ -229,13 +330,29 @@ $ sudo systemctl start bluetooth.service
 $ sudo systemctl enable bluetooth.service
 ----
 
-==== Reboot
+=== Reboot
 [source, shell]
 ----
 $ sudo reboot
 ----
 
 NOTE: After the reboot you should get the graphical login provided by GDM
+
+=== Debug Qtile
+
+==== Verify that `config.py` compiles
+
+[source, shell]
+----
+$ python ~/.config/qtile/config.py <.>
+----
+. This should yield no errors.
+
+==== Check Qtile logs
+[source, shell]
+----
+tail -f ~/.local/share/qtile/qtile.log
+----
 
 
 == Install Chrome
@@ -263,9 +380,7 @@ $ curl -sL https://git.io/fisher | source && fisher install jorgebucaran/fisher
 
 [source, shell]
 ----
-$ cd ~/.config/fish/themes
-$ curl -L "https://raw.githubusercontent.com/catppuccin/fish/main/themes/Catppuccin%20Macchiato.theme" -O
-$ fish_config theme save "Catppuccin Macchiato"
+$ fisher install catppuccin/fish
 ----
 
 === Configure fzf
@@ -293,6 +408,12 @@ set -Ux FZF_DEFAULT_OPTS "\
 [source, shell]
 ----
 paru -S starship
+----
+
+=== make fish the default shell
+[source, shell]
+----
+chsh -s /bin/fish
 ----
 
 
@@ -386,99 +507,6 @@ paru -S zsh-theme-powerlevel10k
 p10k configure
 ----
 
-== Install useful command line tools
-
-[source, shell]
-----
-$ pacman -S bat exa fd
-----
-
-* `bat`` is a replacement of `cat` with syntax higlighting, line numbers,
-  etc...
-* `exa` is a replacement of `ls` with better coloring, Git support, etc...
-* `fd` is an enhanced `find` with a simpler syntax.
-
-=== Configure Bat
-
-==== Configure Bat theme
-[source, shell]
-----
-$ cd ~/Download
-$ git clone git@github.com:catppuccin/bat.git
-$ cd bat
-$ mkdir -p "$(bat --config-dir)/themes"
-$ cp *.tmTheme "$(bat --config-dir)/themes"
-$ bat cache --build
-$ bat --list-themes
-----
-
-Edit `~/.config/bat/config`
-[source, bash]
-----
---theme="Catppuccin-macchiato"
-----
-
-==== Set bat as the fzf previewer
-Edit `.zshenv`
-
-[source, bash]
-----
-export FZF_DEFAULT_OPTS="--height 20% --border --preview 'bat --style=numbers --color=always --line-range :500 {}'"
-----
-
-=== Configure Exa
-
-==== Install completion files
-For Zsh : 
-
-[source, bash]
-----
-cd ~/.zfunc
-curl -L "https://raw.githubusercontent.com/ogham/exa/master/completions/zsh/_exa" -O
-----
-
-For Fish : 
-
-[source, bash]
-----
-cd ~/.config/fish/completions
-curl -L "https://raw.githubusercontent.com/ogham/exa/master/completions/fish/exa.fish" -O
-----
-
-Verify `.zshrc`
-[source, bash]
-----
-alias exa"exa --color --time-style=long-iso"
-alias ls="exa"
-alias la="ls --long --header --icons"
-alias lg="ls --long --header --icons --git"
-----
-
-Verify `config.fish`
-[source, bash]
-----
-alias exa"exa --color --time-style=long-iso"
-alias ls="exa"
-alias la="ls --long --header --icons"
-alias lg="ls --long --header --icons --git"
-----
-
-=== Configure fd
-Verify `.zshrc`
-[source, bash]
-----
-alias fd="fd -HI" #<.>
-----
-<.> Ensures fd doesn't filter hidden directories or files
-
-Verify `config.fish`
-[source, bash]
-----
-alias fd="fd -HI" #<.>
-----
-<.> Ensures fd doesn't filter hidden directories or files
-
-
 == Install fonts
 
 === Install windows 11 fonts
@@ -498,8 +526,9 @@ $ sudo mkdir /mnt/win11
 $ sudo ntfs-3g <your_windows_partition> /mnt/win11
 $ mkdir -p ~/Downloads/source_fonts_11
 $ cp /mnt/win11/Windows/Fonts/*.tt* ~/Downloads/source_fonts_11
-$ cp /mnt/winnt/Windows/System32/Licenses/neutral/_Default/Core/license.rtf ~/Downloads/source_fonts_11 
+$ cp /mnt/win11/Windows/System32/Licenses/neutral/_Default/**/license.rtf ~/Downloads/source_fonts_11 <.>
 ----
+. the `**` may resolve to Core, or Professional
 
 ==== Install
 
@@ -515,9 +544,13 @@ If you have a valid Windows 11 installation, you can retrieve the fonts in
 $ tar -xJvf source_fonts_11.tar.xz
 $ cd source_fonts
 $ curl -L 'https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=ttf-ms-win11' -o PKGBUILD
-$ makepkg
+$ makepkg #no -si
 $ sudo paru -U ttf-ms-win11-TAB-FOR-COMPLETION.pkg.tar.zst
 ----
+
+WARNING: DO NOT do `makepkg -si` or it will install all the font packages (JP, TW, CN, etc...)
+
+NOTE: if there are any version mismatch : 1/ check the package page, usually someone posts the latest 2/ run `sha256sum <the_font_name>` to find the new checksum
 
 === Install other ttf fonts
 
@@ -542,8 +575,8 @@ https://aur.archlinux.org/packages/?O=0&SeB=nd&K=nerd-fonts&outdated=&SB=n&SO=a&
 
 [source, shell]
 ----
-$ paru -S nerd-fonts-jetbrains-mono
-$ paru -S nerd-fonts-fira-code
+$ paru -S ttf-jetbrains-mono-nerd
+$ paru -S ttf-firacode-nerd  
 ----
 
 
@@ -552,7 +585,7 @@ $ paru -S nerd-fonts-fira-code
 === Install the stack
 [source, shell]
 ----
-$ paru -S bluez bluez-utils pipewire pipewire-pulse wireplumber alsa-firmware alsa-utils 
+$ paru -S bluez bluez-utils pipewire pipewire-pulse wireplumber alsa-firmware alsa-utils pavucontrol pasystray
 $ mkdir -p ~/.config/pipewire/media-session.d/
 $ cp /usr/share/pipewire/*.conf ~/.config/pipewire/
 ----
@@ -585,36 +618,56 @@ Reference: https://wiki.archlinux.org/title/Bluetooth
 
 [source]
 ----
- bluetoothctl
-
-[bluetooth]# default-agent
-Default agent request successful
-
+❯ bluetoothctl 
+Agent registered
 [bluetooth]# power on
+Default agent request successful
+[CHG] Device 78:2B:64:EB:A6:62 Modalias: bluetooth:v009Ep402Fd0207
 Changing power on succeeded
-[CHG] Controller 00:10:20:30:40:50 Powered: yes
-
 [bluetooth]# scan on
 Discovery started
-[CHG] Controller 00:10:20:30:40:50 Discovering: yes
-[NEW] Device 00:12:34:56:78:90 device name
-[CHG] Device 00:12:34:56:78:90 LegacyPairing: yes
-
-[bluetooth]# pair 00:12:34:56:78:90
-Attempting to pair with 00:12:34:56:78:90
-[CHG] Device 00:12:34:56:78:90 Connected: yes
-[CHG] Device 00:12:34:56:78:90 Connected: no
-[CHG] Device 00:12:34:56:78:90 Connected: yes
-Request PIN code
-[agent] Enter PIN code: 1234
-[CHG] Device 00:12:34:56:78:90 Paired: yes
+[CHG] Controller BC:09:1B:0F:12:D8 Discovering: yes
+[NEW] Device 03:D2:F3:0C:A4:0E 03-D2-F3-0C-A4-0E
+[NEW] Device 05:66:F9:5E:66:B9 05-66-F9-5E-66-B9
+[NEW] Device 78:2B:64:EB:A6:62 LE-JubiBoseQCEarbuds
+[NEW] Device A8:51:AB:96:D6:D7 A8-51-AB-96-D6-D7
+[NEW] Device 74:AC:B9:16:7A:E2 UCK
+[NEW] Device 7C:34:A7:2C:30:DC 7C-34-A7-2C-30-DC
+[NEW] Device 59:41:3F:9A:27:7B 59-41-3F-9A-27-7B
+[CHG] Device 78:2B:64:EB:A6:62 Class: 0x00240418
+[CHG] Device 78:2B:64:EB:A6:62 Icon: audio-headphones
+[NEW] Device EC:A9:07:24:BD:94 EC-A9-07-24-BD-94
+[bluetooth]# pair 78:2B:64:EB:A6:62
+Attempting to pair with 78:2B:64:EB:A6:62
+[CHG] Device 78:2B:64:EB:A6:62 Connected: yes
+[CHG] Device 78:2B:64:EB:A6:62 Name: JubiBoseQCEarbuds
+[CHG] Device 78:2B:64:EB:A6:62 Alias: JubiBoseQCEarbuds
+[CHG] Device 78:2B:64:EB:A6:62 Bonded: yes
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 00001101-0000-1000-8000-00805f9b34fb
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 00000000-deca-fade-deca-deafdecacaff
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 00001101-0000-1000-8000-00805f9b34fb
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 00001108-0000-1000-8000-00805f9b34fb
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 0000110b-0000-1000-8000-00805f9b34fb
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 0000110c-0000-1000-8000-00805f9b34fb
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 0000110e-0000-1000-8000-00805f9b34fb
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 0000111e-0000-1000-8000-00805f9b34fb
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 00001200-0000-1000-8000-00805f9b34fb
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 0000eb03-d102-11e1-9b23-00025b00a5a5
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 85dbf2f9-73e3-43f5-a129-971b91c72f1e
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 9b26d8c0-a8ed-440b-95b0-c4714a518bcc
+[CHG] Device 78:2B:64:EB:A6:62 ServicesResolved: yes
+[CHG] Device 78:2B:64:EB:A6:62 Paired: yes
 Pairing successful
-[CHG] Device 00:12:34:56:78:90 Connected: no
-
-[bluetooth]# connect 00:12:34:56:78:90
-Attempting to connect to 00:12:34:56:78:90
-[CHG] Device 00:12:34:56:78:90 Connected: yes
-Connection successful
+[CHG] Device 78:2B:64:EB:A6:62 ServicesResolved: no
+[CHG] Device 78:2B:64:EB:A6:62 Connected: no
+[CHG] Device 78:2B:64:EB:A6:62 Name: LE-JubiBoseQCEarbuds
+[CHG] Device 78:2B:64:EB:A6:62 Alias: LE-JubiBoseQCEarbuds
+[CHG] Device 78:2B:64:EB:A6:62 ManufacturerData Key: 0x1c03
+[CHG] Device 78:2B:64:EB:A6:62 ManufacturerData Value:
+  51 18 64 db 08 26 a2 09 c7 d0 4f                 Q.d..&....O     
+[NEW] Device CB:D1:6D:82:70:09 Salon - lustre
+[NEW] Device 3E:73:C7:05:51:8E 3E-73-C7-05-51-8E
+[bluetooth]# exit
 ----
 
 Once paired, use `bt-dualboot`
@@ -622,7 +675,7 @@ Once paired, use `bt-dualboot`
 [source, shell]
 ----
 $ paru -S bt-dualboot
-$ sudo mount -t ntfs3 /dev/nvme0n1p3 /mnt/win  <1>
+$ sudo mount -t ntfs3 /dev/nvme0n1p3 /mnt/win11  <1>
 $ sudo bt-dualboot --list-win-mounts <2>
 $ sudo bt-dualboot -l <3>
 $ sudo bt-dualboot --sync-all -b /tmp/backup/dualboot <4>
@@ -657,12 +710,20 @@ pact set-card-profile 48 output:hdmi-stereo-extra1
 === Ensure Pipewire switches to the newly connected device
 *Reference*: https://wiki.archlinux.org/title/PipeWire#Sound_does_not_automatically_switch_when_connecting_a_new_device
 
-Add in the section `context.exe` of `~/.config/pipewire/pipewire.conf`
-
 [source, shell]
 ----
-\{ path = "pactl"        args = "load-module module-switch-on-connect" \}
+mkdir -p ~/.config/pipewire/pipewire-pulse.conf.d/
+nvim ~/.config/pipewire/pipewire-pulse.conf.d/switch-on-connect.conf
 ----
+
+[source, javascript]
+----
+# override for pipewire-pulse.conf file
+pulse.cmd = [
+    { cmd = "load-module" args = "module-always-sink" flags = [ ] }
+    { cmd = "load-module" args = "module-switch-on-connect" }
+]
+---
 
 == Finishing touches
 
