@@ -664,6 +664,42 @@ Add in the section `context.exe` of `~/.config/pipewire/pipewire.conf`
 \{ path = "pactl"        args = "load-module module-switch-on-connect" \}
 ----
 
+== Finishing touches
+
+=== Getting rid of missing firmwares messages during `mkinitcpio`
+
+*Reference* : https://wiki.archlinux.org/title/Mkinitcpio#Possibly_missing_firmware_for_module_XXXXBluetooth: hci0: Malformed MSFT vendor event: 0x02
+
+During `mkinitcpio`, the following messages appear on my workstation. They can be removed by installing the relevant firmware : 
+
+[source, shell]
+----
+==> WARNING: Possibly missing firmware for module: 'xhci_pci'
+==> WARNING: Possibly missing firmware for module: 'ast'
+==> WARNING: Possibly missing firmware for module: 'aic94xx'
+==> WARNING: Possibly missing firmware for module: 'qla1280'
+==> WARNING: Possibly missing firmware for module: 'wd719x'
+==> WARNING: Possibly missing firmware for module: 'qed'
+==> WARNING: Possibly missing firmware for module: 'qla2xxx'
+==> WARNING: Possibly missing firmware for module: 'bfa'
+
+----
+
+Install the meta-package `mkinitcpio-firmware` : 
+[source, shell]
+----
+paru -S mkinitcpio-firmware
+----
+
+== Known problems
+
+=== Bluetooth: hci0: Malformed MSFT vendor event: 0x02
+Status : no solution, but not blocking anything
+https://bbs.archlinux.org/viewtopic.php?id=276815&p=2
+
+=== i2c i2c-0: Failed to register i2c client ITE8853:00 at 0x4e 
+Status : no solution, but not blocking anything
+
 == Install GNOME
 
 === Install GNOME and graphical apps packages

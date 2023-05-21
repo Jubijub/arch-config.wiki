@@ -30,7 +30,7 @@ sudo curl -l "https://archlinux.org/mirrorlist/?country=CH&protocol=https&ip_ver
 
 [source, bash]
 ----
-pacstrap /mnt base base-devel dosfstools e2fsprogs pciutils usbutils linux linux-firmware upd72020x-fw aic94xx-firmware wd719x-firmware neovim which zsh fish
+pacstrap -K /mnt base base-devel dosfstools e2fsprogs pciutils usbutils linux linux-firmware neovim which zsh fish
 ----
 
 * `dosfstools` : userspace utilities for managing vfat (for /boot)
@@ -39,9 +39,6 @@ pacstrap /mnt base base-devel dosfstools e2fsprogs pciutils usbutils linux linux
 * `usbutils` : provides `lsusb`
 * `linux` : the standard kernel
 * `linux-firmware` : binary firmwares likely required by some of your hardware to run (wifi, graphic cards)
-* `upd72020x-fw` : USB 3.0 firware for Renesas controller (removes xhci_pci warning during mkinitcpio).
-* `aic94xx-firmware` : Adaptec firmware. Probably not needed, but removes a warning during mkinitcpio.
-* `wd719x-firmware` : Western Digital controler firmware. Probably not needed, but removes a warning during mkinitcpio.
 * `neovim` : a text-editor. I kid you not.
 * `which` : executable path locator
 * `zsh` : the Zsh shell
@@ -185,29 +182,15 @@ My Gigabyte X570 Aorus Master exposes 3 interfaces, and the Intel X550-T2 also e
 |====
 |Type|Network interface|Kernel module|Logical name
 |Wifi
-|Intel Wi_fi 6 AX200
+|Intel Wi_fi 6 AX210
 |iwlwifi  
-|wlan0 
+|wlan0 (also wlp8s0)
 
 |Wired
-|Intel i211 Gigabit
-|igb  
-|enp6s0 
+|Aquantia AQC113
+|atlantic  
+|eno2 
 
-|Wired
-|Realtek RTL8125 2.5GbE
-|r8169  
-|enp7s0 
-
-|Wired
-|Intel X550-T2 port #1
-|ixgbe  
-|enp11s0f0 *
-
-|Wired
-|Intel X550-T2 port #2
-|ixgbe  
-|enp11s0f1 *
 |====  
 
 The name sometimes starts with enp10, enp11 or enp12.
@@ -217,7 +200,7 @@ image::workstation.png[]
 
 [source, bash]
 ----
-echo uglybutcool > /etc/hostname
+echo blazinglyfast > /etc/hostname
 sudo vim /etc/hosts      
 ----
 
@@ -226,38 +209,7 @@ sudo vim /etc/hosts
 ----
 127.0.0.1	localhost
 ::1		    localhost
-127.0.0.1	uglybutcool.localdomain	uglybutcool 
-----
-
-==== Advertise 2500mbps on Intel X550
-The Intel X550 supports 10, 100, 1000, 2500, 5000 and 10000 mbps speeds, yet only advertises 10/100/1000/10000 by default. This results in the default connection speed being only 1000mbps. My router fastest port supports 2500mbps, so I have to configure the card to advertise that speed.
-[source, bash]
-----
-sudo vim /etc/systemd/system/ethtool@.service
-----
-
-./etc/systemd/system/ethtool@.service
-[source, ini]
-----
-[Unit]
-Description=ethtool configuration to enable 2500mbps speed for the specified card
-After=network-online.target
-Wants=network-online.target
-
-[Service]
-ExecStart=/usr/bin/ethtool -s %i  speed 2500 duplex full autoneg on
-Type=oneshot
-
-[Install]
-WantedBy=multi-user.target
-----
-
-WARNING: Check the exact name of the interface. Depending on what is activate or not, the name can be `enp10` or `enp11`.
-
-[source, bash]
-----
-sudo systemctl enable ethtool@enp11s0f0.service
-sudo systemctl enable ethtool@enp11s0f1.service
+127.0.0.1	blazingly.localdomain	uglybutcool 
 ----
 
 === (Laptop) Network configuration 
@@ -339,7 +291,7 @@ echo "options root=PARTUUID=$(blkid -s PARTUUID -o value /dev/nvme2n1p3) rw" >> 
 ----
 <.> /dev/nvme2n1p3 is your / partition
 
-Verify by typing `cat/boot/loader/entries/arch.conf` that a new line got added with a proper UUID similar to what blkid outputs (the UUID must match that of the root partition). You can check quickly using `lsblk -o name,fstype,parttype,mountpoint,label,size,partuuid`
+Verify by typing `cat/boot/loader/entries/arch.conf` that a new line got added with a proper UUID similar to what blkid outputs (the UUID must match that of the root partition). You can check quickly using `ls -l /dev/disk/by-partuuid`
 
 === (Laptop) Install & configure systemd-bootctl
 image::laptop.png[]
