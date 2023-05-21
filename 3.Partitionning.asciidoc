@@ -90,41 +90,36 @@ image::workstation.png[]
 |Windows   
 |Data
 
-|953.87 GiB    
-|Samsung SSD 850 Pro 1TiB SATA         
-|Disk 1 
-|/dev/sdb    
-|Linux
-|Data
-
 |931.51 GiB    
 |Samsung SSD 860 EVO 1TiB SATA         
-|Disk 2 
-|/dev/sdc     
+|Disk 1 
+|/dev/sdb     
 |Windows
 |/Videos2
+
+|1863 GiB    
+|Samsung SSD 980 Pro 2Tib M2.2280 NVME
+|Disk 2
+|/dev/nvme0n1 
+|Windows
+|Videos
 
 |931.50 GiB    
 |Samsung SSD 990 Pro 2Tib M2.2280 NVME
 |Disk 3
-|/dev/nvmeon1 
+|/dev/nvme1n1 
 |Windows     
 |OS
 
 |931.50 GiB    
-|Western Digital Black SN850 1TiB M2.2280 NVME
+|Samsung SSD 990 Pro 2Tib M2.2280 NVME
 |Disk 4
 |/dev/nvme2n1 
 |Linux     
-|OS + Home + Projects
-
-|1863 GiB    
-|Samsung SSD 980 Pro 2Tib M2.2280 NVME
-|Disk 5
-|/dev/nvme1n1 
-|Windows
-|Videos
+|OS
 |====
+
+
 
 ==== Linux Partition tables
 image::workstation.png[]
@@ -151,25 +146,15 @@ My workstation has 64GiB of ram, so I am using 64GiB of swap size. This is proba
 |/
 
 |/dev/nvme2n1p4
-|(300Gio)
+|(500Gio)
 |Linux Filesystem - 8300
 |/home
 
 |/dev/nvme2n1p5
-|(~439Gio)
+|(~1.1Tio)
 |Linux Filesystem - 8300
 |/projects
 
-|====
-
-[%header,cols=4*]
-.Partition table for the "data" drive
-|====
-|Linux Path|Size|Type|Usage
-|/dev/sdb1
-|* (~953GiB)
-|EFI System - ef00
-|/data
 |====
 
 ==== Check current disks and partitions
@@ -211,7 +196,7 @@ cgdisk /dev/nvme2n1
 * Create boot partition (`/dev/nvme2n1p1`)
 ** Select free space, choose menu:new[]  option
 ** kbd:[Enter] (to set first sector)
-** `550M` (for end sector)
+** `2048M` (for end sector)
 ** `ef00` (partition type = EFI system)
 ** `boot` (partition name)
 * Create swap partition (`/dev/nvme2n1p2`)
@@ -229,7 +214,7 @@ cgdisk /dev/nvme2n1
 * Create home partition (`/dev/nvme2n1p4`)
 ** Select free space (the large one), choose menu:new[]  option
 ** kbd:[Enter] (default value for first sector)
-** `300G` (to set the end sector)
+** `500G` (to set the end sector)
 ** kbd:[Enter] (partition type = Linux Filesystem 8300)
 ** `home` (partition name)
 * Create projects partition (`/dev/nvme2n1p5`)
@@ -242,41 +227,6 @@ cgdisk /dev/nvme2n1
 * Confirm by typing `yes`
 * Select menu:quit[] 
 
-==== Create the partitions for the data drive
-image::workstation.png[]
-I have multiple SSDs in the workstation, so I dedicate one to Linux data. If you don't you can skip this section.
-
-===== Wipe existing partitions from the data drive
-image::workstation.png[]
-
-[source, bash]
-----
-gdisk /dev/sdb
-----
-
-* kbd:[X] then kbd:[Z] then confirm with kbd:[Y], kbd:[Y]
-
-==== Setup the new partition table structure for the data drive
-image::workstation.png[]
-
-This follows exactly the partition structure given in the tables above.
-
-[source, bash]
-----
-cgdisk /dev/sdb
-----
-
-* Confirm warning with kbd:[Enter]
-* Create data partition (`/dev/sdb1`)
-** Select free space (the large one), choose `[new]` option
-** kbd:[Enter] (default value for first sector)
-** kbd:[Enter] (default value for end sector)
-** kbd:[Enter] (partition type = Linux Filesystem 8300)
-** `Data` (partition name)
-* Select `[write]`
-* Confirm by typing `yes`
-* Select `[Quit]`
-
 ==== Format the partitions
 image::workstation.png[]
 
@@ -285,8 +235,7 @@ image::workstation.png[]
 mkfs.fat -F32 /dev/nvme2n1p1 # <.>               
 mkfs.ext4 /dev/nvme2n1p3 -L ArchLinux # <.>
 mkfs.ext4 /dev/nvme2n1p4 -L Home # <.>
-mkfs.ext4 /dev/nvme2n1p5 -L Projects # <.>
-mkfs.ext4 /dev/sdb1 -L JubiData # <.>             
+mkfs.ext4 /dev/nvme2n1p5 -L Projects # <.>          
 mkswap /dev/nvme2n1p2 -L Swap # <.>
 swapon /dev/nvme2n1p2 # <.>                       
 ----
@@ -294,7 +243,6 @@ swapon /dev/nvme2n1p2 # <.>
 <.> formats /
 <.> formats /home
 <.> formats /projects
-<.> formats /data
 <.> declares /swap
 <.> enables swapping
 
@@ -305,7 +253,6 @@ image::workstation.png[]
 
 [source, bash]
 ----
-ls -l /dev/disk/by-partuuid
 lsblk -o name,model,fstype,parttype,mountpoint,label,size,partuuid
 ----
 
@@ -319,19 +266,20 @@ image::workstation.png[]
 ----
 
 mount /dev/nvme2n1p3 /mnt # <.>
+
 mkdir /mnt/boot # <.>
 mount /dev/nvme2n1p1 /mnt/boot
+
 mkdir /mnt/home # <.>
 mount /dev/nvme2n1p4 /mnt/home
+
 mkdir /mnt/projects # <.>
 mount /dev/nvme2n1p5 /mnt/projects
-mkdir /mnt/data # <.>
-mount /dev/sdb1 /mnt/data
-
 ----
 <.> Mount / 
 <.> creates the `boot` mounting point and mounts /boot
-<.> creates the `data` mounting point and mounts /data
+<.> creates the `data` mounting point and mounts /home
+<.> creates the `data` mounting point and mounts /projects
 
 NOTE: You can proceed to the next section.
 
@@ -373,7 +321,7 @@ My laptop has 16GiB of ram, so I am also using 16GiB of swap.
 |
 
 |/dev/nvme0n1p2
-|550MiB      
+|1024MiB      
 |EFI System partition   (ef00)      
 |/boot
 
@@ -410,7 +358,7 @@ image::laptop.png[]
 
 [source, bash]
 ----
-lsblk       #<.>
+lsblk -o name,model,fstype,parttype,mountpoint,label,size,partuuid    #<.>
 fdisk -l    #<.>
 ----
 <.> shows an overview as a tree
