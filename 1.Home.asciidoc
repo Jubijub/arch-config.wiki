@@ -10,13 +10,13 @@ Julien Chappuis <jubijub@gmail.com>
 
 This document contains my detailed install procedure for Arch Linux, covering my 2 use cases : 
 
-* Dual boot EFI Arch Linux / Windows 10 on the same SSD on my laptop, with `systemd-bootctl` as the OS switcher
-* Dual install EFI Arch Linux / Windows 10 on 2 different SSD on my workstation, with the motherboard EFI bios as the OS swticher (no dual boot)
+* Dual boot EFI Arch Linux / Windows 11 on the same SSD on my laptop, with `systemd-bootctl` as the OS switcher
+* Dual install EFI Arch Linux / Windows 11 on 2 different SSD on my workstation, with the motherboard EFI bios as the OS swticher (no dual boot)
 
 As 90% of the steps are the same, assume a step is common to both types of install unless flagged otherwise using image:laptop.png[Laptop] or image:workstation.png[Workstation].
 
 
-IMPORTANT: Windows is assumed to have been installed first (Windows installer can do messy things if it detects a Linux boot partition). This procedure will cover how to configure Windows to ensure peaceful cohabitation with Arch linux.
+IMPORTANT: Windows is assumed to have been installed first (Windows installer can do messy things if it detects a Linux boot partition, such as overwriting the boot loader). This procedure will cover how to configure Windows to ensure peaceful cohabitation with Arch linux.
 
 == Overview
 * Base install of Arch Linux
@@ -25,12 +25,12 @@ IMPORTANT: Windows is assumed to have been installed first (Windows installer ca
 ** Network config through `NetworkManager`, using Intel ethernet cards + Google DNS
 * Desktop environment : 
 ** `Xorg`
-** `GNOME`
+** `Qtile` (`Gnome` is also documented)
 * Advanced console environment : 
 ** Terminal emulator : `Kitty`
-** Shell : `Fish` + customisations (`Fisher`, `Tide`, `fzf.fish`, etc...) + Nerd fonts with ligatures
+** Shell : `Fish` + customisations (`Fisher`, `Starship`, `fzf.fish`, etc...) + Nerd fonts with ligatures
 * Dev environment
-** `Java`, `Python` (vanilla + `Anaconda`)
+** `Java`, `Python`, `rust`
 ** `VS code` as the default code editor
 ** `Git` + SSH + `GnuPG`, with gpg-agent acting as the ssh-agent, enabling signed commit for Github / Gitlab using Yubikeys as Smartcards
 
@@ -38,10 +38,9 @@ IMPORTANT: Windows is assumed to have been installed first (Windows installer ca
 * Intel CPU configuration
 * usage of Intel wifi card with NetworkManager
 
-
 === Workstation overview
 * AMD CPU configuration
-* GPU : nvidia card using `nvidia-dkms` drivers, using legacy XOrg mode (not Wayland), assuming 1 GPU and a dual screen setup
+* GPU : nvidia card using `nvidia` standard driver, using legacy XOrg mode (not Wayland), assuming 1 GPU and a dual screen setup
 * CUDA
 
 == Conventions
@@ -52,9 +51,10 @@ image:workstation.png[Workstation] denotes instructions valid only for the works
 == Table of content
 The sections follow the Arch wiki https://wiki.archlinux.org/index.php/Installation_guide[installation guide] organization.
 
-1. link:Preparation[Preparation] : EFI bios & windows 10 configuration before setting up Arch
-2. link:https://github.com/Jubijub/arch-config/wiki/Pre-installation[Pre-installation] : configuration of the Arch setup environment and disk partitioning
-3. link:Installation.asciidoc[Installation] : base install + base configuration
-4. link:Post-installation.asciidoc[Post-installation]: TODO
-5. link:Desktop-environment.asciidoc[Desktop environment]: GNOME config + graphical apps
-6. link:Dev-environment.asciidoc[Dev environment]: Common frameworks (Java, Python, CUDA), SSH/GnuPG
+1. link:2.Preparation.asciidoc[Preparation] : EFI bios & windows 10 configuration before setting up Arch
+2. link:3.Partitionning.asciidoc[Partitionining] : configuration of the Arch setup environment and disk partitioning
+3. link:4.Installation-Bootloader.asciidoc[Installation] : base install + base configuration, gets you to a self booting basic command line
+4. link:5.Post-installation.asciidoc[Post-installation]: Additional config for a viable self updating self booting command line
+5. link:6.Desktop-environment.asciidoc[Desktop environment]: Xorg + Qtile + desktop applications, clean shell configuration with Zsh / Fish
+6. link:7.Dev-environment.asciidoc[Dev environment]: Common frameworks (Java, Python, CUDA), VSCode, Neovim
+7. link:8-PGP-SSH-Config[GPG-SSH configuration]: how to get GPG + SSH working with a Yubikey
