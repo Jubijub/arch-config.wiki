@@ -82,7 +82,8 @@ $ pacman -S bat exa fd fzf
 * `bat`` is a replacement of `cat` with syntax higlighting, line numbers, etc...
 * `exa` is a replacement of `ls` with better coloring, Git support, etc...
 * `fd` is an enhanced `find` with a simpler syntax.
-* ` fzf` is a fuzzy search tool, to search with partial names.
+* `fzf` is a fuzzy search tool, to search with partial names.
+* `ripgrep` is a `grep` replacement.
 
 === Configure Bat
 
