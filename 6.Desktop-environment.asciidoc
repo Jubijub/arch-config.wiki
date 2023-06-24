@@ -382,6 +382,7 @@ $ curl -sL https://git.io/fisher | source && fisher install jorgebucaran/fisher
 [source, shell]
 ----
 $ fisher install catppuccin/fish
+$ fish_config theme save "Catppuccin Macchiato"
 ----
 
 === Configure fzf
