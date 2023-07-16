@@ -216,14 +216,24 @@ Add SkipReview
 sudo vim /etc/paru.conf
 ----
 
+=== Configure Pacman
 
-
-=== Enable colored output
-
+This enables colored output and parallel download.
 [source, bash]
 ----
 sudo vim /etc/pacman.conf
 #Uncomment the line Color
+#Uncomment the line ParallelDownloads = 5
+----
+
+=== Configure paccache
+
+This enables automatic cleaning of pacman cache (weekly)
+
+[source, bash]
+----
+paru -S pacman-contrib
+sudo systemctl enable paccache.timer
 ----
 
 == Install `reflector` to manage `/etc/pacmand.d/mirrorlist` automatically
