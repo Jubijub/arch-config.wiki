@@ -185,7 +185,7 @@ $ paru -R xterm <1>
 === Install Qtile
 [source, shell]
 ----
-$ paru -S qtile qtile-extras-git rofi python-rofi python-dbus-next network-manager-applet blueman bottom picom-git
+$ paru -S qtile qtile-extras-git rofi python-rofi python-dbus-next network-manager-applet blueman bottom picom-git xorg-xrandr
 ----
 
 === Install useful GNOME softwares
