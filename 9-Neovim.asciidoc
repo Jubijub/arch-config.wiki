@@ -25,24 +25,27 @@ cd ~/.config/nvim
 
 ==== Lazy (Plugin manager)
 *Reference* : https://github.com/folke/lazy.nvim
-Edit `~/.config/jubi/nvim/lua/jubi/init.lua`
+Edit `~/.config/nvim/lua/jubi/init.lua`
 
 [source, lua]
 ----
-local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim" # <.>
+require("jubi.remap")
+require("jubi.set")
+
+local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim" <.>
 if not vim.loop.fs_stat(lazypath) then
-  vim.fn.system({
-    "git",
-    "clone",
-    "--filter=blob:none",
-    "https://github.com/folke/lazy.nvim.git",
-    "--branch=stable", -- latest stable release
-    lazypath,
-  })
+    vim.fn.system({
+        "git",
+        "clone",
+        "--filter=blob:none",
+        "https://github.com/folke/lazy.nvim.git",
+        "--branch=stable", -- latest stable release
+        lazypath,
+    })
 end
 vim.opt.rtp:prepend(lazypath)
 
-require("lazy").setup("jubi.plugins") # <.>
+require("lazy").setup("jubi.plugins") <.>
 ----
 <.> This block installs Lazy if not already present
 <.> Instructs Lazy to load all the plugin configs in the `~/config/jubi/nvim/lua/jubi/plugins` directory
@@ -55,26 +58,31 @@ NOTE: For all plugins below, install them by running `:Lazy` then `I` to install
 * https://github.com/nvim-telescope/telescope.nvim
 * https://github.com/nvim-telescope/telescope-fzf-native.nvim
 
-Create `~/.config/jubi/nvim/lua/jubi/plugins/telescope.lua`
+Create `~/.config/nvim/lua/jubi/plugins/telescope.lua`
 
 [source, lua]
 ----
 return {
-  'nvim-telescope/telescope.nvim', tag = '0.1.1',
-  dependencies = { 'nvim-lua/plenary.nvim' }
+    'nvim-telescope/telescope.nvim',
+    tag = '0.1.1',
+    dependencies = { 
+        'nvim-lua/plenary.nvim',
+        'nvim-tree/nvim-web-devicons'}
 }
 ----
 
-Create `~/.config/jubi/nvim/lua/jubi/plugins/telescope-fzf-native.lua`
+Create `~/.config/nvim/lua/jubi/plugins/telescope-fzf-native.lua`
 
 [source, lua]
 ----
-return { 
-  'nvim-telescope/telescope-fzf-native.nvim', 
-  build = 'cmake -S. -Bbuild -DCMAKE_BUILD_TYPE=Release && cmake --build build --config Release && cmake --install build --prefix build' }
+return {
+    'nvim-telescope/telescope-fzf-native.nvim',
+    build =
+    'cmake -S. -Bbuild -DCMAKE_BUILD_TYPE=Release && cmake --build build --config Release && cmake --install build --prefix build'
+}
 ----
 
-Create `~/.config/jubi/nvim/after/plugin/telescope.lua`
+Create `~/.config/nvim/after/plugin/telescope.lua`
 
 [source, lua]
 ----
@@ -82,7 +90,7 @@ local builtin = require('telescope.builtin')
 vim.keymap.set('n', '<leader>pf', builtin.find_files, {})
 vim.keymap.set('n', '<C-p>', builtin.git_files, {})
 vim.keymap.set('n', '<leader>ps', function()
-  builtin.grep_string({ search = vim.fn.input("Grep > ") });
+	builtin.grep_string({ search = vim.fn.input("Grep > ") });
 end)
 ----
 
@@ -262,6 +270,15 @@ return {
   }
 }
 ----
+
+===== Python specific configuration
+Details on Python `pylsp` config https://github.com/python-lsp/python-lsp-server[here]
+
+`pylsp` is installed via Mason, but the plugins need to be installed manually.
+Use :PylspInstall <tab> to install the following plugins : 
+* `python-lsp-black` : config details https://github.com/python-lsp/python-lsp-black[here]
+* `python-lsp-ruff` : config details https://github.com/python-lsp/python-lsp-ruff[here]
+
 
 Create `~/config/jubi/nvim/after/plugin/lsp-zero.lua`
 
@@ -474,3 +491,8 @@ vim.keymap.set("n", "<Leader>dt", ':DapToggleBreakpoint<CR>')
 vim.keymap.set("n", "<Leader>dx", ':DapTerminate<CR>')
 vim.keymap.set("n", "<Leader>do", ':DapStepOver<CR>')
 ----
+
+==== Python Debug
+*Reference*: https://github.com/mfussenegger/nvim-dap-python
+
+* Install debugpy as advised (I tried with installing it in the project venv, it works too)
