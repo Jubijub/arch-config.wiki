@@ -8,11 +8,10 @@
 = Introduction
 Julien Chappuis <jubijub@gmail.com>
 
-The goal is to reach a fully functionnal Neovim environment.
+The goal is to reach a fully functionnal Neovim environment, primarily for Python / Rust usage
 
 == Neovim
-
-=== Install
+=== Base Install
 
 *Reference* : https://www.youtube.com/watch?v=w7i4amO_zaE[ThePrimeagen 0 to LSP Neovim tutorial]
 
@@ -20,10 +19,83 @@ The goal is to reach a fully functionnal Neovim environment.
 ----
 $ paru -S neovim xclip npm ripgrep
 mkdir -p ~/.config/nvim
+mkdir -p ~/.config/nvim/lua/jubi
 cd ~/.config/nvim
 ----
 
-==== Lazy (Plugin manager)
+=== Custom remaps
+
+Edit `~/.config/nvim/lua/jubi/remap.lua`
+
+[source, lua]
+----
+vim.g.mapleader = " "
+vim.keymap.set("n", "<leader>pv", vim.cmd.Ex)
+
+-- Allows to move selected text up and down
+vim.keymap.set("v", "J", ":m '>+1<CR>gv=gv")
+vim.keymap.set("v", "K", ":m '<-2<CR>gv=gv")
+
+-- cursor stays in place when appending the line below
+vim.keymap.set("n", "J", "mzJ`z")
+-- cursor stays in the middle during half page jumps
+vim.keymap.set("n", "<C-d>", "<C-d>zz")
+vim.keymap.set("n", "<C-u>", "<C-u>zz")
+-- search term stays in the middle during searches
+vim.keymap.set("n", "n", "nzzzv")
+vim.keymap.set("n", "N", "Nzzzv")
+
+-- pasting foo over bar keeps foo in the buffer
+vim.keymap.set("x", "<leader>p", [["_dP]])
+
+-- Copies to system clipboard
+vim.keymap.set({ "n", "v" }, "<leader>y", [["+y]])
+vim.keymap.set("n", "<leader>Y", [["+Y]])
+
+-- Quickfix navigation
+vim.keymap.set("n", "<C-k>", "<cmd>cnext<CR>zz")
+vim.keymap.set("n", "<C-j>", "<cmd>cprev<CR>zz")
+vim.keymap.set("n", "<leader>k", "<cmd>lnext<CR>zz")
+vim.keymap.set("n", "<leader>j", "<cmd>lprev<CR>zz")
+----
+
+=== Custom options
+
+Edit `~/.config/nvim/lua/jubi/set.lua`
+
+[source, lua]
+----
+vim.opt.nu = true
+vim.opt.relativenumber = true
+vim.opt.cursorline = true
+
+vim.opt.tabstop = 4
+vim.opt.softtabstop = 4
+vim.opt.shiftwidth = 4
+vim.opt.expandtab = true
+
+vim.opt.smartindent = true
+
+vim.opt.swapfile = false
+vim.opt.backup = false
+vim.opt.undodir = os.getenv("HOME") .. "/.vim/undodir"
+vim.opt.undofile = true
+
+vim.opt.hlsearch = false
+vim.opt.incsearch = true
+
+vim.opt.termguicolors = true
+
+vim.opt.scrolloff = 8
+vim.opt.signcolumn = "yes"
+
+vim.opt.updatetime = 50
+
+vim.opt.colorcolumn = "80"
+----
+
+== Plugin managers
+=== Lazy (General plugin manager)
 *Reference* : https://github.com/folke/lazy.nvim
 Edit `~/.config/nvim/lua/jubi/init.lua`
 
@@ -52,7 +124,20 @@ require("lazy").setup("jubi.plugins") <.>
 
 NOTE: For all plugins below, install them by running `:Lazy` then `I` to install
 
-==== Telescope (Fuzzy finder)
+=== Mason (LSP servers/DAP servers/linters/formatters plugin manager)
+*Reference* : https://github.com/williamboman/mason.nvim
+
+[source, lua]
+----
+return {
+    "williamboman/mason.nvim",
+    "williamboman/mason-lspconfig.nvim",
+    build = ":MasonUpdate" -- :MasonUpdate updates registry contents
+}
+----
+
+== File navigation - Search
+=== Telescope (Fuzzy finder)
 *References* : 
 
 * https://github.com/nvim-telescope/telescope.nvim
@@ -64,8 +149,8 @@ Create `~/.config/nvim/lua/jubi/plugins/telescope.lua`
 ----
 return {
     'nvim-telescope/telescope.nvim',
-    tag = '0.1.1',
-    dependencies = { 
+    tag = '0.1.4',
+    dependencies = {
         'nvim-lua/plenary.nvim',
         'nvim-tree/nvim-web-devicons'}
 }
@@ -76,9 +161,8 @@ Create `~/.config/nvim/lua/jubi/plugins/telescope-fzf-native.lua`
 [source, lua]
 ----
 return {
-    'nvim-telescope/telescope-fzf-native.nvim',
-    build =
-    'cmake -S. -Bbuild -DCMAKE_BUILD_TYPE=Release && cmake --build build --config Release && cmake --install build --prefix build'
+    'nvim-telescope/telescope-fzf-native.nvim', 
+    build = 'cmake -S. -Bbuild -DCMAKE_BUILD_TYPE=Release && cmake --build build --config Release && cmake --install build --prefix build'
 }
 ----
 
@@ -89,12 +173,11 @@ Create `~/.config/nvim/after/plugin/telescope.lua`
 local builtin = require('telescope.builtin')
 vim.keymap.set('n', '<leader>pf', builtin.find_files, {})
 vim.keymap.set('n', '<C-p>', builtin.git_files, {})
-vim.keymap.set('n', '<leader>ps', function()
-	builtin.grep_string({ search = vim.fn.input("Grep > ") });
-end)
+vim.keymap.set('n', '<leader>ps', builtin.live_grep, {})
+vim.keymap.set('n', '<leader>pb', builtin.buffers, {})
 ----
 
-==== Harpoon (Fast switcher between a set of files)
+=== Harpoon (Fast switcher between a set of files)
 *Reference* : https://github.com/ThePrimeagen/harpoon
 
 Create `~/.config/jubi/nvim/lua/jubi/plugins/harpoon.lua`
@@ -122,261 +205,7 @@ vim.keymap.set("n", "<C-n>", function () ui.nav_file(3) end)
 vim.keymap.set("n", "<C-s>", function () ui.nav_file(4) end)
 ----
 
-==== Catppuccin (Colorscheme)
-*Reference* : https://github.com/catppuccin/nvim
-
-Create `~/config/jubi/nvim/lua/jubi/plugins/catppuccin.lua`
-
-[source, lua]
-----
-return { 
-	"catppuccin/nvim", 
-	name = "catppuccin",
-	lazy = false,
-	priority = 1000,
-	config = function()
-		require("catppuccin").setup {
-			flavour = "macchiato"
-		}
-		vim.cmd.colorscheme "catppuccin"
-	end,
-}
-----
-
-==== LuaLine (Pretty status line)
-*Reference* : https://github.com/nvim-lualine/lualine.nvim
-
-Create `~/config/jubi/nvim/lua/jubi/plugins/lualine.lua`
-
-[source, lua]
-----
-return {
-    'nvim-lualine/lualine.nvim',
-    dependencies = {
-        'nvim-tree/nvim-web-devicons', opt = true
-    }
-}
-----
-
-Create `~/.config/nvim/after/plugin/lualine.lua`
-
-[source, lua]
-----
-require('lualine').setup {
-    options = {
-        icons_enabled = true,
-        theme = 'auto',
-        component_separators = { left = '', right = '' },
-        section_separators = { left = '', right = '' },
-        disabled_filetypes = {
-            statusline = {},
-            winbar = {},
-        },
-        ignore_focus = {},
-        always_divide_middle = true,
-        globalstatus = false,
-        refresh = {
-            statusline = 1000,
-            tabline = 1000,
-            winbar = 1000,
-        }
-    },
-    sections = {
-        lualine_a = { 'mode' },
-        lualine_b = { 'branch', 'diff', 'diagnostics' },
-        lualine_c = { 'filename' },
-        lualine_x = { 'encoding', 'fileformat', 'filetype' },
-        lualine_y = { 'progress' },
-        lualine_z = { 'location' }
-    },
-    inactive_sections = {
-        lualine_a = {},
-        lualine_b = {},
-        lualine_c = { 'filename' },
-        lualine_x = { 'location' },
-        lualine_y = {},
-        lualine_z = {}
-    },
-    tabline = {},
-    winbar = {},
-    inactive_winbar = {},
-    extensions = {}
-}
-----
-
-==== Tree-sitter (Syntax highlighter)
-*Reference* : https://github.com/catppuccin/nvim
-
-Create `~/config/jubi/nvim/lua/jubi/plugins/treesitter.lua`
-
-[source, lua]
-----
-return {
-	"nvim-treesitter/nvim-treesitter", 
-	build = ":TSUpdate"
-}
-----
-
-Create `~/config/jubi/nvim/after/plugins/treesitter.lua`
-
-[source, lua]
-----
-require'nvim-treesitter.configs'.setup {
-	-- A list of parser names, or "all" (the five listed parsers should always be installed)
-	ensure_installed = { "bash", "c", "dockerfile", "fish", "git_config", "git_rebase", "html", "javascript", "json", "lua", "markdown", "python", "query", "rust", "toml", "typescript", "vim", "vimdoc"},
-
-	-- Install parsers synchronously (only applied to `ensure_installed`)
-	sync_install = false,
-
-	-- Automatically install missing parsers when entering buffer
-	-- Recommendation: set to false if you don't have `tree-sitter` CLI installed locally
-	auto_install = true,
-
-	-- Setting this to true will run `:h syntax` and tree-sitter at the same time.
-	-- Set this to `true` if you depend on 'syntax' being enabled (like for indentation).
-	-- Using this option may slow down your editor, and you may see some duplicate highlights.
-	-- Instead of true it can also be a list of languages
-	additional_vim_regex_highlighting = false,
-}
-----
-
-Save and type `:so` to start installing the parsers.
-
-==== LSP-zero (LSP server meta plugin)
-*Reference* : https://github.com/VonHeikemen/lsp-zero.nvim
-
-Create `~/config/jubi/nvim/lua/jubi/plugins/lsp-zero.lua`
-
-[source, lua]
-----
-return {
-  'VonHeikemen/lsp-zero.nvim',
-  branch = 'v2.x',
-  dependencies = {
-    -- LSP Support
-    {'neovim/nvim-lspconfig'},             -- Required
-    {                                      -- Optional
-      'williamboman/mason.nvim',
-      build = function()
-        pcall(vim.cmd, 'MasonUpdate')
-      end,
-    },
-    {'williamboman/mason-lspconfig.nvim'}, -- Optional
-
-    -- Autocompletion
-    {'hrsh7th/nvim-cmp'},     -- Required
-    {'hrsh7th/cmp-nvim-lsp'}, -- Required
-    {'L3MON4D3/LuaSnip'},     -- Required
-  }
-}
-----
-
-===== Python specific configuration
-Details on Python `pylsp` config https://github.com/python-lsp/python-lsp-server[here]
-
-`pylsp` is installed via Mason, but the plugins need to be installed manually.
-Use :PylspInstall <tab> to install the following plugins : 
-* `python-lsp-black` : config details https://github.com/python-lsp/python-lsp-black[here]
-* `python-lsp-ruff` : config details https://github.com/python-lsp/python-lsp-ruff[here]
-
-
-Create `~/config/jubi/nvim/after/plugin/lsp-zero.lua`
-
-[source, lua]
-----
-local lsp = require('lsp-zero').preset({"recommended"})
-
-lsp.ensure_installed({
-    "bashls",
-    "cssls",
-    "dockerls",
-    "html",
-    "jsonls",
-    "lua_ls",
-    "pylsp",
-    "rust_analyzer",
-    "sqlls",
-})
-
--- (Optional) Configure lua language server for neovim
-require('lspconfig').lua_ls.setup(lsp.nvim_lua_ls())
-
-local cmp = require('cmp')
-local cmp_select = {behavior = cmp.SelectBehavior.Select}
-local cmp_mappings = lsp.defaults.cmp_mappings({
-    ["<C-p>"] = cmp.mapping.select_prev_item(cmp_select),
-    ["<C-n>"] = cmp.mapping.select_next_item(cmp_select),
-    ["<C-y>"] = cmp.mapping.confirm({ select = true }),
-    ["<C-Space>"] = cmp.mapping.complete(),
-})
-
-lsp.setup_nvim_cmp({
-  mapping = cmp_mappings
-})
-
-
-lsp.on_attach(function(client, bufnr)
-  local opts = {buffer = bufnr, remap = false}
-
-  vim.keymap.set("n", "gd", function() vim.lsp.buf.definition() end, opts)
-  vim.keymap.set("n", "K", function() vim.lsp.buf.hover() end, opts)
-  vim.keymap.set("n", "<leader>vws", function() vim.lsp.buf.workspace_symbol() end, opts)
-  vim.keymap.set("n", "<leader>vd", function() vim.diagnostic.open_float() end, opts)
-  vim.keymap.set("n", "[d", function() vim.diagnostic.goto_next() end, opts)
-  vim.keymap.set("n", "]d", function() vim.diagnostic.goto_prev() end, opts)
-  vim.keymap.set("n", "<leader>vca", function() vim.lsp.buf.code_action() end, opts)
-  vim.keymap.set("n", "<leader>vrr", function() vim.lsp.buf.references() end, opts)
-  vim.keymap.set("n", "<leader>vrn", function() vim.lsp.buf.rename() end, opts)
-  vim.keymap.set("i", "<C-h>", function() vim.lsp.buf.signature_help() end, opts)
-end)
-
-lsp.setup()
-
-vim.diagnostic.config({
-    virtual_text = true
-})
-----
-
-==== UndoTree (Undo history navigator)
-*Reference* : https://github.com/mbbill/undotree
-
-Create `~/config/jubi/nvim/lua/jubi/plugins/undotree.lua`
-
-[source, lua]
-----
-return {
-	"mbbill/undotree"
-}
-----
-
-Create `~/config/jubi/nvim/after/plugin/undotree.lua`
-
-[source, lua]
-----
-vim.keymap.set("n", "<leader>u", vim.cmd.UndotreeToggle)
-----
-
-==== Fugitive (Git plugin)
-*Reference* : https://github.com/tpope/vim-fugitive
-
-Create `~/config/jubi/nvim/lua/jubi/plugins/vim-fugitive.lua`
-
-[source, lua]
-----
-return {
-	"tpope/vim-fugitive"
-}
-----
-
-Create `~/config/jubi/nvim/after/plugin/vim-fugitive.lua`
-
-[source, lua]
-----
-vim.keymap.set("n", "<leader>gs", vim.cmd.Git)
-----
-
-
-==== Vim-illuminate (Highlights similar words)
+=== Vim-illuminate (Highlights similar words)
 *Reference* : https://github.com/RRethy/vim-illuminate
 
 Create `~/.config/nvim/lua/jubi/plugins/vim-illuminate.lua`
@@ -405,7 +234,439 @@ for group, value in pairs(highlights) do
 end
 ----
 
-==== Rust-tools
+== LSP - Parsers - Highlighters - Debuggers - Formatters
+=== Tree-sitter (Syntax highlighter)
+*Reference* : https://github.com/nvim-treesitter/nvim-treesitter
+
+Create `~/config/jubi/nvim/lua/jubi/plugins/treesitter.lua`
+
+[source, lua]
+----
+return {
+	"nvim-treesitter/nvim-treesitter", 
+	build = ":TSUpdate"
+}
+----
+
+Create `~/config/jubi/nvim/after/plugin/treesitter.lua`
+
+[source, lua]
+----
+require'nvim-treesitter.configs'.setup {
+	-- A list of parser names, or "all" (the five listed parsers should always be installed)
+	ensure_installed = { "bash", "c", "dockerfile", "fish", "git_config", "git_rebase", "html", "javascript", "json", "lua", "markdown", "python", "query", "rust", "toml", "typescript", "vim", "vimdoc"},
+
+	-- Install parsers synchronously (only applied to `ensure_installed`)
+	sync_install = false,
+
+	-- Automatically install missing parsers when entering buffer
+	-- Recommendation: set to false if you don't have `tree-sitter` CLI installed locally
+	auto_install = true,
+
+	-- Setting this to true will run `:h syntax` and tree-sitter at the same time.
+	-- Set this to `true` if you depend on 'syntax' being enabled (like for indentation).
+	-- Using this option may slow down your editor, and you may see some duplicate highlights.
+	-- Instead of true it can also be a list of languages
+	additional_vim_regex_highlighting = false,
+}
+----
+
+Save and type `:so` to start installing the parsers.
+
+=== nvim-lspconfig (LSP base plugin + configuration)
+
+NOTE: I do not use LSP zero, in order to have full control on the LSP configuration. This setup uses the base Neovim `nvim-lspconfig`, and builds from there.
+
+*Reference* : https://github.com/neovim/nvim-lspconfig
+
+*Usage*: This is the base plugin enabling Language Server Protocol usage in Neovim, bringing it on par with Visual Studio Code.
+
+Create `~/.config/nvim/lua/jubi/plugins/nvim-lspconfig.lua`
+
+[source, lua]
+----
+return {
+    'neovim/nvim-lspconfig',
+}
+----
+
+Create `~/.config/nvim/after/plugin/lspconfig_meta.lua`
+
+[source, lua]
+----
+-- This fully configures nvim-lsp, mason-lspconfig, nvim-cmp and nvim-dap
+
+vim.opt.completeopt = { "menu", "menuone", "noselect" }
+
+-- Keybindings
+vim.api.nvim_create_autocmd('LspAttach', {
+    desc = 'LSP actions',
+    callback = function(event)
+        local opts = { buffer = event.buf }
+        vim.keymap.set('n', 'gD', vim.lsp.buf.declaration, opts)
+        vim.keymap.set('n', 'gd', vim.lsp.buf.definition, opts)
+        vim.keymap.set('n', 'K', vim.lsp.buf.hover, opts)
+        vim.keymap.set('n', 'gi', vim.lsp.buf.implementation, opts)
+        vim.keymap.set('n', '<C-h>', vim.lsp.buf.signature_help, opts)
+        vim.keymap.set('n', '<leader>wa', vim.lsp.buf.add_workspace_folder, opts)
+        vim.keymap.set('n', '<leader>wr', vim.lsp.buf.remove_workspace_folder, opts)
+        vim.keymap.set('n', '<leader>wl', function()
+            print(vim.inspect(vim.lsp.buf.list_workspace_folders()))
+        end, opts)
+        vim.keymap.set('n', '<leader>D', vim.lsp.buf.type_definition, opts)
+        vim.keymap.set('n', '<leader>rn', vim.lsp.buf.rename, opts)
+        vim.keymap.set({ 'n', 'v' }, '<leader>ca', vim.lsp.buf.code_action, opts)
+        vim.keymap.set('n', 'gr', vim.lsp.buf.references, opts)
+        vim.keymap.set('n', '<leader>ds', vim.lsp.buf.document_symbol, opts)
+        vim.keymap.set('n', '<leader>f', function()
+            vim.lsp.buf.format { async = true }
+        end, opts)
+        vim.keymap.set('n', '<leader>dl', function() vim.diagnostic.open_float() end, opts)
+        vim.keymap.set('n', '[d', function() vim.diagnostic.goto_next() end, opts)
+        vim.keymap.set('n', ']d', function() vim.diagnostic.goto_prev() end, opts)
+    end
+})
+
+-- Mason configuration
+require("mason").setup()
+require("mason-lspconfig").setup {}
+
+-- vim lua api - must be enabled before lspconfig
+require("neodev").setup({
+    -- add any options here, or leave empty to use the default settings
+})
+
+local lspconfig = require('lspconfig')
+
+-- autocomplete configuration
+local cmp = require('cmp')
+cmp.setup {
+    mapping = {
+        ["<C-p>"] = cmp.mapping.select_prev_item(),
+        ["<C-n>"] = cmp.mapping.select_next_item(),
+        ["<C-y>"] = cmp.mapping.confirm({ select = true }),
+        ["<C-Space>"] = cmp.mapping.complete(),
+    },
+    window = {
+        completion = {
+            winhighlight = "Normal:Pmenu,FloatBorder:Pmenu,Search:None",
+            col_offset = -3,
+            side_padding = 0,
+        },
+    },
+    sources = {
+        { name = 'nvim_lsp' }, -- should probably be first
+        { name = 'buffer' },
+        { name = 'emoji' },
+        { name = 'luasnip' },
+        { name = 'nvim_lsp_signature_help' },
+        { name = 'path' },
+    },
+    formatting = {
+        fields = { "kind", "abbr", "menu" },
+        format = function(entry, vim_item)
+            local kind = require("lspkind").cmp_format({ mode = "symbol_text", maxwidth = 50 })(entry, vim_item)
+            local strings = vim.split(kind.kind, "%s", { trimempty = true })
+            kind.kind = " " .. (strings[1] or "") .. " "
+            kind.menu = "    (" .. (strings[2] or "") .. ")"
+
+            return kind
+        end,
+    },
+    snippet = {
+        expand = function(args)
+            require 'luasnip'.lsp_expand(args.body)
+        end
+    },
+}
+
+-- defines autocomplete categories colors using Catppuccin theme
+vim.api.nvim_set_hl(0, "PmenuSel", { bg = "#6e738d", fg = "NONE" })
+vim.api.nvim_set_hl(0, "Pmenu", { fg = "#CAD3F5", bg = "#181926" })
+
+vim.api.nvim_set_hl(0, "CmpItemAbbrDeprecated", { fg = "#B8C0E0", bg = "NONE", strikethrough = true })
+vim.api.nvim_set_hl(0, "CmpItemAbbrMatch", { fg = "#7DC4E4", bg = "NONE", bold = true })
+vim.api.nvim_set_hl(0, "CmpItemAbbrMatchFuzzy", { fg = "#7DC4E4", bg = "NONE", bold = true })
+vim.api.nvim_set_hl(0, "CmpItemMenu", { fg = "#C6A0F6", bg = "NONE", italic = true })
+
+vim.api.nvim_set_hl(0, "CmpItemKindField", { fg = "#24273A", bg = "#ED8796" })
+vim.api.nvim_set_hl(0, "CmpItemKindProperty", { fg = "#24273A", bg = "#ED8796" })
+vim.api.nvim_set_hl(0, "CmpItemKindEvent", { fg = "#24273A", bg = "#ED8796" })
+
+vim.api.nvim_set_hl(0, "CmpItemKindText", { fg = "#24273A", bg = "#A6DA95" })
+vim.api.nvim_set_hl(0, "CmpItemKindEnum", { fg = "#24273A", bg = "#A6DA95" })
+vim.api.nvim_set_hl(0, "CmpItemKindKeyword", { fg = "#24273A", bg = "#A6DA95" })
+
+vim.api.nvim_set_hl(0, "CmpItemKindConstant", { fg = "#24273A", bg = "#EED49F" })
+vim.api.nvim_set_hl(0, "CmpItemKindConstructor", { fg = "#24273A", bg = "#EED49F" })
+vim.api.nvim_set_hl(0, "CmpItemKindReference", { fg = "#24273A", bg = "#EED49F" })
+
+vim.api.nvim_set_hl(0, "CmpItemKindFunction", { fg = "#24273A", bg = "#F5BDE6" })
+vim.api.nvim_set_hl(0, "CmpItemKindStruct", { fg = "#24273A", bg = "#F5BDE6" })
+vim.api.nvim_set_hl(0, "CmpItemKindClass", { fg = "#24273A", bg = "#F5BDE6" })
+vim.api.nvim_set_hl(0, "CmpItemKindModule", { fg = "#24273A", bg = "#F5BDE6" })
+vim.api.nvim_set_hl(0, "CmpItemKindOperator", { fg = "#24273A", bg = "#F5BDE6" })
+
+vim.api.nvim_set_hl(0, "CmpItemKindVariable", { fg = "#24273A", bg = "#8AADF4" })
+vim.api.nvim_set_hl(0, "CmpItemKindFile", { fg = "#24273A", bg = "#8AADF4" })
+
+vim.api.nvim_set_hl(0, "CmpItemKindUnit", { fg = "#24273A", bg = "#D4A959" })
+vim.api.nvim_set_hl(0, "CmpItemKindSnippet", { fg = "#24273A", bg = "#D4A959" })
+vim.api.nvim_set_hl(0, "CmpItemKindFolder", { fg = "#24273A", bg = "#D4A959" })
+
+vim.api.nvim_set_hl(0, "CmpItemKindMethod", { fg = "#24273A", bg = "#91D7E3" })
+vim.api.nvim_set_hl(0, "CmpItemKindValue", { fg = "#24273A", bg = "#91D7E3" })
+vim.api.nvim_set_hl(0, "CmpItemKindEnumMember", { fg = "#24273A", bg = "#91D7E3" })
+
+vim.api.nvim_set_hl(0, "CmpItemKindInterface", { fg = "#24273A", bg = "#8BD5CA" })
+vim.api.nvim_set_hl(0, "CmpItemKindColor", { fg = "#24273A", bg = "#8BD5CA" })
+vim.api.nvim_set_hl(0, "CmpItemKindTypeParameter", { fg = "#24273A", bg = "#8BD5CA" })
+
+
+------------------------------------------------------------------------------
+-- LSP servers configuration
+------------------------------------------------------------------------------
+
+local lsp_capabilities = require('cmp_nvim_lsp').default_capabilities()
+local get_servers = require('mason-lspconfig').get_installed_servers
+
+for _, server_name in ipairs(get_servers()) do
+    lspconfig[server_name].setup({
+        capabilities = lsp_capabilities,
+    })
+end
+
+require('lspconfig').pylsp.setup {
+    settings = {
+        pylsp = {
+            plugins = {
+                jedi_completion = {
+                    enabled = true,
+                    eager = true,
+                    cache_for = { "numpy", "scipy" }
+                },
+                jedi_definition = {
+                    enabled = true,
+                    follow_imports = true,
+                    follow_builtin_imports = true,
+                },
+                jedi_hover = { enabled = true },
+                jedi_references = { enabled = true },
+                jedi_signature_help = { enabled = true },
+                jedi_symbols = { enabled = true, all_scopes = true, include_import_symbols = true },
+                preload = { enabled = true, modules = { "numpy", "scipy" } },
+                isort = { enabled = false },
+                spyder = { enabled = false },
+                memestra = { enabled = false },
+                pycodestyle = { enabled = false }, -- not work
+                flake8 = { enabled = false },
+                pyflakes = { enabled = false },
+                yapf = { enabled = true },
+                pylint = { enabled = false },
+                ruff = {
+                    enabled = true,
+                    extendSelect = { "I" },
+                },
+                black = { enabled = true }
+            }
+        }
+    }
+}
+
+require('lspconfig').lua_ls.setup {
+    on_init = function(client)
+        local path = client.workspace_folders[1].name
+        if not vim.loop.fs_stat(path .. '/.luarc.json') and not vim.loop.fs_stat(path .. '/.luarc.jsonc') then
+            client.config.settings.Lua = vim.tbl_deep_extend('force', client.config.settings.Lua, {
+                runtime = {
+                    -- Tell the language server which version of Lua you're using (most likely LuaJIT in the case of Neovim)
+                    version = 'LuaJIT'
+                },
+                -- Make the server aware of Neovim runtime files
+                workspace = {
+                    library = { vim.env.VIMRUNTIME }
+                    -- or pull in all of 'runtimepath'. NOTE: this is a lot slower
+                    -- library = vim.api.nvim_get_runtime_file("", true)
+                }
+            })
+
+            client.notify("workspace/didChangeConfiguration", { settings = client.config.settings })
+        end
+        return true
+    end,
+    settings = {
+        Lua = {
+            completion = {
+                callSnippet = "Replace"
+            }
+        }
+    }
+}
+----
+
+=== nvim-dap (Debugger base plugin)
+*Reference* : https://github.com/mfussenegger/nvim-dap
+
+*Usage*: This is the base plugin enabling debugging.
+
+Create `~/config/jubi/nvim/lua/jubi/plugins/nvim-dap.lua` 
+
+[source, lua]
+----
+return {
+    'mfussenegger/nvim-dap',
+    dependencies = {
+        'rcarriga/nvim-dap-ui',
+        'mfussenegger/nvim-dap-python',
+    }
+}
+----
+
+[source, lua]
+----
+require("dapui").setup()
+require("dap-python").setup()
+
+local dap, dapui = require("dap"), require("dapui")
+
+dap.listeners.after.event_initialized["dapui_config"] = function()
+    dapui.open()
+end
+dap.listeners.before.event_terminated["dapui_config"] = function()
+    dapui.close()
+end
+dap.listeners.before.event_exited["dapui_config"] = function()
+    dapui.close()
+end
+
+local sign = vim.fn.sign_define
+
+-- Insert language specific configuration here
+
+-- These are to override the default highlight groups for catppuccin (see https://github.com/catppuccin/nvim/#special-integrations)
+sign("DapBreakpoint", { text = "●", texthl = "DapBreakpoint", linehl = "", numhl = "" })
+sign("DapBreakpointCondition", { text = "●", texthl = "DapBreakpointCondition", linehl = "", numhl = "" })
+sign("DapLogPoint", { text = "◆", texthl = "DapLogPoint", linehl = "", numhl = "" })
+
+
+vim.keymap.set("n", "<F9>", ':DapToggleBreakpoint<CR>')
+vim.keymap.set("n", "<s-F5>", ':DapTerminate<CR>')
+vim.keymap.set("n", "<F5>", ':DapContinue<CR>')
+vim.keymap.set("n", "<F10>", ':DapStepOver<CR>')
+vim.keymap.set("n", "<F11>", ':DapStepInto<CR>')
+vim.keymap.set("n", "<s-F11>", ':DapStepOut<CR>')
+----
+
+=== conform-nvim (Formatter base plugin)
+*Reference*: https://github.com/stevearc/conform.nvim
+
+*Usage*: successor of `null-ls`, makes clever use of the appropriate formatters, also enables format on save.
+
+Create `~/config/jubi/nvim/lua/jubi/plugins/conform-nvim.lua` 
+
+[source, lua]
+----
+return {
+  'stevearc/conform.nvim',
+  opts = {},
+}
+----
+
+[source, lua]
+----
+Create `~/.config/nvim/after/plugin/conform-nvim.lua`
+
+require("conform").setup({
+    formatters_by_ft = {
+        lua = { "stylua" },
+        -- Conform will run multiple formatters sequentially
+        python = { "ruff_format" },
+        -- Use a sub-list to run only the first available formatter
+        javascript = { { "prettierd", "prettier" } },
+    },
+    format_on_save = {
+        -- I recommend these options. See :help conform.format for details.
+        lsp_fallback = true,
+        timeout_ms = 500,
+    },
+})
+----
+
+== Language specific config
+=== Lua
+*Reference*: https://github.com/folke/neodev.nvim
+
+*Usage*: configures LuaLSP to autocomplete vim functions / objects like `vim`, which makes typing lua neovim configs a lot easier and removes warnings such as `Undefined global 'vim'`.
+
+Create `~/.config/nvim/lua/jubi/plugins/neodev-nvim.lua`
+
+[source, lua]
+----
+return {
+    "folke/neodev.nvim",
+    opts = {}
+}
+----
+
+=== Python LSP
+*Reference*:
+Details on Python `pylsp` config https://github.com/python-lsp/python-lsp-server[here]
+
+`pylsp` is installed via Mason. The `pylsp` plugin is installed via :PylspInstall <tab> to install the following plugins : 
+* * `python-lsp-mypy` : config details https://github.com/python-lsp/python-lsp-black[here]
+
+*Usage*: I use Python-LSP metapackage, which uses : 
+* Jedi for autocompletion, static code analysis
+* Ruff for linting and import sorting (formatting is also done by Ruff, but via Conform)
+
+Append to `~/.config/nvim/after/plugin/lspconfig_meta.lua`, in the LSP Server configuration section.
+
+[source, lua]
+----
+require('lspconfig').pylsp.setup {
+    settings = {
+        pylsp = {
+            plugins = {
+                jedi_completion = {
+                    enabled = true,
+                    eager = true,
+                    cache_for = { "numpy", "scipy" }
+                },
+                jedi_definition = {
+                    enabled = true,
+                    follow_imports = true,
+                    follow_builtin_imports = true,
+                },
+                jedi_hover = { enabled = true },
+                jedi_references = { enabled = true },
+                jedi_signature_help = { enabled = true },
+                jedi_symbols = { enabled = true, all_scopes = true, include_import_symbols = true },
+                preload = { enabled = true, modules = { "numpy", "scipy" } },
+                isort = { enabled = false },
+                spyder = { enabled = false },
+                memestra = { enabled = false },
+                pycodestyle = { enabled = false }, -- not work
+                flake8 = { enabled = false },
+                pyflakes = { enabled = false },
+                yapf = { enabled = true },
+                pylint = { enabled = false },
+                ruff = {
+                    enabled = true,
+                    extendSelect = { "I" },
+                },
+                black = { enabled = true }
+            }
+        }
+    }
+}
+----
+
+=== Python Debug
+*Reference*: https://github.com/mfussenegger/nvim-dap-python
+
+* Install debugpy as advised (I tried with installing it in the project venv, it works too)
+
+=== Rust-tools
 *Reference* : 
 
 * https://www.youtube.com/watch?v=gihHLsClHF0 (end to end install process)
@@ -461,38 +722,320 @@ rt.setup({
 })
 ----
 
-Create `~/.config/nvim/after/plugin/nvim-dap.lua`
+Add to  `~/.config/nvim/after/plugin/nvim-dap.lua`, before the key mapping section
 
 [source, lua]
 ----
-require("dapui").setup()
+local mason_registry = require("mason-registry")
+local codelldb = mason_registry.get_package("codelldb")
+local codelldb_root = codelldb:get_install_path() .. "/extension/"
+local codelldb_path = codelldb_root .. "adapter/codelldb"
+local liblldb_path = codelldb_root .. "lldb/lib/liblldb.so"
 
-local dap, dapui = require("dap"), require("dapui")
+dap.adapters.codelldb = {
+    type = 'server',
+    port = "${port}",
+    executable = {
+        -- CHANGE THIS to your path!
+        command = codelldb_path,
+        args = { "--port", "${port}" },
+    }
+}
 
-dap.listeners.after.event_initialized["dapui_config"] = function()
-    dapui.open()
-end
-dap.listeners.before.event_terminated["dapui_config"] = function()
-    dapui.close()
-end
-dap.listeners.before.event_exited["dapui_config"] = function()
-    dapui.close()
-end
-
-local sign = vim.fn.sign_define
-
--- These are to override the default highlight groups for catppuccin (see https://github.com/catppuccin/nvim/#special-integrations)
-sign("DapBreakpoint", { text = "●", texthl = "DapBreakpoint", linehl = "", numhl = "" })
-sign("DapBreakpointCondition", { text = "●", texthl = "DapBreakpointCondition", linehl = "", numhl = "" })
-sign("DapLogPoint", { text = "◆", texthl = "DapLogPoint", linehl = "", numhl = "" })
-
-
-vim.keymap.set("n", "<Leader>dt", ':DapToggleBreakpoint<CR>')
-vim.keymap.set("n", "<Leader>dx", ':DapTerminate<CR>')
-vim.keymap.set("n", "<Leader>do", ':DapStepOver<CR>')
+dap.configurations.rust = {
+    {
+        name = "Launch file",
+        type = "codelldb",
+        request = "launch",
+        -- program = function()
+        --     return vim.fn.input('Path to executable: ', vim.fn.getcwd() .. '/', 'file')
+        -- end,
+        program = codelldb_path,
+        cwd = '${workspaceFolder}',
+        stopOnEntry = false,
+    },
+}
 ----
 
-==== Python Debug
-*Reference*: https://github.com/mfussenegger/nvim-dap-python
+== Versioning
+=== UndoTree (Undo history navigator)
+*Reference*: https://github.com/mbbill/undotree
 
-* Install debugpy as advised (I tried with installing it in the project venv, it works too)
+Create `~/config/jubi/nvim/lua/jubi/plugins/undotree.lua`
+
+[source, lua]
+----
+return {
+	"mbbill/undotree"
+}
+----
+
+Create `~/config/jubi/nvim/after/plugin/undotree.lua`
+
+[source, lua]
+----
+vim.keymap.set("n", "<leader>u", vim.cmd.UndotreeToggle)
+----
+
+=== Fugitive (Git plugin)
+*Reference*: https://github.com/tpope/vim-fugitive
+
+Create `~/config/jubi/nvim/lua/jubi/plugins/vim-fugitive.lua`
+
+[source, lua]
+----
+return {
+	"tpope/vim-fugitive"
+}
+----
+
+Create `~/config/jubi/nvim/after/plugin/vim-fugitive.lua`
+
+[source, lua]
+----
+vim.keymap.set("n", "<leader>gs", vim.cmd.Git)
+----
+
+=== Git signs (git decorations in buffers)
+*Reference*: https://github.com/lewis6991/gitsigns.nvim
+
+Create `~/config/jubi/nvim/lua/jubi/plugins/gitsigns.lua`
+
+[source, lua]
+----
+return {
+    "lewis6991/gitsigns.nvim",
+}
+----
+
+Create `~/.config/nvim/after/plugin/gitsigns.lua`
+
+[source, lua]
+----
+require('gitsigns').setup {
+      signs = {
+    add          = { text = '│' },
+    change       = { text = '│' },
+    delete       = { text = '_' },
+    topdelete    = { text = '‾' },
+    changedelete = { text = '~' },
+    untracked    = { text = '┆' },
+  },
+  signcolumn = true,  -- Toggle with `:Gitsigns toggle_signs`
+  numhl      = false, -- Toggle with `:Gitsigns toggle_numhl`
+  linehl     = false, -- Toggle with `:Gitsigns toggle_linehl`
+  word_diff  = false, -- Toggle with `:Gitsigns toggle_word_diff`
+  watch_gitdir = {
+    follow_files = true
+  },
+  attach_to_untracked = true,
+  current_line_blame = false, -- Toggle with `:Gitsigns toggle_current_line_blame`
+  current_line_blame_opts = {
+    virt_text = true,
+    virt_text_pos = 'eol', -- 'eol' | 'overlay' | 'right_align'
+    delay = 1000,
+    ignore_whitespace = false,
+    virt_text_priority = 100,
+  },
+  current_line_blame_formatter = '<author>, <author_time:%Y-%m-%d> - <summary>',
+  sign_priority = 6,
+  update_debounce = 100,
+  status_formatter = nil, -- Use default
+  max_file_length = 40000, -- Disable if file is longer than this (in lines)
+  preview_config = {
+    -- Options passed to nvim_open_win
+    border = 'single',
+    style = 'minimal',
+    relative = 'cursor',
+    row = 0,
+    col = 1
+  },
+  yadm = {
+    enable = false
+  },
+    on_attach                    = function(bufnr)
+        local gs = package.loaded.gitsigns
+
+        local function map(mode, l, r, opts)
+            opts = opts or {}
+            opts.buffer = bufnr
+            vim.keymap.set(mode, l, r, opts)
+        end
+
+        -- Navigation
+        map('n', ']c', function()
+            if vim.wo.diff then return ']c' end
+            vim.schedule(function() gs.next_hunk() end)
+            return '<Ignore>'
+        end, { expr = true })
+
+        map('n', '[c', function()
+            if vim.wo.diff then return '[c' end
+            vim.schedule(function() gs.prev_hunk() end)
+            return '<Ignore>'
+        end, { expr = true })
+
+        -- Actions
+        map('n', '<leader>hs', gs.stage_hunk)
+        map('n', '<leader>hr', gs.reset_hunk)
+        map('v', '<leader>hs', function() gs.stage_hunk {vim.fn.line('.'), vim.fn.line('v')} end)
+        map('v', '<leader>hr', function() gs.reset_hunk {vim.fn.line('.'), vim.fn.line('v')} end)
+        map('n', '<leader>hS', gs.stage_buffer)
+        map('n', '<leader>hu', gs.undo_stage_hunk)
+        map('n', '<leader>hR', gs.reset_buffer)
+        map('n', '<leader>hp', gs.preview_hunk)
+        map('n', '<leader>hb', function() gs.blame_line{full=true} end)
+        map('n', '<leader>tb', gs.toggle_current_line_blame)
+        map('n', '<leader>hd', gs.diffthis)
+        map('n', '<leader>hD', function() gs.diffthis('~') end)
+        map('n', '<leader>td', gs.toggle_deleted)
+
+        -- Text object
+        map({'o', 'x'}, 'ih', ':<C-U>Gitsigns select_hunk<CR>')
+    end
+}
+----
+
+== Quality of life
+=== nvim-autopairs (autocomplete pairs of characters)
+*Reference*: https://github.com/windwp/nvim-autopairs
+
+Create `~/.config/nvim/lua/jubi/plugins/nvim-autopairs.lua`
+
+[source, lua]
+----
+return {
+    'windwp/nvim-autopairs',
+    event = "InsertEnter",
+    opts = {} 
+}
+----
+
+=== vim-commentary (easier commenting)
+*Reference*: https://github.com/tpope/vim-commentary
+
+Create `~/.config/nvim/lua/jubi/plugins/vim-commentary.lua`
+
+[source, lua]
+----
+return {
+    'tpope/vim-commentary',
+}
+----
+
+== Themes - Visual appearance
+=== Catppuccin (Colorscheme)
+*Reference*: https://github.com/catppuccin/nvim
+
+Create `~/config/jubi/nvim/lua/jubi/plugins/catppuccin.lua`
+
+[source, lua]
+----
+return { 
+	"catppuccin/nvim", 
+	name = "catppuccin",
+	lazy = false,
+	priority = 1000,
+	config = function()
+		require("catppuccin").setup {
+			flavour = "macchiato"
+		}
+		vim.cmd.colorscheme "catppuccin"
+	end,
+}
+----
+
+=== Ident-blankLines (indentation / scope highlighter)
+*Reference*: https://github.com/lukas-reineke/indent-blankline.nvim
+
+*Usage*: 
+* shows thin vertical lines representing each tab stop (same as VS Code)
+* highlights the scope of variables / functions
+
+Create `~/config/jubi/nvim/lua/jubi/plugins/ident-blanklines.lua`
+
+[source, lua]
+----
+return {
+    "lukas-reineke/indent-blankline.nvim", 
+    main = "ibl", 
+    opts = {}
+}
+----
+
+Create `~/.config/nvim/after/plugin/indent-blankline.lua`
+
+[source, lua]
+----
+vim.opt.list = true
+
+require("ibl").setup {
+}
+----
+
+=== LuaLine (Pretty status line)
+*Reference*: https://github.com/nvim-lualine/lualine.nvim
+
+*Usage*: prettier vim command line
+
+Create `~/config/jubi/nvim/lua/jubi/plugins/lualine.lua`
+
+[source, lua]
+----
+return {
+    'nvim-lualine/lualine.nvim',
+    dependencies = {
+        'nvim-tree/nvim-web-devicons'
+    }
+}
+----
+
+Create `~/.config/nvim/after/plugin/lualine.lua`
+
+[source, lua]
+----
+require('lualine').setup {
+    options = {
+        icons_enabled = true,
+        theme = catppuccin,
+        component_separators = '|',
+        section_separators = { left = '', right = '' },
+        disabled_filetypes = {
+            statusline = {},
+            winbar = {},
+        },
+        ignore_focus = {},
+        always_divide_middle = true,
+        globalstatus = false,
+        refresh = {
+            statusline = 1000,
+            tabline = 1000,
+            winbar = 1000,
+        }
+    },
+    sections = {
+        lualine_a = {
+            { 'mode', separator = { left = '' }, right_padding = 2 }
+        },
+        lualine_b = { 'branch', 'diff', 'diagnostics' },
+        lualine_c = { 'filename' },
+        lualine_x = { 'encoding', 'fileformat', 'filetype' },
+        lualine_y = { 'progress' },
+        lualine_z = {
+        { 'location', separator = { right = '' }, left_padding = 2 },
+        },
+    },
+    inactive_sections = {
+        lualine_a = {},
+        lualine_b = {},
+        lualine_c = { 'filename' },
+        lualine_x = { 'location' },
+        lualine_y = {},
+        lualine_z = {}
+    },
+    tabline = {},
+    winbar = {},
+    inactive_winbar = {},
+    extensions = {}
+}
+----
