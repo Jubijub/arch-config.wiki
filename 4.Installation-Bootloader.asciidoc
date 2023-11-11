@@ -30,7 +30,7 @@ sudo curl -l "https://archlinux.org/mirrorlist/?country=CH&protocol=https&ip_ver
 
 [source, bash]
 ----
-pacstrap -K /mnt base base-devel dosfstools e2fsprogs pciutils usbutils linux linux-firmware neovim which zsh fish
+pacstrap -K /mnt base base-devel dosfstools e2fsprogs pciutils usbutils linux linux-firmware neovim terminus-font which zsh fish
 ----
 
 * `dosfstools` : userspace utilities for managing vfat (for /boot)
@@ -40,6 +40,7 @@ pacstrap -K /mnt base base-devel dosfstools e2fsprogs pciutils usbutils linux li
 * `linux` : the standard kernel
 * `linux-firmware` : binary firmwares likely required by some of your hardware to run (wifi, graphic cards)
 * `neovim` : a text-editor. I kid you not.
+* `terminus-font` : larger console fonts to use on large resolution monitors
 * `which` : executable path locator
 * `zsh` : the Zsh shell
 * `fish` : the Fish shell
@@ -117,10 +118,19 @@ LC_TIME=fr_CH.UTF-8
 <.> Because I use a different locale for `LC_MESSAGES`, I cannot use `LC_ALL` as it is not possible to override a single LC_ variable when `LC_ALL` is being used.
 
 === Configure keyboard layout
+
+Edit `/etc/vconsole.conf` as follows: 
+
 [source, bash]
 ----
-sudo echo "KEYMAP=us-acentos" >> /etc/vconsole.conf  
+KEYMAP=us #<.>
+XKBLAYOUT=us
+XKBVARIANT=altgr-intl
+FONT=ter-122n #<.>
+FONT_MAP=8859-15
 ----
+<.> The first 3 lines set the keyboard layout as US International with dead keys
+<.> The last 2 lines set the font console to be ter-1 (good for iso-8859-15 western europe languages) with a size 22, (n)ormal weight.
 
 == Set local time
 [source, bash]
