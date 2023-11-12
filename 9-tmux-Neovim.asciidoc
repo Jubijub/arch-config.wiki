@@ -677,6 +677,98 @@ require("conform").setup({
 })
 ----
 
+=== Copilot
+
+*Reference*: 
+
+* https://github.com/zbirenbaum/copilot.lua (I use this instead of the official github/copilot plugin)
+* https://github.com/jonahgoldwastaken/copilot-status.nvim (plugin to get Copilot status in lualine)
+* https://github.com/yamatsum/nonicons (icons font for lualine status)
+
+Make sure to have `nonicons` font installed (.ttf file is in the dest folder), and your terminal backup font configured
+In `kitty.conf`
+
+[source, shell]
+----
+symbol_map U+f101-U+f25c nonicons
+----
+
+Create `~/.config/nvim/lua/jubi/plugins/copilot.lua` 
+
+[source, lua]
+----
+return {
+    "zbirenbaum/copilot.lua",
+    lazy = true
+}
+----
+
+Create `~/.config/nvim/lua/jubi/plugins/copilot-status.lua`
+
+[source, lua]
+----
+return {
+    "jonahgoldwastaken/copilot-status.nvim",
+    dependencies = { "copilot.lua" },
+    lazy = true,
+    event = "BufReadPost",
+}
+----
+
+Create `~/.config/nvim/after/plugin/copilot.lua`
+
+[source, lua]
+----
+require('copilot').setup({
+    panel = {
+        enabled = false
+    },
+    suggestion = {
+        enabled = true,
+        auto_trigger = true,
+        debounce = 75,
+        keymap = {
+            accept = "<M-y>",
+            accept_line = "<M-u>",
+            accept_word = "<M-i>",
+            next = "<M-]>",
+            prev = "<M-[>",
+            dismiss = "<C-]>",
+        }
+    }
+})
+----
+
+Create `~/.config/nvim/after/plugin/copilot-status.lua`
+
+[source, lua]
+----
+require('copilot_status').setup({
+    icons = {
+        idle = " ", --\uF254 Copilot head symbol in nonicons font
+        error = " ", --\uf256 Copilot head symbol with an exclamation mark in nonicons font
+        offline = " ", --\uf255 Copilot head strike through
+        warning = " ",
+        loading = " ",
+    },
+    debug = false,
+})
+----
+
+To verify the codes, use this quick script
+
+[source, python]
+----
+#!/usr/bin/env python
+
+start_code, stop_code = 'F101', 'F25C'  # (CJK Unified Ideographs)
+start_idx, stop_idx = [int(code, 16) for code in (start_code, stop_code)]  # from hexadecimal to unicode code point
+for unicode_idx in range(start_idx, stop_idx+1):
+    print(f"{hex(unicode_idx)} - {chr(unicode_idx)}")  # from unicode code point to character
+----
+
+Then enter the characters using kitty unicode assistant kbd:[CTRL + SHIFT + U] and the code point.W
+
 == Language specific config
 === Lua
 *Reference*: https://github.com/folke/neodev.nvim
@@ -1082,9 +1174,8 @@ Create `~/.config/nvim/after/plugin/lualine.lua`
 require('lualine').setup {
     options = {
         icons_enabled = true,
-        theme = catppuccin,
+        theme = "catppuccin",
         component_separators = '|',
-        section_separators = { left = '', right = '' },
         disabled_filetypes = {
             statusline = {},
             winbar = {},
@@ -1100,14 +1191,21 @@ require('lualine').setup {
     },
     sections = {
         lualine_a = {
-            { 'mode', separator = { left = '' }, right_padding = 2 }
+            { 'mode', right_padding = 2 }
         },
         lualine_b = { 'branch', 'diff', 'diagnostics' },
         lualine_c = { 'filename' },
-        lualine_x = { 'encoding', 'fileformat', 'filetype' },
+        lualine_x = {
+            {
+                function() return require("copilot_status").status_string() end,
+                cnd = function() return require("copilot_status").enabled() end,
+            },
+            'encoding',
+            'fileformat',
+            'filetype' },
         lualine_y = { 'progress' },
         lualine_z = {
-        { 'location', separator = { right = '' }, left_padding = 2 },
+            { 'location', left_padding = 2 },
         },
     },
     inactive_sections = {
