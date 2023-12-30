@@ -127,8 +127,7 @@ $ fisher install 'ryoppippi/fish-poetry'
 ==== Configure Poetry
 [source, shell]
 ----
-$ mkdir -p /projects/.virtualenvs
-$ poetry config cache-dir /projects/.virtualenvs/
+$ poetry config virtualenvs.in-project true
 ----
 
 === Anaconda
