@@ -185,7 +185,7 @@ $ paru -R xterm <1>
 === Install Qtile
 [source, shell]
 ----
-$ paru -S qtile qtile-extras-git rofi python-rofi python-dbus-next network-manager-applet blueman bottom picom-git xorg-xrandr
+$ paru -S qtile qtile-extras-git rofi python-rofi python-dbus-next network-manager-applet blueman bottom picom-git xorg-xrandr dunst
 ----
 
 === Install useful GNOME softwares
@@ -886,7 +886,7 @@ $ paru -S baobab eog evince file-roller gdm gedit gnome-calculator gnome-charact
 $ sudo vim /etc/gdm/custom.conf
 ----
 
-- Uncomment the line `WaylandEnable=false`
+* Uncomment the line `WaylandEnable=false`
 
 [source, shell]
 ----

@@ -172,6 +172,69 @@ sudo bootctl update
 sudo bootctl status
 ----
 
+== nVidia (DKMS option for Wayland)
+*Reference*: https://wiki.hyprland.org/Nvidia/
+
+[source, bash]
+----
+sudo pacman -S nvidia-dkms <1>
+----
+<1> Works both for nvidia and nvidia-lts
+
+[source, bash]
+----
+sudo systemctl enable nvidia-suspend.service
+sudo systemctl enable nvidia-hibernate.service
+sudo systemctl enable nvidia-resume.service
+----
+
+[source, bash]
+----
+sudo pacman -S qt5-wayland qt5ct qt6-wayland qt6ct libva libva-nvidia-driver-git polkit-kde-agent dunst
+sudo pacman -S wayland-protocols-git wlroots-git hyprland-git xdg-desktop-portal-hyprland-git
+----
+
+=== Waybar
+[source, bash]
+----
+sudo pacman -S waybar
+----
+
+Add to ~/.config/hypr/hyprland.conf
+
+=== Waybar
+[source, bash]
+----
+exec-once=waybar
+----
+
+
+usermod -aG input jubi
+
+
+
+RESOURCES : 
+https://www.reddit.com/r/unixporn/comments/10fre7y/waybar_love_the_icons/ : simple bar
+https://www.reddit.com/r/unixporn/comments/13xa6wt/sway_catppuccin_waybar/ : catppuccin 
+https://github.com/linuxmobile/hyprland-dots
+https://github.com/niksingh710/gui-configuration  Nice bar with groups
+==== Bluetooth
+Use nm-applet in the systray
+
+* polkit-kde-agent is needed for authentication dialogs
+* xdg-desktop-portal-hyprland for Dbus communication between apps (file picker, screensharing, etc...) : https://wiki.hyprland.org/Useful-Utilities/Hyprland-desktop-portal/ 
+
+Add to ~/.config/hypr/hyprland.conf
+[source, bash]
+----
+env = LIBVA_DRIVER_NAME,nvidia
+env = XDG_SESSION_TYPE,wayland
+env = GBM_BACKEND,nvidia-drm
+env = __GLX_VENDOR_LIBRARY_NAME,nvidia
+env = WLR_NO_HARDWARE_CURSORS,1
+----
+
+
 == Install and configure Git
 
 === Install Git
