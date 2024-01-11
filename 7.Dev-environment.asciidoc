@@ -242,6 +242,7 @@ $ paru -S visual-studio-code-bin
 Change the font to `JetBrainsMono Nerd Font Mono`
 
 
+
 == Jetbrains Toolbox
 [source, shell]
 ----
