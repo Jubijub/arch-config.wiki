@@ -471,3 +471,286 @@ dig www.google.com
 dig -6 www.google.com
 #Verify which server is used (look for line :: SERVER 2001:4860:4860::8888 )
 ----
+
+== Install fonts
+
+=== Install base ttf fonts
+
+[source, shell]
+----
+$ paru -S ttf-dejavu noto-fonts
+----
+
+=== Install Nerd fonts (for console and coding)
+
+Nerd fonts are well known monospace coding & terminal fonts (JetBrains Mono,
+FiraCode, Inconsolatas, Droid Mono, etc...) patched with extra glyphs.
+See https://github.com/ryanoasis/nerd-fonts[Nerd fonts Github].
+Installing these fonts is the last thing required to have a fully functional
+Tide Fish prompt.
+
+WARNING: Make sure you use at least version 2.1 as it fixes a bug with
+monotype fonts
+
+Fonts are packaged individually, and usually follow the pattern ttf-<name of the nerd font>-nerd.
+
+[source, shell]
+----
+$ paru -S ttf-jetbrains-mono-nerd
+$ paru -S ttf-cascadia-code-nerd
+$ paru -S ttf-hack-nerd
+$ paru -S ttf-firacode-nerd  
+----
+
+== Install useful command line tools
+
+Since my `zsh` and `fish` config use those tools, installing them will fix the errors about those tools missing.
+
+[source, shell]
+----
+$ pacman -S bat eza fd fzf ripgrep
+----
+
+* `bat`` is a replacement of `cat` with syntax higlighting, line numbers, etc...
+* `eza` is a replacement of `ls` with better coloring, Git support, etc... (eza is a fork of exa which is no longer supported)
+* `fd` is an enhanced `find` with a simpler syntax.
+* `fzf` is a fuzzy search tool, to search with partial names.
+* `ripgrep` is a `grep` replacement.
+
+=== Configure Bat
+
+==== Configure Bat theme
+[source, shell]
+----
+$ cd ~/Download
+$ git clone https://github.com/catppuccin/bat.git
+$ cd bat
+$ mkdir -p "$(bat --config-dir)/themes"
+$ cp *.tmTheme "$(bat --config-dir)/themes"
+$ bat cache --build
+$ bat --list-themes
+----
+
+Edit `~/.config/bat/config`
+[source, bash]
+----
+--theme="Catppuccin-mocha"
+----
+
+==== Set bat as the fzf previewer
+Edit `.zshenv`
+
+[source, bash]
+----
+export FZF_DEFAULT_OPTS="--height 20% --border --preview 'bat --style=numbers --color=always --line-range :500 {}'"
+----
+
+=== Configure Eza
+
+==== Install completion files
+For Zsh : 
+
+[source, bash]
+----
+mkdir ~/.zfunc
+cd ~/.zfunc
+curl -L "https://raw.githubusercontent.com/ogham/exa/master/completions/zsh/_exa" -O
+----
+
+For Fish : 
+
+[source, bash]
+----
+mkdir -p ~/.config/fish/completions
+cd ~/.config/fish/completions
+curl -L "https://raw.githubusercontent.com/ogham/exa/master/completions/fish/exa.fish" -O
+----
+
+Verify `.zshrc`
+[source, bash]
+----
+alias exa"exa --color --time-style=long-iso"
+alias ls="exa"
+alias la="ls --long --header --icons"
+alias lg="ls --long --header --icons --git"
+----
+
+Verify `config.fish`
+[source, bash]
+----
+alias exa"exa --color --time-style=long-iso"
+alias ls="exa"
+alias la="ls --long --header --icons"
+alias lg="ls --long --header --icons --git"
+----
+
+=== Configure fd
+Verify `.zshrc`
+[source, bash]
+----
+alias fd="fd -HI" #<.>
+----
+<.> Ensures fd doesn't filter hidden directories or files
+
+Verify `config.fish`
+[source, bash]
+----
+alias fd="fd -HI" #<.>
+----
+<.> Ensures fd doesn't filter hidden directories or files
+
+
+== Configure Fish
+I use Fish as my main shell for its amazing completions, and build in features (suggestions, etc...).
+
+=== Install Fisher plugin manager
+
+[source, shell]
+----
+$ curl -sL https://git.io/fisher | source && fisher install jorgebucaran/fisher
+----
+
+=== Catppuccin Mocha Theme
+*Reference:* https://github.com/catppuccin/fish[Github Catppuccin Fish]
+
+[source, shell]
+----
+fisher install catppuccin/fish
+fish_config theme save "Catppuccin Mocha"
+----
+
+=== Configure fzf
+
+[source, shell]
+----
+fisher install PatrickF1/fzf.fish
+----
+
+==== Ensure fish loads fzf key bindings
+
+Create `~/.config/fish/functions/fish_user_key_bindings.fish`
+
+[source]
+----
+function fish_user_key_bindings
+    fzf_key_bindings
+end
+----
+
+==== Configure fzf to use bat
+Verify `~/.config/fish/config.fish`
+
+[source, bash]
+----
+# fzf
+set -Ux FZF_DEFAULT_OPTS "\
+--height 20% --border \
+--preview 'bat --style=numbers --color=always --line-range :500 {}' \
+--color=bg+:#363a4f,bg:#24273a,spinner:#f4dbd6,hl:#ed8796 \
+--color=fg:#cad3f5,header:#ed8796,info:#c6a0f6,pointer:#f4dbd6 \
+--color=marker:#f4dbd6,fg+:#cad3f5,prompt:#c6a0f6,hl+:#ed8796"
+----
+
+=== Configure Starship.rs theme
+
+[source, shell]
+----
+paru -S starship
+starship preset nerd-font-symbols -o ~/.config/starship.toml
+----
+
+=== make fish the default shell
+[source, shell]
+----
+chsh -s /bin/fish
+----
+
+== Configure Zsh
+I use Zsh when a POSIX-compliant alternative is required, or when I used
+something that doesn't support Fish well, due to its amazing completion
+capabilities, and the superb command line theme Powerlevel10k.
+
+note : configuration is shown for information only.
+If you use my `.zshenv` and `.zshrc` files, all the plugins will be
+configured already.
+
+=== Catppuccin Machiato Theme
+*Reference:* https://github.com/catppuccin/zsh-syntax-highlighting[Github Catppuccin zsh]
+
+[source, shell]
+----
+$ cd ~/Downloads
+$ git clone https://github.com/catppuccin/zsh-syntax-highlighting.git
+$ cd zsh-syntax-highlighting/themes/
+$ mkdir ~/.zsh
+$ cp -v catppuccin_mocha-zsh-syntax-highlighting.zsh ~/.zsh/
+----
+
+Edit `.zshrc`
+[source, bash]
+----
+source ~/.zsh/catppuccin_mocha-zsh-syntax-highlighting.zsh
+----
+
+=== Install Zsh extensions
+[source, shell]
+----
+$ paru -S zsh-completions zsh-autosuggestions zsh-fast-syntax-highlighting fzf zsh-theme-powerlevel10k
+----
+
+=== Configure Syntax highlighting
+Add to `.zshrc`
+
+[source, bash]
+----
+source /usr/share/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
+fast-theme free
+----
+
+=== Configure Fish-like auto-suggestions
+Add to `.zshrc`
+
+[source, bash]
+----
+source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh
+----
+
+=== Configure fzf
+Add to `.zshrc`
+
+[source, bash]
+----
+#fzf
+source /usr/share/fzf/key-bindings.zsh
+source /usr/share/fzf/completion.zsh
+----
+
+Add to `.zshenv`
+
+[source, bash]
+----
+#Catpuccin Mocha theme
+export FZF_DEFAULT_OPTS="--height 20% --border \
+     --preview 'bat --style=numbers --color=always --line-range :500 {}' \
+     --color=bg+:#363a4f,bg:#24273a,spinner:#f4dbd6,hl:#ed8796 \
+     --color=fg:#cad3f5,header:#ed8796,info:#c6a0f6,pointer:#f4dbd6 \
+     --color=marker:#f4dbd6,fg+:#cad3f5,prompt:#c6a0f6,hl+:#ed8796"
+
+export MANPAGER="sh -c 'col -bx | bat -l man -p'"
+----
+
+=== Install Powerlevel 10k
+
+[source, bash]
+----
+paru -S zsh-theme-powerlevel10k 
+----
+
+* Add `source /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme` to
+  `~/.zshrc`
+* Run Powerlevel10k configuration
+
+[source, bash]
+----
+p10k configure
+----
