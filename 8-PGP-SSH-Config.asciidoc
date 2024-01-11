@@ -411,11 +411,6 @@ At this point your keys are ready to function
 
 NOTE: If you are reinstalling your computer with existing keys you'd like to reuse, you can directly start at this stage.
 
-=== Restore the public key (OPTIONNAL, if restoring a backup)
-
-* Download your $GNUPGHOME backup
-* Get hold of your passphrase
-
 === Import GPG config
 
 [source, bash]
@@ -479,7 +474,7 @@ $ grep -ve "^#" gpg-agent.conf
 enable-ssh-support
 default-cache-ttl 60
 max-cache-ttl 120
-pinentry-program /usr/bin/pinentry-gnome3
+pinentry-program /usr/bin/pinentry-curses
 ----
 
 === Configure ZSH / Fish for use with gpg-agent
@@ -549,6 +544,63 @@ gpg --armor --export $KEYID
 
 * Go in the https://github.com/settings/keys[interface]
 * Add the keys using the exported versions above.
+
+== Restoring a working GPG/SSH environment
+
+Use this procedure to restore a working environment
+
+=== Preparation
+
+* Download your $GNUPGHOME backup
+* Get hold of your passphrase
+* Insert one of the Yubikeys
+
+=== Rebuild the GPG / SSH enviornment
+
+Import the latest public key (if the keys are expired, follow the procedure below)
+[source, bash]
+----
+mkdir ~/.gnupg
+cd ~/.gnupg
+gpg --import /<your backup>/gpg-0x<kEYID>-<date>.asc
+export KEYID=<from the output of the previous command>
+----
+
+Import the config files
+[source, bash]
+----
+curl -L "https://raw.githubusercontent.com/drduh/config/master/gpg.conf" -O
+curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/home/jubi/.gnupg/gpg-agent.conf" -O
+chmod 600 ~/.gnupg/*
+chmod 700 ~/.gnupg
+----
+
+=== Restart the daemons
+[source, bash]
+----
+gpg-connect-agent "scd serialno" "learn --force" /bye
+gpg-connect-agent updatestartuptty /bye
+----
+
+You may need to close Kitty and reopen it.
+
+=== Configure Git
+
+[source, bash]
+----
+git config --global user.signingkey $KEYID
+git config --global commit.gpgsign true <1>
+----
+<1> prevents from having to specify the -S option on git commit to sign the commit. All commits will be autosigned.
+
+=== Run checks
+[source, bash]
+----
+gpg -K #<.>
+ssh-add -L #<.>
+----
+<.> : should show the list of keys, the 2 keys should be prefixed by `ssb>` meaning they are on the key itself.
+<.> : should output the SSH public key, with the card number as the suffix
 
 == Modifying / Rotating the keys
 
@@ -623,13 +675,16 @@ $ gpg --import gpg-0x*.asc
 To force `gpg-agent` to learn the new serial number
 [source, bash]
 ----
-$ gpg-connect-agent "scd serialno" "learn --force" /bye
+gpg-connect-agent "scd serialno" "learn --force" /bye
 ----
 
 == Troubleshooting
 
 === If commit signature, or SSH signature fails
 If you get a message like `sign_and_send_pubkey: signing failed for RSA "cardno:9 031 456" from agent: agent refused operation` : 
+
+Close your terminal and restart it.
+Then launch : 
 
 [source, bash]
 ----
