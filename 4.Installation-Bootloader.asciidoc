@@ -30,8 +30,10 @@ sudo curl -l "https://archlinux.org/mirrorlist/?country=CH&protocol=https&ip_ver
 
 [source, bash]
 ----
+pacman -Sy archlinux-keyring #<.>
 pacstrap -K /mnt base base-devel dosfstools e2fsprogs pciutils usbutils linux linux-firmware neovim terminus-font which zsh fish
 ----
+<.> in the case some keys were changed after the iso was published
 
 * `dosfstools` : userspace utilities for managing vfat (for /boot)
 * `e2fsprogs` : userspace utilities for managing ext4
@@ -125,9 +127,8 @@ Edit `/etc/vconsole.conf` as follows:
 ----
 KEYMAP=us #<.>
 XKBLAYOUT=us
-XKBVARIANT=altgr-intl
+XKBMODEL=us-acentos
 FONT=ter-122n #<.>
-FONT_MAP=8859-15
 ----
 <.> The first 3 lines set the keyboard layout as US International with dead keys
 <.> The last 2 lines set the font console to be ter-1 (good for iso-8859-15 western europe languages) with a size 22, (n)ormal weight.
@@ -166,7 +167,7 @@ EDITOR=vim visudo
 
 [source, bash]
 ----
-sudo pacman -S lshw ethtool
+sudo pacman -S lshw
 sudo lshw -C network # <1>
 ----
 <.> _Logical_ name gives you the network interface name.
@@ -221,7 +222,7 @@ sudo vim /etc/hosts
 ----
 127.0.0.1	localhost
 ::1		    localhost
-127.0.0.1	blazingly.localdomain	uglybutcool 
+127.0.0.1	blazinglyfast.localdomain	blazinglyfast 
 ----
 
 === (Laptop) Network configuration 
