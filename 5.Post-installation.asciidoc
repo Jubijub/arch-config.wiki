@@ -257,8 +257,17 @@ git config --global init.defaultBranch main
 
 I use paru as my AUR helper of choice as it is a maintained successor of Yaourt.
 
-=== Install Paru
+=== Paru
 
+==== Install Rust
+[source, bash]
+----
+pacman -S rustup
+rustup default stable #<.>
+----
+<.> Installs the stable rust toolchain
+
+==== Install Paru
 [source, bash]
 ----
 cd ~
