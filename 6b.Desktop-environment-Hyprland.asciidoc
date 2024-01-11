@@ -1,0 +1,674 @@
+:source-highlighter: highlightjs
+:highlightjsdir: highlight
+:experimental:
+:toc: left
+:icons: font
+:table-stripes: even
+
+= Desktop environment
+Julien Chappuis <jubijub@gmail.com>
+
+The goal is to reach a fully working Hyprland (on Wayland) environment with
+graphical apps configured.
+
+== Install Hyprland (Workstation)
+image::workstation.png[]
+
+This provides a base install of Hyprland.
+
+[source, bash]
+----
+sudo paru -S hyprland-git libva libva-nvidia-driver-git polkit-kde-agent qt5-wayland qt5ct wayland-protocols-git wlroots-git xdg-desktop-portal-hyprland-git
+----
+
+* `hyprland-git`: latest devel version of Hyprland, usually the one that works best with nVidia cards
+* `libva` and `libva-nvidia-driver-git` install the Video acceleration API, including an nVidia compatible implementation
+* `polkit-kde-agent` is needed for authentication dialogs
+* `qt5-wayland` and `qt5ct` enable QT5 on Wayland
+* `wayland-protocols-git`: Wayland communication protocols. Devel version to match `hyprland-git`
+* `xdg-desktop-portal-hyprland-git` for Dbus communication between apps (file picker, screensharing, etc...) - See https://wiki.hyprland.org/Useful-Utilities/Hyprland-desktop-portal/[Hyprland wiki] .Devel version to match `hyprland-git`
+
+=== Create the wrapper script / desktop file
+This step will ensure SDDM exposes an Hyprland entry that will launch a wrapper script that will expose all teh right variables for Hyprland to work with nVidia drivers.
+
+Create `~/.local/bin/hyprland-wrapper.sh` or download it from 
+TODO: Add link to local/bin/hyprland-wrapper.sh
+
+[source, bash]
+----
+#!/bin/sh
+
+# Session
+export XDG_SESSION_TYPE=wayland
+export XDG_SESSION_DESKTOP=Hyprland
+export XDG_CURRENT_DESKTOP=Hyprland
+
+# Wayland config
+export _JAVA_AWT_WM_NONREPARENTING=1
+
+# Commands
+exec systemd-cat --identifier=hyprland /usr/bin/Hyprland $@
+----
+
+Make it executable
+[source, bash]
+----
+chmod +x ~/.local/bin/hyprland-wrapper.sh
+----
+
+Duplicate the existing `hyprland.desktop`  entry or download it from
+TODO: Add link to /usr/share/wayland-sessions/hyprland-wrapper.desktop
+
+[source, bash]
+----
+cd /usr/share/wayland-sessions/
+sudo cp hyprland.desktop hyprland-wrapper.desktop
+----
+
+Edit the file : 
+
+[source, bash]
+----
+[Desktop Entry]
+Name=Hyprland-wrapper #<1>
+Comment=An intelligent dynamic tiling Wayland compositor
+Exec=/home/jubi/.local/bin/hyprland-wrapper.sh #<2>
+Type=Application
+----
+<1> Change the name to disambiguate with the default Hyprland desktop entry
+<2> Point to the wrapper created above
+
+=== Configure Hyprland
+
+Create or download `~/.config/hypr/hyprland.conf`
+
+[source, bash]
+----
+env = LIBVA_DRIVER_NAME,nvidia
+env = XDG_SESSION_TYPE,wayland
+env = GBM_BACKEND,nvidia-drm
+env = __GLX_VENDOR_LIBRARY_NAME,nvidia
+env = WLR_NO_HARDWARE_CURSORS,1
+----
+
+=== Configure Keyboard as US intl with Dead keys in X and GNOME
+Reference: https://askubuntu.com/a/1033461
+
+==== Configure Keyboard
+[source, shell]
+----
+gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'us+intl')]"
+sudo localectl set-x11-keymap us us-acentos
+----
+
+In `~/.config/hypr/hyprland.conf`, ensure the following things are present : 
+[source, shell]
+----
+# Inputs
+input {
+	kb_layout = us, us
+	kb_variant = , intl
+}
+
+...
+
+# Toggle between keyboard layouts
+# The keyboard name can be found with `hyprctl devices`
+bind = $mainMod SHIFT, L, exec, hyprctl switchxkblayout mode-mode-75h next
+----
+
+=== SDDM
+[source, bash]
+----
+paru -S sddm
+----
+
+Enable the service
+[source, bash]
+----
+sudo systemctl enable sddm.service
+----
+
+==== Catppuccin theme
+[source, bash]
+----
+paru -S qt5-svg qt5-quickcontrols2 qt5-graphicaleffects 
+cd ~/Downloads
+git clone https://github.com/catppuccin/sddm.git
+cd sddm
+sudo cp -R src/catppuccin-mocha/ /usr/share/sddm/themes/
+sudo mkdir -p /etc/sddm.conf.d/
+----
+
+Create `/etc/sddm.conf.d/10-catppuccin-mocha.conf`
+[source]
+----
+[Theme]
+Current=catppuccin-mocha
+----
+
+== Hyprland utilities and core apps
+
+WARNING: ensure $XDG_DATA_DIRS is set for your shell, or you will run into issues loading icons
+
+=== Install kitty
+[source, shell]
+----
+paru -S kitty
+----
+
+Download the config file (it's the vanilla file, except for the font, and disabling audio bell).
+
+[source, shell]
+----
+mkdir -p ~/.config/kitty
+cd ~/.config/kitty
+curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/home/jubi/.config/kitty/kitty.conf" -O
+----
+
+Set Catppuccin Machiato theme : 
+[source, shell]
+----
+kitty +kitten themes
+----
+Select the theme and choose the option M (modify the configuration).
+
+
+==== Reference
+* https://jonasjacek.github.io/colors/[Terminal colors description]
+* https://github.com/dexpota/kitty-themes[List of Kitty themes]
+
+=== Waybar
+[source, shell]
+----
+paru -S waybar network-manager-applet
+----
+
+Ensure `~/.config/hypr/hyprland.conf` contains this line : 
+[source, shell]
+----
+exec-once=waybar & nm-applet --indicator
+----
+
+==== Bluetooth
+Use nm-applet in the systray
+
+==== Systray
+Use Waybar's `tray` https://github.com/Alexays/Waybar/wiki/Module:-Tray[module].
+
+=== Browser (Google Chrome)
+[source, shell]
+----
+paru -S google-chrome-stable
+----
+
+=== File manager (Thunar)
+[source, shell]
+----
+paru -S thunar thunar-archive-plugin thunar-volman file-roller tumbler gvfs gvfs-nfs gvfs-smb  
+----
+
+* `thunar`: XFCE's lightweight file manager
+* `thunar-archive-plugin`: plugin to add archive operations in context menu
+* `thunar-volman`: plugin to manage removable devices (eg: USB keys)
+* `file-roller`: utility to manage archives, used by the archive plugin above
+* `thumbler`: thumbnail manager
+* `gvfs`, `gvfs-nfs`, `gvfs-smb`: enables thunar to mount remote drivers (NFS, Samba``)
+
+=== Menu (rofi)
+
+==== Install Wayland fork
+
+[source, shell]
+----
+paru -S rofi-lbonn-wayland
+mkdir -p ~/.config/rofi
+----
+
+Edit the config file `~/.config/rofi/config.rasi` or download 
+TODO : put link to .config/rofi/config/rasi
+
+[source]
+----
+configuration{
+    modi: "run,drun,window";
+    icon-theme: "Papirus-Dark";
+    show-icons: true;
+    terminal: "kitty";
+    drun-display-format: "{icon} {name}";
+    location: 0;
+    disable-history: false;
+    hide-scrollbar: true;
+    display-drun: "   Apps ";
+    display-run: "   Run ";
+    display-window: " 﩯  Window";
+    display-Network: " 󰤨  Network";
+    sidebar-mode: true;
+}
+----
+
+==== Catppuccin theme
+
+Download the theme : 
+
+[source, shell]
+----
+mkdir ~/.config/rofi/themes
+cd ~/.config/rofi/themes
+$curl -L "https://raw.githubusercontent.com/catppuccin/rofi/main/basic/.local/share/rofi/themes/catppuccin-mocha.rasi" -O
+----
+
+Verify the content of `~/.config/rofi/config.rasi` (towards the end of the file)
+
+[source, shell]
+----
+@theme "catppuccin-mocha"
+----
+
+=== Notifications (Dunst)
+[source, shell]
+----
+paru -S dunst
+----
+
+==== Catppuccin theme
+
+Paste the content of your preferred Catppuccin flavour into `dunstrc` : https://github.com/catppuccin/dunst/tree/main/src
+
+[source, shell]
+----
+mkdir -p ~/.config/dunst/
+nvim ~/.config/dunst/dunstrc
+----
+
+== Hyprland troubleshooting
+=== GTK apps crash on loading due to missing icons
+* Ensure $XDG_DATA_DIRS is set and points at least to `/usr/local/share:/usr/share:`
+
+== Configure the Catppuccin theme (wallpaper / color / icons / cursors)
+=== GTK Catppuccin theme
+
+* *Source* : https://github.com/catppuccin/gtk[Catppuccin GTK theme]
+* *Reference* : https://wiki.archlinux.org/title/GTK
+
+[source, shell]
+----
+paru -S catppuccin-gtk-theme-mocha
+mkdir -p ~/.themes
+
+ln -sf /usr/share/themes/Catppuccin-Mocha-Standard-Blue-Dark/ "$HOME/.themes/Catppuccin-Dark"
+ln -sf "/usr/share/themes/Catppuccin-Mocha-Standard-Blue-Darkgtk-4.0/assets" "$HOME/.config/gtk-4.0/assets"
+ln -sf "/usr/share/themes/Catppuccin-Mocha-Standard-Blue-Dark/gtk-4.0/gtk.css" "$HOME/.config/gtk-4.0/gtk.css"
+ln -sf "/usr/share/themes/Catppuccin-Mocha-Standard-Blue-Dark/gtk-4.0/gtk-dark.css" "$HOME/.config/gtk-4.0/gtk-dark.css"
+----
+
+Verify the GTK3 / GT4 configurations : 
+
+`~/.config/gtk-3.0/settings.ini` and `~/.config/gtk-4.0/settings.ini`
+[source, ini]
+----
+[Settings]
+gtk-theme-name=Catppuccin-Dark
+...
+gtk-application-prefer-dark-theme=1
+----
+
+=== GTK Papirus + Catppuccin-Papirus Icons
+
+* *Source* :
+  https://github.com/catppuccin/papirus-folders[Papirus-folders Catppuccin theme]
+* *Reference* : 
+  https://unix.stackexchange.com/questions/404955/is-there-a-home-directory-location-for-overriding-icons[How to override theme icons]
+
+[source, shell]
+----
+paru -S hicolor-icon-theme papirus-icon-theme papirus-folders-catppuccin-git #<.>
+----
+<.> hicolor is installed to max compatibility as some apps have hardcoded hicolor icons
+
+Verify `~/.config/gtk-3.0/settings.ini` and `~/.config/gtk-4.0/settings.ini`
+
+[source, ini]
+----
+[Settings]
+...
+gtk-icon-theme-name=Papirus-Dark
+...
+----
+Choose the folder color : 
+
+[source, shell]
+----
+papirus-folders -l
+papirus-folders -C cat-macchiato-lavender
+----
+
+=== QT Catppuccin theme
+
+[source, shell]
+----
+cd ~/Downloads
+git clone https://github.com/catppuccin/qt5ct.git
+cd qt5ct/themes
+cp Catppuccin-Mocha.conf ~/.config/qt5ct/colors
+----
+
+Set the theme manually by running `qt5ct` > Appearance > Palette: Color scheme
+
+== Install optional apps
+[source, shell]
+----
+paru -S baobab eog evince gnome-calculator gnome-characters gnome-disk-utility gnome-font-viewer gnome-logs flameshot 
+----
+
+TODO: things to try
+* Swappy vs flameshot : https://github.com/jtheoof/swappy
+* Showmethekey : key logger ( https://github.com/AlynxZhou/showmethekey )
+
+
+
+== Install windows 11 fonts
+Due to copyright issue, you will have to build your own Windows 11 font
+package.
+
+=== Reference
+
+https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=ttf-ms-win11[AUR
+ttf-ms-win11 package PKGBUILD (provides a howto)]
+
+=== Retrieve the fonts from a Windows install on the same computer
+[source, shell]
+----
+paru -S ntfs-3g
+sudo mkdir /mnt/win11
+sudo ntfs-3g <your_windows_partition> /mnt/win11 <.>
+mkdir -p ~/Downloads/source_fonts_11
+cp /mnt/win11/Windows/Fonts/*.tt* ~/Downloads/source_fonts_11
+cp /mnt/win11/Windows/System32/Licenses/neutral/_Default/**/license.rtf ~/Downloads/source_fonts_11 <.>
+----
+. For me, /dev/nvme2n1p3 
+. the `**` may resolve to Core, or Professional
+
+=== Install
+
+IMPORTANT: I cannot legally provide the set of Windows 11 fonts.
+If you have a valid Windows 11 installation, you can retrieve the fonts in
+`c:\Windows\Fonts` (all *.ttf and *.ttc files).
+
+- Download the package containing the fonts (On my Google drive :
+  /Documents/\_IT/PCs/Apps/Linux/ttf-ms-win11-fonts.tar.bz2)
+
+[source, shell]
+----
+tar -xJvf source_fonts_11.tar.xz
+cd source_fonts
+curl -L 'https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=ttf-ms-win11' -o PKGBUILD
+makepkg #no -si
+sudo paru -U ttf-ms-win11-TAB-FOR-COMPLETION.pkg.tar.zst
+----
+
+WARNING: DO NOT do `makepkg -si` or it will install all the font packages (JP, TW, CN, etc...)
+
+NOTE: if there are any version mismatch : 1/ check the package page, usually someone posts the latest 2/ run `sha256sum <the_font_name>` to find the new checksum
+
+== Audio & Bluetooth
+
+=== Install the stack
+[source, shell]
+----
+paru -S pipewire pipewire-pulse wireplumber alsa-firmware alsa-utils pavucontrol
+----
+
+=== Configure Pipewire
+[source, shell]
+----
+mkdir -p ~/.config/pipewire/media-session.d/
+cp /usr/share/pipewire/*.conf ~/.config/pipewire/
+----
+
+Modify the ~/.config/pipewire/pipewire.conf
+[source, ini]
+----
+default.clock.allowed-rates = [ 44100 48000 ]
+----
+
+[source, shell]
+----
+systemctl --user enable pipewire.service 
+systemctl --user enable pipewire-pulse.service 
+----
+
+=== Ensure Pipewire switches to the newly connected device
+*Reference*: https://wiki.archlinux.org/title/PipeWire#Sound_does_not_automatically_switch_when_connecting_a_new_device
+
+[source, shell]
+----
+mkdir -p ~/.config/pipewire/pipewire-pulse.conf.d/
+nvim ~/.config/pipewire/pipewire-pulse.conf.d/switch-on-connect.conf
+----
+
+[source, javascript]
+----
+# override for pipewire-pulse.conf file
+pulse.cmd = [
+    { cmd = "load-module" args = "module-always-sink" flags = [ ] }
+    { cmd = "load-module" args = "module-switch-on-connect" }
+]
+----
+
+=== Set output to a different HDMI monitor
+
+List the available cards
+
+[source, shell]
+----
+pact list cards
+----
+
+Make note of the card number (eg: #48) for the card named like `alsa_card.pci-0000_0a_00.1`. It should contains various ports named `hdmi-output-n`, and those ports have a property `device.product.name` named after the monitor itself. This will give you the port. Make note of the profile listed in the `part of provile(s): output:hdmi-stereo-xxxxxx`
+
+Use tab completion to autocomplete : 
+[source, shell]
+----
+pact set-card-profile 48 output:hdmi-stereo-extra1
+----
+
+== Bluetooth
+=== Install the stack
+[source, shell]
+----
+paru -S bluez bluez-utils
+----
+
+[source, shell]
+----
+sudo systemctl enable bluetooth.service
+sudo systemctl start bluetooth.service
+----
+
+=== Sync with Windows to prevent Windows and Linux stealing each other's Bluetooth pairings
+
+**Reference:** https://github.com/x2es/bt-dualboot
+
+* Start with Windows, and pair the device there (mine is a pair of Bose
+  QuietConnect headsets) : test that it works there
+* Go to Arch, and do the pairing as described below
+
+=== Pair a device
+Reference: https://wiki.archlinux.org/title/Bluetooth
+
+[source]
+----
+❯ bluetoothctl 
+Agent registered
+[bluetooth]# power on
+Default agent request successful
+[CHG] Device 78:2B:64:EB:A6:62 Modalias: bluetooth:v009Ep402Fd0207
+Changing power on succeeded
+[bluetooth]# scan on
+Discovery started
+[CHG] Controller BC:09:1B:0F:12:D8 Discovering: yes
+[NEW] Device 03:D2:F3:0C:A4:0E 03-D2-F3-0C-A4-0E
+[NEW] Device 05:66:F9:5E:66:B9 05-66-F9-5E-66-B9
+[NEW] Device 78:2B:64:EB:A6:62 LE-JubiBoseQCEarbuds
+[NEW] Device A8:51:AB:96:D6:D7 A8-51-AB-96-D6-D7
+[NEW] Device 74:AC:B9:16:7A:E2 UCK
+[NEW] Device 7C:34:A7:2C:30:DC 7C-34-A7-2C-30-DC
+[NEW] Device 59:41:3F:9A:27:7B 59-41-3F-9A-27-7B
+[CHG] Device 78:2B:64:EB:A6:62 Class: 0x00240418
+[CHG] Device 78:2B:64:EB:A6:62 Icon: audio-headphones
+[NEW] Device EC:A9:07:24:BD:94 EC-A9-07-24-BD-94
+[bluetooth]# pair 78:2B:64:EB:A6:62
+Attempting to pair with 78:2B:64:EB:A6:62
+[CHG] Device 78:2B:64:EB:A6:62 Connected: yes
+[CHG] Device 78:2B:64:EB:A6:62 Name: JubiBoseQCEarbuds
+[CHG] Device 78:2B:64:EB:A6:62 Alias: JubiBoseQCEarbuds
+[CHG] Device 78:2B:64:EB:A6:62 Bonded: yes
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 00001101-0000-1000-8000-00805f9b34fb
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 00000000-deca-fade-deca-deafdecacaff
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 00001101-0000-1000-8000-00805f9b34fb
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 00001108-0000-1000-8000-00805f9b34fb
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 0000110b-0000-1000-8000-00805f9b34fb
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 0000110c-0000-1000-8000-00805f9b34fb
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 0000110e-0000-1000-8000-00805f9b34fb
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 0000111e-0000-1000-8000-00805f9b34fb
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 00001200-0000-1000-8000-00805f9b34fb
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 0000eb03-d102-11e1-9b23-00025b00a5a5
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 85dbf2f9-73e3-43f5-a129-971b91c72f1e
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 9b26d8c0-a8ed-440b-95b0-c4714a518bcc
+[CHG] Device 78:2B:64:EB:A6:62 ServicesResolved: yes
+[CHG] Device 78:2B:64:EB:A6:62 Paired: yes
+Pairing successful
+[CHG] Device 78:2B:64:EB:A6:62 ServicesResolved: no
+[CHG] Device 78:2B:64:EB:A6:62 Connected: no
+[CHG] Device 78:2B:64:EB:A6:62 Name: LE-JubiBoseQCEarbuds
+[CHG] Device 78:2B:64:EB:A6:62 Alias: LE-JubiBoseQCEarbuds
+[CHG] Device 78:2B:64:EB:A6:62 ManufacturerData Key: 0x1c03
+[CHG] Device 78:2B:64:EB:A6:62 ManufacturerData Value:
+  51 18 64 db 08 26 a2 09 c7 d0 4f                 Q.d..&....O     
+[NEW] Device CB:D1:6D:82:70:09 Salon - lustre
+[NEW] Device 3E:73:C7:05:51:8E 3E-73-C7-05-51-8E
+[bluetooth]# exit
+----
+
+Once paired, use `bt-dualboot`
+
+[source, shell]
+----
+paru -S bt-dualboot
+sudo mount -t ntfs3 /dev/nvme0n1p3 /mnt/win11  <1>
+sudo bt-dualboot --list-win-mounts <2>
+sudo bt-dualboot -l <3>
+sudo bt-dualboot --sync-all -b /tmp/backup/dualboot <4>
+----
+<1> Mount your C:\windows partition (as `bt-dualboot` needs to read from
+    windows registry)
+<2> Ensures `bt-dualboot` detects the windows partition mount
+<3> Lists all devices paired on both OS : your device must be listed there
+<4> Sync the pairing keys and backup the existing setup
+
+== Finishing touches
+
+=== Getting rid of missing firmwares messages during `mkinitcpio`
+
+*Reference* : https://wiki.archlinux.org/title/Mkinitcpio#Possibly_missing_firmware_for_module_XXXXBluetooth: hci0: Malformed MSFT vendor event: 0x02
+
+During `mkinitcpio`, the following messages appear on my workstation. They can be removed by installing the relevant firmware : 
+
+[source, shell]
+----
+WARNING: Possibly missing firmware for module: 'xhci_pci'
+WARNING: Possibly missing firmware for module: 'ast'
+WARNING: Possibly missing firmware for module: 'aic94xx'
+WARNING: Possibly missing firmware for module: 'qla1280'
+WARNING: Possibly missing firmware for module: 'wd719x'
+WARNING: Possibly missing firmware for module: 'qed'
+WARNING: Possibly missing firmware for module: 'qla2xxx'
+WARNING: Possibly missing firmware for module: 'bfa'
+----
+
+Install the meta-package `mkinitcpio-firmware` : 
+[source, shell]
+----
+paru -S mkinitcpio-firmware
+----
+
+== Known problems
+
+=== Bluetooth: hci0: Malformed MSFT vendor event: 0x02
+Status : no solution, but not blocking anything
+https://bbs.archlinux.org/viewtopic.php?id=276815&p=2
+
+=== Boot time error message "i2c i2c-0: Failed to register i2c client ITE8853:00 at 0x4e"
+Status : no solution, but not blocking anything
+
+== GNOME apps
+
+=== Install GNOME and graphical apps packages
+
+Reference: https://wiki.archlinux.org/index.php/List_of_applications
+
+.Table List of GNOME apps I use
+[cols="1,1,1,1"]
+|===
+|Category
+|Application
+|Package name
+|Usage
+
+.9+|Utilities
+|Disk Usage Analyzer
+|baobab
+|Produces a nice graphical view of directory size
+
+|GNOME Calculator
+|gnome-characters
+|A character map viewer
+
+|GNOME Character map
+|gnome-calculator
+|A scientific calculator
+
+|GNOME Disk Utility
+|gnome-disk-utility
+|Utility to view, partition disks
+
+|GNOME Font viewer
+|gnome-font-viewer
+|Visualize fonts installed on the computer
+
+|GNOME Logs
+|gnome-logs
+|`systemd` logs viewer
+
+|dconf-editor
+|dconf-editor
+|Visual editor of GNOME dconf
+
+|GNOME Tweaks
+|gnome-tweaks
+|Advanced GNOME settings UI
+
+.3+|File viewers
+|Eye of GNOME
+|eog
+|GNOME image viewer
+
+|Evince
+|evince
+|GNOME PDF viewer
+
+|GNOME Archive Manager
+|file-roller
+|GNOME Archive manager, supporting all main formats
+
+.2+|Content authoring
+|GNOME Screenshot
+|gnome-screenshot
+|GNOME Screenshot / screencast app
+
+|Flameshot
+|flameshot
+|Powerful screenshot app with the ability to edit screenshots
+
+|===

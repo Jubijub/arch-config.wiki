@@ -16,13 +16,13 @@ image::workstation.png[]
 
 [source, shell]
 ----
-$ paru -S xorg-server xorg-xinit xterm
+paru -S xorg-server xorg-xinit xterm
 ----
 
 [source, shell]
 ----
-$ cd /etc/X11/xorg.conf.d/
-$ sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/etc/X11/xorg.conf.d/20-nvidia.conf" -O
+cd /etc/X11/xorg.conf.d/
+sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/etc/X11/xorg.conf.d/20-nvidia.conf" -O
 ----
 
 * Test it with `startx` : it should start X, and bring you to an old fashion
@@ -34,24 +34,24 @@ $ sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/etc
 image::laptop.png[]
 [source, shell]
 ----
-$ paru -S xorg-server xorg-xinit xterm
+paru -S xorg-server xorg-xinit xterm
 ----
 
 
 == Install GDM as the display manager
 [source, shell]
 ----
-$ paru -S gdm
+paru -S gdm
 ----
 [source, shell]
 ----
-$ sudo vim /etc/gdm/custom.conf
+sudo vim /etc/gdm/custom.conf
 ----
 Uncomment the line `WaylandEnable=false`
 
 [source, shell]
 ----
-$ sudo systemctl enable gdm.service <1>
+sudo systemctl enable gdm.service <1>
 ----
 <1> ensures gdm will start and provide a graphical login after the boot
 
@@ -60,13 +60,13 @@ You can then use command line or Thunar to copy the `home/.conf`` folder
 into your `~/.config`.
 [source, shell]
 ----
-$ cd ~/Downloads
-$ git clone https://github.com/Jubijub/arch-config.git 
+cd ~/Downloads
+git clone https://github.com/Jubijub/arch-config.git 
 ----
 Overwrite the home folder with my settings.
 [source, shell]
 ----
-$ cp -rf ~/Downloads/arch-config/home/jubi /home
+cp -rf ~/Downloads/arch-config/home/jubi /home
 ----
 This will provide the needed configuration for all the tools listed below.
 
@@ -76,7 +76,7 @@ Since my `zsh` and `fish` config use those tools, installing them will fix the e
 
 [source, shell]
 ----
-$ pacman -S bat exa fd fzf
+pacman -S bat exa fd fzf
 ----
 
 * `bat`` is a replacement of `cat` with syntax higlighting, line numbers, etc...
@@ -90,13 +90,13 @@ $ pacman -S bat exa fd fzf
 ==== Configure Bat theme
 [source, shell]
 ----
-$ cd ~/Download
-$ git clone https://github.com/catppuccin/bat.git
-$ cd bat
-$ mkdir -p "$(bat --config-dir)/themes"
-$ cp *.tmTheme "$(bat --config-dir)/themes"
-$ bat cache --build
-$ bat --list-themes
+cd ~/Download
+git clone https://github.com/catppuccin/bat.git
+cd bat
+mkdir -p "$(bat --config-dir)/themes"
+cp *.tmTheme "$(bat --config-dir)/themes"
+bat cache --build
+bat --list-themes
 ----
 
 Edit `~/.config/bat/config`
@@ -170,8 +170,8 @@ alias fd="fd -HI" #<.>
 === Install
 [source, shell]
 ----
-$ paru -S kitty
-$ paru -R xterm <1>
+paru -S kitty
+paru -R xterm <1>
 ----
 <1> Unless you use raw X.org, you probably won't need this :)
 
@@ -185,14 +185,14 @@ $ paru -R xterm <1>
 === Install Qtile
 [source, shell]
 ----
-$ paru -S qtile qtile-extras-git rofi python-rofi python-dbus-next network-manager-applet blueman bottom picom-git xorg-xrandr dunst
+paru -S qtile qtile-extras-git rofi python-rofi python-dbus-next network-manager-applet blueman bottom picom-git xorg-xrandr dunst
 ----
 
 === Install useful GNOME softwares
 (see the table of GNOME apps below)
 [source, shell ]
 ----
-$ paru -S baobab eog evince file-roller gnome-calculator gnome-characters gnome-disk-utility gnome-font-viewer gnome-logs flameshot gvfs gvfs-nfs gvfs-smb thunar thunar-archive-plugin tumbler thunar-volman
+paru -S baobab eog evince file-roller gnome-calculator gnome-characters gnome-disk-utility gnome-font-viewer gnome-logs flameshot gvfs gvfs-nfs gvfs-smb thunar thunar-archive-plugin tumbler thunar-volman
 ----
 
 === Configure Keyboard as US intl with Dead keys in X and GNOME
@@ -201,8 +201,8 @@ Reference: https://askubuntu.com/a/1033461
 ==== Configure Keyboard
 [source, shell]
 ----
-$ gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'us+intl')]"
-$ localectl set-x11-keymap us "" altgr-intl 
+gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'us+intl')]"
+localectl set-x11-keymap us "" altgr-intl 
 ----
 
 === Configure the Catppuccin theme (wallpaper / color / icons / cursors)
@@ -213,13 +213,13 @@ $ localectl set-x11-keymap us "" altgr-intl
 
 [source, shell]
 ----
-$ paru -S catppuccin-gtk-theme-macchiato
-$ mkdir -p ~/.themes
+paru -S catppuccin-gtk-theme-macchiato
+mkdir -p ~/.themes
 
-$ ln -sf /usr/share/themes/Catppuccin-Macchiato-Standard-Blue-Dark/ "$HOME/.themes/Catppuccin-Dark"
-$ ln -sf "/usr/share/themes/Catppuccin-Macchiato-Standard-Blue-Darkgtk-4.0/assets" "${HOME}/.config/gtk-4.0/assets"
-$ ln -sf "/usr/share/themes/Catppuccin-Macchiato-Standard-Blue-Dark/gtk-4.0/gtk.css" "${HOME}/.config/gtk-4.0/gtk.css"
-$ ln -sf "/usr/share/themes/Catppuccin-Macchiato-Standard-Blue-Dark/gtk-4.0/gtk-dark.css" "${HOME}/.config/gtk-4.0/gtk-dark.css"
+ln -sf /usr/share/themes/Catppuccin-Macchiato-Standard-Blue-Dark/ "$HOME/.themes/Catppuccin-Dark"
+ln -sf "/usr/share/themes/Catppuccin-Macchiato-Standard-Blue-Darkgtk-4.0/assets" "${HOME}/.config/gtk-4.0/assets"
+ln -sf "/usr/share/themes/Catppuccin-Macchiato-Standard-Blue-Dark/gtk-4.0/gtk.css" "${HOME}/.config/gtk-4.0/gtk.css"
+ln -sf "/usr/share/themes/Catppuccin-Macchiato-Standard-Blue-Dark/gtk-4.0/gtk-dark.css" "${HOME}/.config/gtk-4.0/gtk-dark.css"
 ----
 
 Verify the GTK3 / GT4 configurations : 
@@ -240,7 +240,7 @@ gtk-application-prefer-dark-theme=1
 
 [source, shell]
 ----
-$ paru -S catppuccin-cursors-macchiato
+paru -S catppuccin-cursors-macchiato
 ----
 
 Create `~/.icon/default/index.theme`
@@ -286,7 +286,7 @@ gsettings set org.gnome.desktop.interface cursor-size 24
 
 [source, shell]
 ----
-$ paru -S papirus-icon-theme papirus-folders-catppuccin-git
+paru -S papirus-icon-theme papirus-folders-catppuccin-git
 ----
 
 Verify `~/.config/gtk-3.0/settings.ini` and `~/.config/gtk-4.0/settings.ini`
@@ -302,8 +302,8 @@ Choose the folder color :
 
 [source, shell]
 ----
-$ papirus-folders -l
-$ papirus-folders -C cat-macchiato-lavender
+papirus-folders -l
+papirus-folders -C cat-macchiato-lavender
 ----
 
 ==== Rofi
@@ -312,8 +312,8 @@ Download the theme
 
 [source, shell]
 ----
-$ mkdir ~/.config/rofi
-$ curl -L "https://raw.githubusercontent.com/catppuccin/rofi/main/basic/.local/share/rofi/themes/catppuccin-macchiato.rasi" -O
+mkdir ~/.config/rofi
+curl -L "https://raw.githubusercontent.com/catppuccin/rofi/main/basic/.local/share/rofi/themes/catppuccin-macchiato.rasi" -O
 ----
 
 Verify the content of `~/.config/rofi/config.rasi`
@@ -327,14 +327,14 @@ Verify the content of `~/.config/rofi/config.rasi`
 === Activate bluetooth service
 [source, shell]
 ----
-$ sudo systemctl start bluetooth.service
-$ sudo systemctl enable bluetooth.service
+sudo systemctl start bluetooth.service
+sudo systemctl enable bluetooth.service
 ----
 
 === Reboot
 [source, shell]
 ----
-$ sudo reboot
+sudo reboot
 ----
 
 NOTE: After the reboot you should get the graphical login provided by GDM
@@ -345,7 +345,7 @@ NOTE: After the reboot you should get the graphical login provided by GDM
 
 [source, shell]
 ----
-$ python ~/.config/qtile/config.py <.>
+python ~/.config/qtile/config.py <.>
 ----
 . This should yield no errors.
 
@@ -359,7 +359,7 @@ tail -f ~/.local/share/qtile/qtile.log
 == Install Chrome
 [source, shell]
 ----
-$ paru -S google-chrome-beta
+paru -S google-chrome-beta
 ----
 
 * Log in Chrome
@@ -373,7 +373,7 @@ I use Fish as my main shell for its amazing completions, and build in features (
 
 [source, shell]
 ----
-$ curl -sL https://git.io/fisher | source && fisher install jorgebucaran/fisher
+curl -sL https://git.io/fisher | source && fisher install jorgebucaran/fisher
 ----
 
 === Catppuccin Macchiato Theme
@@ -381,15 +381,15 @@ $ curl -sL https://git.io/fisher | source && fisher install jorgebucaran/fisher
 
 [source, shell]
 ----
-$ fisher install catppuccin/fish
-$ fish_config theme save "Catppuccin Macchiato"
+fisher install catppuccin/fish
+fish_config theme save "Catppuccin Macchiato"
 ----
 
 === Configure fzf
 
 [source, shell]
 ----
-$ fisher install PatrickF1/fzf.fish
+fisher install PatrickF1/fzf.fish
 ----
 
 Verify `~/.config/fish/config.fish`
@@ -433,11 +433,11 @@ configured already.
 
 [source, shell]
 ----
-$ cd ~/Downloads
-$ git clone https://github.com/catppuccin/zsh-syntax-highlighting.git
-$ cd zsh-syntax-highlighting/themes/
-$ mkdir ~/.zsh
-$ cp -v catppuccin_macchiato-zsh-syntax-highlighting.zsh ~/.zsh/
+cd ~/Downloads
+git clone https://github.com/catppuccin/zsh-syntax-highlighting.git
+cd zsh-syntax-highlighting/themes/
+mkdir ~/.zsh
+cp -v catppuccin_macchiato-zsh-syntax-highlighting.zsh ~/.zsh/
 ----
 
 Edit `.zshrc`
@@ -449,7 +449,7 @@ source ~/.zsh/catppuccin_macchiato-zsh-syntax-highlighting.zsh
 === Install Zsh extensions
 [source, shell]
 ----
-$ paru -S zsh-completions zsh-autosuggestions zsh-fast-syntax-highlighting fzf zsh-theme-powerlevel10k
+paru -S zsh-completions zsh-autosuggestions zsh-fast-syntax-highlighting fzf zsh-theme-powerlevel10k
 ----
 
 === Configure Syntax highlighting
@@ -523,12 +523,12 @@ ttf-ms-win11 package PKGBUILD (provides a howto)]
 ==== Retrieve the fonts from a Windows install
 [source, shell]
 ----
-$ paru -S ntfs-3g
-$ sudo mkdir /mnt/win11
-$ sudo ntfs-3g <your_windows_partition> /mnt/win11
-$ mkdir -p ~/Downloads/source_fonts_11
-$ cp /mnt/win11/Windows/Fonts/*.tt* ~/Downloads/source_fonts_11
-$ cp /mnt/win11/Windows/System32/Licenses/neutral/_Default/**/license.rtf ~/Downloads/source_fonts_11 <.>
+paru -S ntfs-3g
+sudo mkdir /mnt/win11
+sudo ntfs-3g <your_windows_partition> /mnt/win11
+mkdir -p ~/Downloads/source_fonts_11
+cp /mnt/win11/Windows/Fonts/*.tt* ~/Downloads/source_fonts_11
+cp /mnt/win11/Windows/System32/Licenses/neutral/_Default/**/license.rtf ~/Downloads/source_fonts_11 <.>
 ----
 . the `**` may resolve to Core, or Professional
 
@@ -543,11 +543,11 @@ If you have a valid Windows 11 installation, you can retrieve the fonts in
 
 [source, shell]
 ----
-$ tar -xJvf source_fonts_11.tar.xz
-$ cd source_fonts
-$ curl -L 'https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=ttf-ms-win11' -o PKGBUILD
-$ makepkg #no -si
-$ sudo paru -U ttf-ms-win11-TAB-FOR-COMPLETION.pkg.tar.zst
+tar -xJvf source_fonts_11.tar.xz
+cd source_fonts
+curl -L 'https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=ttf-ms-win11' -o PKGBUILD
+makepkg #no -si
+sudo paru -U ttf-ms-win11-TAB-FOR-COMPLETION.pkg.tar.zst
 ----
 
 WARNING: DO NOT do `makepkg -si` or it will install all the font packages (JP, TW, CN, etc...)
@@ -558,7 +558,7 @@ NOTE: if there are any version mismatch : 1/ check the package page, usually som
 
 [source, shell]
 ----
-$ paru -S ttf-dejavu noto-fonts
+paru -S ttf-dejavu noto-fonts
 ----
 
 === Install Nerd fonts (for console and coding)
@@ -577,10 +577,10 @@ https://aur.archlinux.org/packages/?O=0&SeB=nd&K=nerd-fonts&outdated=&SB=n&SO=a&
 
 [source, shell]
 ----
-$ paru -S ttf-jetbrains-mono-nerd
-$ paru -S ttf-cascadia-code-nerd
-$ paru -S ttf-hack-nerd
-$ paru -S ttf-firacode-nerd  
+paru -S ttf-jetbrains-mono-nerd
+paru -S ttf-cascadia-code-nerd
+paru -S ttf-hack-nerd
+paru -S ttf-firacode-nerd  
 ----
 
 
@@ -589,9 +589,9 @@ $ paru -S ttf-firacode-nerd
 === Install the stack
 [source, shell]
 ----
-$ paru -S bluez bluez-utils pipewire pipewire-pulse wireplumber alsa-firmware alsa-utils pavucontrol pasystray
-$ mkdir -p ~/.config/pipewire/media-session.d/
-$ cp /usr/share/pipewire/*.conf ~/.config/pipewire/
+paru -S bluez bluez-utils pipewire pipewire-pulse wireplumber alsa-firmware alsa-utils pavucontrol pasystray
+mkdir -p ~/.config/pipewire/media-session.d/
+cp /usr/share/pipewire/*.conf ~/.config/pipewire/
 ----
 
 === Configure
@@ -603,10 +603,10 @@ default.clock.allowed-rates = [ 44100 48000 ]
 
 [source, shell]
 ----
-$ systemctl --user enable pipewire.service 
-$ systemctl --user enable pipewire-pulse.service 
-$ sudo systemctl enable bluetooth.service
-$ sudo systemctl start bluetooth.service
+systemctl --user enable pipewire.service 
+systemctl --user enable pipewire-pulse.service 
+sudo systemctl enable bluetooth.service
+sudo systemctl start bluetooth.service
 ----
 
 === Sync with Windows to prevent Windows and Linux stealing each other's pairings
@@ -678,11 +678,11 @@ Once paired, use `bt-dualboot`
 
 [source, shell]
 ----
-$ paru -S bt-dualboot
-$ sudo mount -t ntfs3 /dev/nvme0n1p3 /mnt/win11  <1>
-$ sudo bt-dualboot --list-win-mounts <2>
-$ sudo bt-dualboot -l <3>
-$ sudo bt-dualboot --sync-all -b /tmp/backup/dualboot <4>
+paru -S bt-dualboot
+sudo mount -t ntfs3 /dev/nvme0n1p3 /mnt/win11  <1>
+sudo bt-dualboot --list-win-mounts <2>
+sudo bt-dualboot -l <3>
+sudo bt-dualboot --sync-all -b /tmp/backup/dualboot <4>
 ----
 <1> Mount your C:\windows partition (as `bt-dualboot` needs to read from
     windows registry)
@@ -710,7 +710,6 @@ pact set-card-profile 48 output:hdmi-stereo-extra1
 ----
 
 
-
 === Ensure Pipewire switches to the newly connected device
 *Reference*: https://wiki.archlinux.org/title/PipeWire#Sound_does_not_automatically_switch_when_connecting_a_new_device
 
@@ -727,7 +726,7 @@ pulse.cmd = [
     { cmd = "load-module" args = "module-always-sink" flags = [ ] }
     { cmd = "load-module" args = "module-switch-on-connect" }
 ]
----
+----
 
 == Finishing touches
 
@@ -737,7 +736,7 @@ pulse.cmd = [
 
 During `mkinitcpio`, the following messages appear on my workstation. They can be removed by installing the relevant firmware : 
 
-[source, shell]
+[source]
 ----
 WARNING: Possibly missing firmware for module: 'xhci_pci'
 WARNING: Possibly missing firmware for module: 'ast'
@@ -878,19 +877,19 @@ Reference: https://wiki.archlinux.org/index.php/List_of_applications
 
 [source, shell]
 ----
-$ paru -S baobab eog evince file-roller gdm gedit gnome-calculator gnome-characters gnome-control-center gnome-disk-utility gnome-font-viewer gnome-logs gnome-screenshot flameshot gnome-session gnome-settings-daemon gnome-shell gnome-shell-extensions gnome-system-monitor gvfs gvfs-google gvfs-smb  mutter nautilus sushi dconf-editor
+paru -S baobab eog evince file-roller gdm gedit gnome-calculator gnome-characters gnome-control-center gnome-disk-utility gnome-font-viewer gnome-logs gnome-screenshot flameshot gnome-session gnome-settings-daemon gnome-shell gnome-shell-extensions gnome-system-monitor gvfs gvfs-google gvfs-smb  mutter nautilus sushi dconf-editor
 ----
 
 [source, shell]
 ----
-$ sudo vim /etc/gdm/custom.conf
+sudo vim /etc/gdm/custom.conf
 ----
 
 * Uncomment the line `WaylandEnable=false`
 
 [source, shell]
 ----
-$ sudo systemctl enable gdm.service <1>
+sudo systemctl enable gdm.service <1>
 ----
 <1> ensures gdm will start and provide a graphical login after the boot
 
