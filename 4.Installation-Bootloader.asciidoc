@@ -264,6 +264,46 @@ sudo pacman -Syy networkmanager
 sudo systemctl enable NetworkManager.service
 ----
 
+=== Force 5gbps speed and disable autonegotiation
+I have a 10Gbps NIC interface, and a 10Gbps router, but the wiring in between is not good enough to consistantly support 10Gbps. Autoneg will set the speed to 10Gbps, which results in an unstable connection. The procedure below forces 5Gbps speed, and disable auto negotiation.
+
+*Reference* : https://askubuntu.com/questions/100988/how-to-force-network-manager-to-set-auto-negotiation-to-false-off-for-a-particul[StackOverflow - Using Networkmanager dispatcher to run a custom ethtool script]
+*Reference*: https://askubuntu.com/questions/1320515/how-to-debug-etc-networkmanager-dispatcher-d-scripts[StackOverflow - How to debug Networkmanager dispatcher.d scripts]
+
+Install ethtool
+[source, bash]
+----
+sudo pacman -S ethtool
+----
+
+Create the script `/etc/NetworkManager/dispatcher.d/set-5gbps`
+
+[source, bash]
+----
+#!/bin/sh
+
+IFACE=$1
+ACTION=$2
+
+case ${IFACE} in
+    eno*) #<.>
+        case ${ACTION} in
+            up)
+                echo "Disabling auto-negotation on $IFACE"
+                /usr/bin/ethtool -s $IFACE autoneg off speed 5000 duplex full
+                ;;
+        esac
+        ;;
+esac
+----
+<.> you can also use eth*|en* to cover more names variations
+
+Reboot NetworkManager service
+[source, bash]
+----
+sudo systectl restart NetworkManager.service
+----
+
 == Bootloader configuration
 I chose `systemd-bootctl` as my bootloader as it is extremely simple to configure, and I don't need the power of GRUB or the ability to "rice" my boot menu.
 Bootctl offers a simple list menu in text mode to pick the OS/kernel, and that's enough for me.
