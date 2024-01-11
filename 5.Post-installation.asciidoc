@@ -10,7 +10,7 @@ Julien Chappuis <jubijub@gmail.com>
 
 This part follows closely the https://wiki.archlinux.org/index.php/Installation_guide[Arch wiki Installation Guide], and covers the parts called _Post installation_ (i.e https://wiki.archlinux.org/index.php/General_recommendations[General recommendations]) in the wiki.
 
-The goal is to reach a working command line environment. Desktop environment installation will be covered in the next page.
+The goal is to reach a fully functional command line environment. Desktop environment installation will be covered in the next page.
 
 
 == Connect to the wifi (command line)
@@ -68,45 +68,8 @@ sudo vim /boot/loader/entries/arch.conf
 
 [source, bash]
 ----
-nvidia-drm.modeset=1
+nvidia-drm.modeset=1 nvidia-drm.fbdev=1
 ----
-
-=== Use my nvidia.hooks
-
-[source, bash]
-----
-cd /etc/pacman.d/hooks
-sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/etc/pacman.d/hooks/nvidia.hook" -O
-----
-
-=== Manual edit of the nvidia.hooks
-
-[source, bash]
-----
-sudo vim /etc/pacman.d/hooks/nvidia.hook
-----
-
-* Insert :
-
-[source, bash]
-----
-[Trigger]
-Operation=Install
-Operation=Upgrade
-Operation=Remove
-Type=Package
-Target=nvidia
-Target=nvidia-lts
-Target=linux
-Target=linux-lts
-
-[Action]
-Description=Update NVIDIA module in initcpio
-Depends=mkinitcpio
-When=PostTransaction
-Exec=/bin/sh -c 'while read -r trg; do case $trg in linux) exit 0; esac; done; /usr/bin/mkinitcpio -P' <.>
-----
-. Prevents `mkinitcpio` from running twice if both linux and nvidia packages are updated
 
 [source, bash]
 ----
@@ -131,7 +94,7 @@ The goal here is to have a backup kernel (using the LTS version) in case a kerne
 
 [source, bash]
 ----
-sudo pacman -S linux-lts linux-lts-headers nvidia-lts
+sudo pacman -S linux-lts linux-lts-headers
 cd /boot/loader/entries
 sudo cp arch.conf arch-lts.conf
 
@@ -146,7 +109,7 @@ title Archlinux LTS
 linux vmlinuz-linux-lts
 initrd /intel-ucode.img
 initrd /initramfs-linux-lts.img
-options root=PARTUUID=xxxxxxxxxxxx rw nvidia-drm.modeset=1    #this line is the same for both kernels. Don't modify the xxxxxxxx part
+options root=PARTUUID=xxxxxxxxxxxx rw nvidia-drm.modeset=1 nvidia-drm.fbdev=1    #this line is the same for both kernels. Don't modify the xxxxxxxx part
 ----
 
 [source, bash]
@@ -187,53 +150,6 @@ sudo systemctl enable nvidia-suspend.service
 sudo systemctl enable nvidia-hibernate.service
 sudo systemctl enable nvidia-resume.service
 ----
-
-[source, bash]
-----
-sudo pacman -S qt5-wayland qt5ct qt6-wayland qt6ct libva libva-nvidia-driver-git polkit-kde-agent dunst
-sudo pacman -S wayland-protocols-git wlroots-git hyprland-git xdg-desktop-portal-hyprland-git
-----
-
-=== Waybar
-[source, bash]
-----
-sudo pacman -S waybar
-----
-
-Add to ~/.config/hypr/hyprland.conf
-
-=== Waybar
-[source, bash]
-----
-exec-once=waybar
-----
-
-
-usermod -aG input jubi
-
-
-
-RESOURCES : 
-https://www.reddit.com/r/unixporn/comments/10fre7y/waybar_love_the_icons/ : simple bar
-https://www.reddit.com/r/unixporn/comments/13xa6wt/sway_catppuccin_waybar/ : catppuccin 
-https://github.com/linuxmobile/hyprland-dots
-https://github.com/niksingh710/gui-configuration  Nice bar with groups
-==== Bluetooth
-Use nm-applet in the systray
-
-* polkit-kde-agent is needed for authentication dialogs
-* xdg-desktop-portal-hyprland for Dbus communication between apps (file picker, screensharing, etc...) : https://wiki.hyprland.org/Useful-Utilities/Hyprland-desktop-portal/ 
-
-Add to ~/.config/hypr/hyprland.conf
-[source, bash]
-----
-env = LIBVA_DRIVER_NAME,nvidia
-env = XDG_SESSION_TYPE,wayland
-env = GBM_BACKEND,nvidia-drm
-env = __GLX_VENDOR_LIBRARY_NAME,nvidia
-env = WLR_NO_HARDWARE_CURSORS,1
-----
-
 
 == Install and configure Git
 
@@ -487,7 +403,7 @@ dig -6 www.google.com
 
 [source, shell]
 ----
-$ paru -S ttf-dejavu noto-fonts
+paru -S ttf-dejavu noto-fonts
 ----
 
 === Install Nerd fonts (for console and coding)
@@ -505,10 +421,10 @@ Fonts are packaged individually, and usually follow the pattern ttf-<name of the
 
 [source, shell]
 ----
-$ paru -S ttf-jetbrains-mono-nerd
-$ paru -S ttf-cascadia-code-nerd
-$ paru -S ttf-hack-nerd
-$ paru -S ttf-firacode-nerd  
+paru -S ttf-jetbrains-mono-nerd
+paru -S ttf-cascadia-code-nerd
+paru -S ttf-hack-nerd
+paru -S ttf-firacode-nerd  
 ----
 
 == Install useful command line tools
@@ -517,7 +433,7 @@ Since my `zsh` and `fish` config use those tools, installing them will fix the e
 
 [source, shell]
 ----
-$ pacman -S bat eza fd fzf ripgrep
+pacman -S bat eza fd fzf ripgrep
 ----
 
 * `bat`` is a replacement of `cat` with syntax higlighting, line numbers, etc...
@@ -531,13 +447,13 @@ $ pacman -S bat eza fd fzf ripgrep
 ==== Configure Bat theme
 [source, shell]
 ----
-$ cd ~/Download
-$ git clone https://github.com/catppuccin/bat.git
-$ cd bat
-$ mkdir -p "$(bat --config-dir)/themes"
-$ cp *.tmTheme "$(bat --config-dir)/themes"
-$ bat cache --build
-$ bat --list-themes
+cd ~/Download
+git clone https://github.com/catppuccin/bat.git
+cd bat
+mkdir -p "$(bat --config-dir)/themes"
+cp *.tmTheme "$(bat --config-dir)/themes"
+bat cache --build
+bat --list-themes
 ----
 
 Edit `~/.config/bat/config`
@@ -616,7 +532,7 @@ I use Fish as my main shell for its amazing completions, and build in features (
 
 [source, shell]
 ----
-$ curl -sL https://git.io/fisher | source && fisher install jorgebucaran/fisher
+curl -sL https://git.io/fisher | source && fisher install jorgebucaran/fisher
 ----
 
 === Catppuccin Mocha Theme
@@ -688,11 +604,11 @@ configured already.
 
 [source, shell]
 ----
-$ cd ~/Downloads
-$ git clone https://github.com/catppuccin/zsh-syntax-highlighting.git
-$ cd zsh-syntax-highlighting/themes/
-$ mkdir ~/.zsh
-$ cp -v catppuccin_mocha-zsh-syntax-highlighting.zsh ~/.zsh/
+cd ~/Downloads
+git clone https://github.com/catppuccin/zsh-syntax-highlighting.git
+cd zsh-syntax-highlighting/themes/
+mkdir ~/.zsh
+cp -v catppuccin_mocha-zsh-syntax-highlighting.zsh ~/.zsh/
 ----
 
 Edit `.zshrc`
@@ -704,7 +620,7 @@ source ~/.zsh/catppuccin_mocha-zsh-syntax-highlighting.zsh
 === Install Zsh extensions
 [source, shell]
 ----
-$ paru -S zsh-completions zsh-autosuggestions zsh-fast-syntax-highlighting fzf zsh-theme-powerlevel10k
+paru -S zsh-completions zsh-autosuggestions zsh-fast-syntax-highlighting fzf zsh-theme-powerlevel10k
 ----
 
 === Configure Syntax highlighting
