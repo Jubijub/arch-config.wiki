@@ -31,8 +31,7 @@ sudo paru -S hyprland-git libva libva-nvidia-driver-git polkit-kde-agent qt5-way
 === Create the wrapper script / desktop file
 This step will ensure SDDM exposes an Hyprland entry that will launch a wrapper script that will expose all teh right variables for Hyprland to work with nVidia drivers.
 
-Create `~/.local/bin/hyprland-wrapper.sh` or download it from 
-TODO: Add link to local/bin/hyprland-wrapper.sh
+Create `~/.local/bin/hyprland-wrapper.sh` or download it from `https://raw.githubusercontent.com/Jubijub/arch-config/master/home/jubi/.local/bin/hyprland-wrapper.sh`
 
 [source, bash]
 ----
@@ -56,8 +55,7 @@ Make it executable
 chmod +x ~/.local/bin/hyprland-wrapper.sh
 ----
 
-Duplicate the existing `hyprland.desktop`  entry or download it from
-TODO: Add link to /usr/share/wayland-sessions/hyprland-wrapper.desktop
+Duplicate the existing `hyprland.desktop`  entry or download it from `https://raw.githubusercontent.com/Jubijub/arch-config/master/usr/share/wayland-sessions/hyprland-wrapper.desktop`
 
 [source, bash]
 ----
@@ -225,8 +223,7 @@ paru -S rofi-lbonn-wayland
 mkdir -p ~/.config/rofi
 ----
 
-Edit the config file `~/.config/rofi/config.rasi` or download 
-TODO : put link to .config/rofi/config/rasi
+Edit the config file `~/.config/rofi/config.rasi` or download `https://raw.githubusercontent.com/Jubijub/arch-config/master/home/jubi/.config/rofi/config.rasi`
 
 [source]
 ----
