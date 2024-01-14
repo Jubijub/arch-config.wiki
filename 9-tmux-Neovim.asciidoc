@@ -851,7 +851,7 @@ require('lspconfig').pylsp.setup {
 * https://github.com/mfussenegger/nvim-dap
 * https://github.com/rcarriga/nvim-dap-ui
 
-WARNING: You need to install `codelldb` manually, by launching `:Mason`, go to `(3) DAP` menu, and install it.
+WARNING: You need to install `rust-analyzer` and `codelldb` manually, by launching `:Mason`, go to `(1) LSP` and `(3) DAP` menu (respectively), and install it.
 
 
 Create `~/.config/nvim/lua/jubi/plugins/rust-tools.lua`
