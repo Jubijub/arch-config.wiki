@@ -342,6 +342,8 @@ papirus-folders -C cat-macchiato-lavender
 
 === QT Catppuccin theme
 
+==== QT Cattpuccin
+
 [source, shell]
 ----
 cd ~/Downloads
@@ -351,6 +353,21 @@ cp Catppuccin-Mocha.conf ~/.config/qt5ct/colors
 ----
 
 Set the theme manually by running `qt5ct` > Appearance > Palette: Color scheme
+
+==== Qvantum
+[source, shell]
+----
+paru -S qvantum
+cd ~/Downloads
+git clone https://github.com/catppuccin/Kvantum.git
+----
+
+* Open Qvantum manager
+* Pick the Catppuccin flavour you like and install the theme
+* Open qt5ct
+* Pick Kvantum dark
+* Confirm Catppuccin-Mocha as the color palette
+
 
 == Install optional apps
 [source, shell]
