@@ -413,11 +413,6 @@ vim.api.nvim_create_autocmd('LspAttach', {
 require("mason").setup()
 require("mason-lspconfig").setup {}
 
--- vim lua api - must be enabled before lspconfig
-require("neodev").setup({
-    -- add any options here, or leave empty to use the default settings
-})
-
 local lspconfig = require('lspconfig')
 
 -- autocomplete configuration
@@ -582,7 +577,10 @@ require('lspconfig').lua_ls.setup {
         Lua = {
             completion = {
                 callSnippet = "Replace"
-            }
+            },
+            diagnostics = {
+                globals = { "vim" }
+            },
         }
     }
 }
