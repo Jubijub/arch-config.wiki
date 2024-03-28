@@ -18,7 +18,7 @@ This provides a base install of Hyprland.
 
 [source, bash]
 ----
-sudo paru -S hyprland-git libva libva-nvidia-driver-git polkit-kde-agent qt5-wayland qt5ct wayland-protocols-git wlroots-git xdg-desktop-portal-hyprland-git
+sudo paru -S hyprland-git hyprcursor libva libva-nvidia-driver-git polkit-kde-agent qt5-wayland qt5ct wayland-protocols-git wlroots-git xdg-desktop-portal-hyprland-git
 ----
 
 * `hyprland-git`: latest devel version of Hyprland, usually the one that works best with nVidia cards
