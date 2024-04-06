@@ -18,7 +18,7 @@ This provides a base install of Hyprland.
 
 [source, bash]
 ----
-sudo paru -S hyprland-git hyprcursor libva libva-nvidia-driver-git polkit-kde-agent qt5-wayland qt5ct wayland-protocols-git wlroots-git xdg-desktop-portal-hyprland-git
+sudo paru -S hyprland-git hyprcursor libva libva-nvidia-driver-git polkit-kde-agent wayland-protocols-git wlroots-git xdg-desktop-portal-hyprland-git
 ----
 
 * `hyprland-git`: latest devel version of Hyprland, usually the one that works best with nVidia cards
@@ -115,34 +115,24 @@ input {
 bind = $mainMod SHIFT, L, exec, hyprctl switchxkblayout mode-mode-75h next
 ----
 
-=== SDDM
+=== Lemurs (Login manager)
 [source, bash]
 ----
-paru -S sddm
+paru -S lemurs
 ----
 
 Enable the service
 [source, bash]
 ----
-sudo systemctl enable sddm.service
+sudo systemctl enable lemurs.service
 ----
 
-==== Catppuccin theme
+Add the startup script
 [source, bash]
 ----
-paru -S qt5-svg qt5-quickcontrols2 qt5-graphicaleffects 
-cd ~/Downloads
-git clone https://github.com/catppuccin/sddm.git
-cd sddm
-sudo cp -R src/catppuccin-mocha/ /usr/share/sddm/themes/
-sudo mkdir -p /etc/sddm.conf.d/
-----
-
-Create `/etc/sddm.conf.d/10-catppuccin-mocha.conf`
-[source]
-----
-[Theme]
-Current=catppuccin-mocha
+sudo mkdir -p /etc/lemurs/wayland
+cd /etc/lemurs/wayland
+sudo cp ~/.local/bin/hyprland-wrapper.sh .
 ----
 
 == Hyprland utilities and core apps
@@ -203,15 +193,12 @@ paru -S google-chrome-stable
 === File manager (Thunar)
 [source, shell]
 ----
-paru -S thunar thunar-archive-plugin thunar-volman file-roller tumbler gvfs gvfs-nfs gvfs-smb  
+paru -S nautilus file-roller tumbler gvfs gvfs-nfs gvfs-smb  
 ----
 
-* `thunar`: XFCE's lightweight file manager
-* `thunar-archive-plugin`: plugin to add archive operations in context menu
-* `thunar-volman`: plugin to manage removable devices (eg: USB keys)
+* `nautilus`: GNOME's lightweight file manager
 * `file-roller`: utility to manage archives, used by the archive plugin above
-* `thumbler`: thumbnail manager
-* `gvfs`, `gvfs-nfs`, `gvfs-smb`: enables thunar to mount remote drivers (NFS, Samba``)
+* `gvfs`, `gvfs-nfs`, `gvfs-smb`: enables Nautilus to mount remote drivers (NFS, Samba``)
 
 === Menu (rofi)
 
