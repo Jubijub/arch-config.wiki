@@ -448,11 +448,8 @@ pacman -S bat eza fd fzf ripgrep btop
 ==== Configure Bat theme
 [source, shell]
 ----
-cd ~/Download
-git clone https://github.com/catppuccin/bat.git
-cd bat
 mkdir -p "$(bat --config-dir)/themes"
-cp *.tmTheme "$(bat --config-dir)/themes"
+wget -P "$(bat --config-dir)/themes" https://github.com/catppuccin/bat/raw/main/themes/Catppuccin%20Mocha.tmTheme
 bat cache --build
 bat --list-themes
 ----
