@@ -549,17 +549,6 @@ fish_config theme save "Catppuccin Mocha"
 fisher install PatrickF1/fzf.fish
 ----
 
-==== Ensure fish loads fzf key bindings
-
-Create `~/.config/fish/functions/fish_user_key_bindings.fish`
-
-[source]
-----
-function fish_user_key_bindings
-    fzf_key_bindings
-end
-----
-
 ==== Configure fzf to use bat
 Verify `~/.config/fish/config.fish`
 
@@ -589,9 +578,9 @@ chsh -s /bin/fish
 ----
 
 == Configure Zsh
-I use Zsh when a POSIX-compliant alternative is required, or when I used
+I use Zsh when a POSIX-compliant alternative is required, or when I use
 something that doesn't support Fish well, due to its amazing completion
-capabilities, and the superb command line theme Powerlevel10k.
+capabilities.
 
 note : configuration is shown for information only.
 If you use my `.zshenv` and `.zshrc` files, all the plugins will be
@@ -660,20 +649,4 @@ export FZF_DEFAULT_OPTS="--height 20% --border \
      --color=marker:#f4dbd6,fg+:#cad3f5,prompt:#c6a0f6,hl+:#ed8796"
 
 export MANPAGER="sh -c 'col -bx | bat -l man -p'"
-----
-
-=== Install Powerlevel 10k
-
-[source, bash]
-----
-paru -S zsh-theme-powerlevel10k 
-----
-
-* Add `source /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme` to
-  `~/.zshrc`
-* Run Powerlevel10k configuration
-
-[source, bash]
-----
-p10k configure
 ----
