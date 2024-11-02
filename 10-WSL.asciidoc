@@ -1,0 +1,379 @@
+:source-highlighter: highlightjs
+:highlightjsdir: highlight
+:experimental:
+:toc: left
+:icons: font
+:table-stripes: even
+
+= Post-installation
+Julien Chappuis <jubijub@gmail.com>
+
+
+This section contains any WSL specific configuration. I use Arch within WSL as well.
+
+== GPG / SSH with Yubikey
+The goal is to use Windows executable and to pass through any request to them.
+
+*Reference:* https://www.richard-slater.co.uk/tech-blog/gpg-ssh-with-wsl/
+
+=== On windows
+==== Stop and disable built in agent
+
+[source, powershell]
+----
+Stop-Service -Name ssh-agent
+Set-Service -Name ssh-agent -StartupType Disabled
+----
+
+==== Install GnuPG for windows
+[source, powershell]
+----
+winget install GnuPG.GnuPG
+----
+
+==== Update gpg-agent.conf
+
+Open `%APPDATA%/gnupg`
+
+Add the following, making sure that lines ends with `LF` and not `CRLF`.
+
+[source, powershell]
+----
+enable-ssh-support
+enable-putty-support
+enable-win32-openssh-support
+----
+
+==== Update gpg.conf
+
+Open `%APPDATA%/gnupg`
+
+Add the following, making sure that lines ends with `LF` and not `CRLF`.
+
+[source, powershell]
+----
+use-agent
+----
+
+==== Find the GPG keygrip
+
+Take the one of the `[A]` key.
+
+[source, powershell]
+----
+gpg --list-secret-keys --with-keygrip
+----
+
+==== Configure the SSH_AUTH_SOCK environment variable on Windows
+
+[source, powershell]
+----
+[Environment]::SetEnvironmentVariable("SSH_AUTH_SOCK", "\\.\pipe\openssh-ssh-agent", [System.EnvironmentVariableTarget]::User)
+----
+
+==== Update Powershell startup profile to start the gpg agent
+
+Create the profile file if it doesn't exist.
+
+[source, powershell]
+----
+if (!(Test-Path -Path $PROFILE)) {
+  New-Item -ItemType File -Path $PROFILE -Force
+}
+----
+
+This should create a file accessible via `$PROFILE` here : `$HOME\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1`
+
+Edit this file : `notepad $Profile`
+[source, powershell]
+----
+gpg-connect-agent /bye
+----
+
+==== Retrieve the public SSH key
+[source, powershell]
+----
+ssh-add -L
+----
+
+=== In WSL
+==== Link Windows binaries to WSL
+
+[source, shell]
+----
+sudo mkdir -p /usr/local/bin
+sudo ln -s /mnt/c/Program\ Files\ \(x86\)/GnuPG/bin/gpg.exe /usr/local/bin/gpg
+sudo ln -s /mnt/c/windows/system32/openssh/ssh.exe /usr/local/bin/ssh
+sudo ln -s /mnt/c/windows/system32/openssh/ssh-add.exe /usr/local/bin/ssh-add
+sudo ln -s /mnt/c/windows/system32/openssh/scp.exe /usr/local/bin/scp
+----
+
+==== Configure Git
+[source, shell]
+----
+git config --global user.signingkey [YOUR KEY ID]
+git config --global commit.gpgsign true
+----
+
+==== Test with a dummy repository
+[source, shell]
+----
+git clone git@github.com:Jubijub/dummy.git
+----
+
+=== Troubleshooting
+[source, shell]
+----
+ssh-add -L
+gpg --card-status
+gpg-connect-agent "scd serialno" "learn --force" /bye
+----
+
+=== If you need to modify the keys (eg: expiration)
+
+https://github.com/Jubijub/arch-config/wiki/8-PGP-SSH-Config#rebuild-the-gpg--ssh-enviornment
+
+
+== Webcam support (for OpenCV)
+
+=== Recompile WSL kernel for USB webcam support
+
+*Reference:*
+* https://github.com/PINTO0309/wsl2_linux_kernel_usbcam_enable_conf
+* https://medium.com/software-dev-explore/wsl2-webcam-23c1dc9408ae 
+
+==== WSL: check the kernel version
+[source, shell]
+----
+uname -r -v
+----
+
+==== Windows: Update and shutdown WSL
+[source, powershell]
+----
+wsl --update
+wsl --shutdown
+----
+
+==== WSL: install the kernel building pre-requisites
+[source, shell]
+----
+paru -S base-devel pahole
+----
+
+==== WSL: Configure the kernel before compilation
+
+WARNING: run the following commands with ZSH
+
+Check the tags available on link:https://github.com/microsoft/WSL2-Linux-Kernel/tags[Microsoft WSL kernel github], there should be one that matches your WSL version.
+
+[source, shell]
+----
+TAGVERNUM=5.15.153.1 \
+  && TAGVER=linux-msft-wsl-${TAGVERNUM} \
+  && WINUSERNAME=jubi
+----
+. `TAGVERNUM` should match your `uname -r -v`
+. `WINUSERNAME` should match your windows user name, eg: `c:\Users\jubi`
+
+[source, shell]
+----
+cd /usr/src
+sudo git clone --depth 1 -b ${TAGVER} \
+    https://github.com/microsoft/WSL2-Linux-Kernel.git \
+    ${TAGVERNUM}-microsoft-standard \
+  && cd ${TAGVERNUM}-microsoft-standard
+----
+
+[source, shell]
+----
+sudo cp /proc/config.gz config.gz
+sudo gunzip config.gz
+sudo mv config .config
+sudo make menuconfig
+----
+
+Make sure to activate the following options by selecting them and hitting kbd:[SPACE].
+
+[source]
+----
+# Build WSL2 kernel with usb camera support
+# menuconfig -> Device Drivers -> Multimedia support -> Filter media drivers
+#            -> Device Drivers -> Multimedia support -> Media device types -> Cameras and video grabbers
+#            -> Device Drivers -> Multimedia support -> Video4Linux options -> V4L2 sub-device userspace API
+#            -> Device Drivers -> Multimedia support -> Media drivers -> Media USB Adapters -> USB Video Class (UVC)
+#            -> Device Drivers -> Multimedia support -> Media drivers -> Media USB Adapters -> UVC input events device support
+#            -> Device Drivers -> Multimedia support -> Media drivers -> Media USB Adapters -> GSPCA based webcams
+----
+
+NOTE: other recommended options link:https://github.com/phuoctan4141/WSL/blob/main/Connect%20USB%20devices/USB%20Camera.md[here]. I didn't need all of those.
+
+==== WSL: Build the kernel
+
+[source, shell]
+----
+sudo make -j$(nproc) KCONFIG_CONFIG=.config \
+  && sudo make modules_install -j$(nproc) \
+  && sudo make install -j$(nproc)
+----
+
+NOTE: you should end up with a large `vmlinux` file in the directory `/usr/src/${TAGVERNUM}-microsoft-standard`
+
+WARNING: the make install will complain it doesn't find `lilo`. You can ignore this message.
+
+==== WSL: Install the kernel
+===== Deploy the kernel
+Arch is installed in `C:\ArchWSL\` so I put the kernel there
+
+[source, shell]
+----
+sudo rm /mnt/c/ArchWSL/vmlinux
+sudo cp /usr/src/${TAGVERNUM}-microsoft-standard/vmlinux /mnt/c/ArchWSL/
+----
+
+NOTE: you don't need to update any bootloader on WSL side.
+
+===== Instruct WSL to use this kernel
+
+[source, shell]
+----
+cat << 'EOT' > /mnt/c/Users/${WINUSERNAME}/.wslconfig
+[wsl2]
+kernel=C:\\ArchWSL\\vmlinux
+guiApplications=true
+EOT
+----
+
+==== Windows: restart WSL
+[source, powershell]
+----
+wsl --shutdown
+wsl
+----
+
+in WSL: 
+
+[source, shell]
+----
+uname -r -v
+----
+
+will show
+
+[source]
+----
+5.15.153.1-microsoft-standard-WSL2+ <.>
+----
+<.> There is a `+` at this end
+
+=== Configure webcam passthrough
+
+==== Windows: Install usbipd
+This tool allows to share a USB device with WSL.
+
+[source, powershell]
+----
+winget install usbipd
+----
+
+==== Windows: List the USB devices
+
+[source, powershell]
+----
+usbipd list
+----
+
+==== Windows: bind the specific USB device
+Identify your webcam, and take note of the BUSID
+
+You can do so directly with : 
+[source, powershell]
+----
+$busId = usbipd list | Where-Object { $_ -match "HD Pro Webcam C920" } | ForEach-Object { ($_ -split '\s+')[0] }
+----
+
+Bind the device to WSL : 
+
+[source, powershell]
+----
+usbipd bind -b $busId
+----
+
+[source, powershell]
+----
+usbipd attach -w -b $busId
+----
+
+=== Configure WSL
+==== WSL2: allow access to the webcam
+
+[source, shell]
+----
+lsusb <.>
+----
+<.> should show the webcam in the list
+
+[source, shell]
+----
+sudo chmod 777 /dev/video*
+----
+
+
+==== WSL2: Configure X11 socket
+
+* *Reference:* https://github.com/microsoft/wslg/issues/1156
+* *Alternative, possibly cleaner approach:* https://github.com/microsoft/WSL/issues/6999#issuecomment-2303010704
+
+[source, shell]
+----
+sudo nvim /etc/systemd/system/x11-symlink.service
+----
+
+Add the following content : 
+
+[source, shell]
+----
+[Unit]
+Description=Setup X11 Symlink
+
+[Service]
+Type=oneshot
+ExecStartPre=/bin/umount /tmp/.X11-unix
+ExecStartPre=/bin/rm -rf /tmp/.X11-unix
+ExecStart=/bin/ln -s /mnt/wslg/.X11-unix /tmp/.X11-unix
+
+[Install]
+WantedBy=multi-user.target
+----
+
+Enable the service: 
+[source, shell]
+----
+sudo systemctl daemon-reload
+sudo systemctl enable x11-symlink.service
+----
+
+==== Windows: restart WSL
+[source, shell]
+----
+wsl --shutdown
+----
+
+
+==== Test the setup
+
+[source, shell]
+----
+paru -S v4l-utils guvcview xorg-xeyes
+----
+
+[source, shell]
+----
+xeyes & <.>
+----
+<.> should open a Windows window showing a pair of eyes that follow the cursor
+
+[source, shell]
+----
+sudo guvcview
+----
