@@ -321,36 +321,31 @@ sudo chmod 777 /dev/video*
 
 ==== WSL2: Configure X11 socket
 
-* *Reference:* https://github.com/microsoft/wslg/issues/1156
 * *Alternative, possibly cleaner approach:* https://github.com/microsoft/WSL/issues/6999#issuecomment-2303010704
+* *Context* : https://github.com/microsoft/wslg/issues/1156
+
+The workaround is to use tmfiles service to re-create the symlink to /mnt/wslg/.X11-unix
 
 [source, shell]
 ----
-sudo nvim /etc/systemd/system/x11-symlink.service
+sudo nvim /etc/tmpfiles.d/wslg.conf
 ----
 
 Add the following content : 
 
 [source, shell]
 ----
-[Unit]
-Description=Setup X11 Symlink
+#  This file is part of the debianisation of systemd.
+#
+#  systemd is free software; you can redistribute it and/or modify it
+#  under the terms of the GNU General Public License as published by
+#  the Free Software Foundation; either version 2 of the License, or
+#  (at your option) any later version.
 
-[Service]
-Type=oneshot
-ExecStartPre=/bin/umount /tmp/.X11-unix
-ExecStartPre=/bin/rm -rf /tmp/.X11-unix
-ExecStart=/bin/ln -s /mnt/wslg/.X11-unix /tmp/.X11-unix
+# See tmpfiles.d(5) for details
 
-[Install]
-WantedBy=multi-user.target
-----
-
-Enable the service: 
-[source, shell]
-----
-sudo systemctl daemon-reload
-sudo systemctl enable x11-symlink.service
+# Type Path           Mode UID  GID  Age Argument
+L+     /tmp/.X11-unix -    -    -    -   /mnt/wslg/.X11-unix
 ----
 
 ==== Windows: restart WSL
