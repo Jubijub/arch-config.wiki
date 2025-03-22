@@ -130,8 +130,17 @@ $ curl -O https://raw.githubusercontent.com/catppuccin/zellij/refs/heads/main/ca
 ----
 $ paru -S neovim xclip npm ripgrep
 mkdir -p ~/.config/nvim
-mkdir -p ~/.config/nvim/lua/jubi
+mkdir -p ~/.config/nvim/lua/jubi/plugins
+mkdir -p ~/.config/nvim/lua/jubi/config
 cd ~/.config/nvim
+----
+
+=== Initialize the "jubi" package
+[source, lua]
+----
+require("jubi.remap")
+require("jubi.set")
+require("jubi.config.lazy")
 ----
 
 === Custom remaps
@@ -144,8 +153,10 @@ vim.g.mapleader = " "
 vim.keymap.set("n", "<leader>pv", vim.cmd.Ex)
 
 -- Allows to move selected text up and down
-vim.keymap.set("v", "J", ":m '>+1<CR>gv=gv")
-vim.keymap.set("v", "K", ":m '<-2<CR>gv=gv")
+vim.keymap.set("n", "<A-j>", ":m .+1<CR>==") -- move line up(n)
+vim.keymap.set("n", "<A-k>", ":m .-2<CR>==") -- move line down(n)
+vim.keymap.set("v", "<A-j>", ":m '>+1<CR>gv=gv") -- move line up(v)
+vim.keymap.set("v", "<A-k>", ":m '<-2<CR>gv=gv") -- move line down(v)
 
 -- cursor stays in place when appending the line below
 vim.keymap.set("n", "J", "mzJ`z")
@@ -208,14 +219,12 @@ vim.opt.colorcolumn = "80"
 == Plugin managers
 === Lazy (General plugin manager)
 *Reference* : https://github.com/folke/lazy.nvim
-Edit `~/.config/nvim/lua/jubi/init.lua`
+
+Edit `~/.config/nvim/lua/jubi/config/lazy.lua`
 
 [source, lua]
 ----
-require("jubi.remap")
-require("jubi.set")
-
-local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim" <.>
+local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not (vim.uv or vim.loop).fs_stat(lazypath) then
     local lazyrepo = "https://github.com/folke/lazy.nvim.git"
     local out = vim.fn.system({ "git", "clone", "--filter=blob:none", "--branch=stable", lazyrepo, lazypath })
@@ -231,10 +240,16 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
-require("lazy").setup("jubi.plugins") <.>
+-- Setup lazy.nvim
+require("lazy").setup({
+    spec = {
+        -- import your plugins
+        { import = "jubi.plugins" },
+    },
+    -- automatically check for plugin updates
+    checker = { enabled = true },
+})
 ----
-<.> This block installs Lazy if not already present
-<.> Instructs Lazy to load all the plugin configs in the `~/config/jubi/nvim/lua/jubi/plugins` directory
 
 NOTE: For all plugins below, install them by running `:Lazy` then `I` to install
 
@@ -265,7 +280,8 @@ return {
     branch = '0.1.x',
     dependencies = {
         'nvim-lua/plenary.nvim',
-        'nvim-tree/nvim-web-devicons'}
+        'nvim-tree/nvim-web-devicons'
+    }
 }
 ----
 
@@ -274,7 +290,7 @@ Create `~/.config/nvim/lua/jubi/plugins/telescope-fzf-native.lua`
 [source, lua]
 ----
 return {
-    'nvim-telescope/telescope-fzf-native.nvim', 
+    'nvim-telescope/telescope-fzf-native.nvim',
     build = 'cmake -S. -Bbuild -DCMAKE_BUILD_TYPE=Release && cmake --build build --config Release'
 }
 ----
@@ -293,12 +309,18 @@ vim.keymap.set('n', '<leader>pb', builtin.buffers, {})
 === Harpoon (Fast switcher between a set of files)
 *Reference* : https://github.com/ThePrimeagen/harpoon
 
+WARNING: ThePrimeagen has created a `harpoon2` branch, which may get merged later into harpoon. TODO: Update the config when this happens
+
 Create `~/.config/jubi/nvim/lua/jubi/plugins/harpoon.lua`
 
 [source, lua]
 ----
 return {
-	"ThePrimeagen/harpoon", 
+    "ThePrimeagen/harpoon",
+    branch = "harpoon2",
+    dependencies = {
+        "nvim-lua/plenary.nvim"
+    }
 }
 ----
 
@@ -306,16 +328,42 @@ Create `~/.config/nvim/after/plugin/harpoon.lua`
 
 [source, lua]
 ----
-local mark = require("harpoon.mark")
-local ui = require("harpoon.ui")
+local harpoon = require("harpoon")
 
-vim.keymap.set("n", "<leader>a", mark.add_file)
-vim.keymap.set("n", "<C-e>", ui.toggle_quick_menu)
+-- REQUIRED
+harpoon:setup()
+-- REQUIRED
 
-vim.keymap.set("n", "<C-h>", function () ui.nav_file(1) end)
-vim.keymap.set("n", "<C-t>", function () ui.nav_file(2) end)
-vim.keymap.set("n", "<C-n>", function () ui.nav_file(3) end)
-vim.keymap.set("n", "<C-s>", function () ui.nav_file(4) end)
+local conf = require("telescope.config").values
+local function toggle_telescope(harpoon_files)
+    local file_paths = {}
+    for _, item in ipairs(harpoon_files.items) do
+        table.insert(file_paths, item.value)
+    end
+
+    require("telescope.pickers").new({}, {
+        prompt_title = "Harpoon",
+        finder = require("telescope.finders").new_table({
+            results = file_paths,
+        }),
+        previewer = conf.file_previewer({}),
+        sorter = conf.generic_sorter({}),
+    }):find()
+end
+
+vim.keymap.set("n", "<C-t>", function() toggle_telescope(harpoon:list()) end,
+    { desc = "Open harpoon window" })
+
+vim.keymap.set("n", "<leader>a", function() harpoon:list():add() end)
+
+vim.keymap.set("n", "<leader>ja", function() harpoon:list():select(1) end)
+vim.keymap.set("n", "<leader>js", function() harpoon:list():select(2) end)
+vim.keymap.set("n", "<leader>jd", function() harpoon:list():select(3) end)
+vim.keymap.set("n", "<leader>jf", function() harpoon:list():select(4) end)
+
+-- Toggle previous & next buffers stored within Harpoon list
+vim.keymap.set("n", "<C-s>", function() harpoon:list():prev() end)
+vim.keymap.set("n", "<C-d>", function() harpoon:list():next() end)
 ----
 
 === Vim-illuminate (Highlights similar words)
@@ -335,15 +383,15 @@ Create `~/.config/nvim/after/plugin/vim-illuminate.lua`
 [source, lua]
 ----
 local highlights = {
-  IlluminatedWord = { bg = "#6e738d" },
-  IlluminatedCurWord = { bg = "#6e738d" },
-  IlluminatedWordText = { bg = "#6e738d" },
-  IlluminatedWordRead = { bg = "#6e738d" },
-  IlluminatedWordWrite = { bg = "#6e738d" },
+    IlluminatedWord = { bg = "#6e738d" },
+    IlluminatedCurWord = { bg = "#6e738d" },
+    IlluminatedWordText = { bg = "#6e738d" },
+    IlluminatedWordRead = { bg = "#6e738d" },
+    IlluminatedWordWrite = { bg = "#6e738d" },
 }
 
 for group, value in pairs(highlights) do
-  vim.api.nvim_set_hl(0, group, value)
+    vim.api.nvim_set_hl(0, group, value)
 end
 ----
 
@@ -356,8 +404,8 @@ Create `~/config/jubi/nvim/lua/jubi/plugins/treesitter.lua`
 [source, lua]
 ----
 return {
-	"nvim-treesitter/nvim-treesitter", 
-	build = ":TSUpdate"
+    "nvim-treesitter/nvim-treesitter",
+    build = ":TSUpdate"
 }
 ----
 
@@ -366,24 +414,26 @@ Create `~/config/jubi/nvim/after/plugin/treesitter.lua`
 [source, lua]
 ----
 require 'nvim-treesitter.configs'.setup {
-    -- A list of parser names, or "all" (the five listed parsers should always be installed)
-    ensure_installed = { "bash", "c", "cpp", "dockerfile", "fish", "git_config",
-        "git_rebase", "gitcommit", "gitignore", "html", "ini", "javascript", "json",
-        "lua", "markdown", "markdown_inline", "python", "query", "rust", "toml",
-        "typescript", "vim", "vimdoc" },
+    -- A list of parser names, or "all" (the listed parsers MUST always be installed)
+    ensure_installed = { "bash", "c", "cpp", "dockerfile", "fish", "git_config", "git_rebase", "gitcommit", "gitignore", "json", "lua", "markdown", "markdown_inline", "python", "query", "rust", "toml", "vim", "vimdoc" },
 
-    -- Install parsers synchronously (only applied to `ensure_installed`)
     sync_install = false,
 
-    -- Automatically install missing parsers when entering buffer
-    -- Recommendation: set to false if you don't have `tree-sitter` CLI installed locally
     auto_install = true,
 
-    -- Setting this to true will run `:h syntax` and tree-sitter at the same time.
-    -- Set this to `true` if you depend on 'syntax' being enabled (like for indentation).
-    -- Using this option may slow down your editor, and you may see some duplicate highlights.
-    -- Instead of true it can also be a list of languages
-    additional_vim_regex_highlighting = false,
+    highlight = {
+        enable = true,
+
+        disable = function(lang, buf)
+            local max_filesize = 100 * 1024 -- 100 KB
+            local ok, stats = pcall(vim.loop.fs_stat, vim.api.nvim_buf_get_name(buf))
+            if ok and stats and stats.size > max_filesize then
+                return true
+            end
+        end,
+
+        additional_vim_regex_highlighting = false,
+    },
 }
 ----
 
@@ -440,6 +490,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
         vim.keymap.set('n', '<leader>dl', function() vim.diagnostic.open_float() end, opts)
         vim.keymap.set('n', '[d', function() vim.diagnostic.goto_next() end, opts)
         vim.keymap.set('n', ']d', function() vim.diagnostic.goto_prev() end, opts)
+        vim.keymap.set('n', '<leader>dd', '<cmd>Telescope diagnostics<CR>', { noremap = true, silent = true })
     end
 })
 
@@ -548,20 +599,42 @@ for _, server_name in ipairs(get_servers()) do
 end
 
 require('lspconfig').ruff.setup({
-    on_attach = function(client, _)
-    client.server_capabilities.hoverProvider = false
-  end,
+    init_options = {
+        settings = {
+            -- Ruff language server settings go here
+        }
+    }
 })
 
-require('lspconfig').basedpyright.setup{
-    basedpyright = {
-        disableOrganizeImports = true,
-        analysis = {
-            autoImportCompletions = true,
-            diagnosticMode = "openFilesOnly",
-            useLibraryCodeForTypes = true,
-        },
-    } 
+vim.api.nvim_create_autocmd("LspAttach", {
+    group = vim.api.nvim_create_augroup('lsp_attach_disable_ruff_hover', { clear = true }),
+    callback = function(args)
+        local client = vim.lsp.get_client_by_id(args.data.client_id)
+        if client == nil then
+            return
+        end
+        if client.name == 'ruff' then
+            -- Disable hover in favor of Pyright
+            client.server_capabilities.hoverProvider = false
+        end
+    end,
+    desc = 'LSP: Disable hover capability from Ruff',
+})
+
+require("lspconfig").basedpyright.setup {
+    settings = {
+        basedpyright = {
+            disableOrganizeImports = true,
+            analysis = {
+                autoImportCompletions = true,
+                diagnosticMode = "openFilesOnly",
+                useLibraryCodeForType = true,
+                inlayHints = {
+                    callArgumentNames = true
+                }
+            }
+        }
+    }
 }
 
 require 'lspconfig'.lua_ls.setup {
@@ -592,7 +665,6 @@ require 'lspconfig'.lua_ls.setup {
         Lua = {}
     }
 }
-
 ----
 
 === nvim-dap (Debugger base plugin)
@@ -659,25 +731,23 @@ Create `~/config/jubi/nvim/lua/jubi/plugins/conform-nvim.lua`
 [source, lua]
 ----
 return {
-  'stevearc/conform.nvim',
-  opts = {},
+    'stevearc/conform.nvim',
+    opts = {},
 }
 ----
 
-[source, lua]
-----
 Create `~/.config/nvim/after/plugin/conform-nvim.lua`
 
+[source, lua]
+----
 require("conform").setup({
     formatters_by_ft = {
         lua = { "stylua" },
-        -- Conform will run multiple formatters sequentially
-        python = { "ruff_format" },
-        -- Use a sub-list to run only the first available formatter
+        python = { "ruff_format", "ruff_organize_imports" },
         javascript = { { "prettierd", "prettier" } },
+        rust = { "rustfmt", lsp_format = "fallback" },
     },
     format_on_save = {
-        -- I recommend these options. See :help conform.format for details.
         lsp_fallback = true,
         timeout_ms = 500,
     },
@@ -794,51 +864,53 @@ return {
 
 === Python LSP
 *Reference*:
-Details on Python `pylsp` config https://github.com/python-lsp/python-lsp-server[here]
+Details on Python `BasedPyright` config https://docs.basedpyright.com/latest/[here]
 
-`pylsp` is installed via Mason. The `pylsp` plugin is installed via :PylspInstall <tab> to install the following plugins : 
-* * `python-lsp-mypy` : config details https://github.com/python-lsp/python-lsp-black[here]
+==== Install the LSPs
 
-*Usage*: I use Python-LSP metapackage, which uses : 
-* Jedi for autocompletion, static code analysis
-* Ruff for linting and import sorting (formatting is also done by Ruff, but via Conform)
+Via `:Mason` :
 
-Append to `~/.config/nvim/after/plugin/lspconfig_meta.lua`, in the LSP Server configuration section.
+* Install `basedpyright`
+* Install `ruff-lsp`
+
+Edit `~/.config/nvim/after/plugin/lspconfig_meta.lua`
 
 [source, lua]
 ----
-require('lspconfig').pylsp.setup {
+require('lspconfig').ruff.setup({
+    init_options = {
+        settings = {
+            -- Ruff language server settings go here
+        }
+    }
+})
+
+vim.api.nvim_create_autocmd("LspAttach", {
+    group = vim.api.nvim_create_augroup('lsp_attach_disable_ruff_hover', { clear = true }),
+    callback = function(args)
+        local client = vim.lsp.get_client_by_id(args.data.client_id)
+        if client == nil then
+            return
+        end
+        if client.name == 'ruff' then
+            -- Disable hover in favor of Pyright
+            client.server_capabilities.hoverProvider = false
+        end
+    end,
+    desc = 'LSP: Disable hover capability from Ruff',
+})
+
+require("lspconfig").basedpyright.setup {
     settings = {
-        pylsp = {
-            plugins = {
-                jedi_completion = {
-                    enabled = true,
-                    eager = true,
-                    cache_for = { "numpy", "scipy" }
-                },
-                jedi_definition = {
-                    enabled = true,
-                    follow_imports = true,
-                    follow_builtin_imports = true,
-                },
-                jedi_hover = { enabled = true },
-                jedi_references = { enabled = true },
-                jedi_signature_help = { enabled = true },
-                jedi_symbols = { enabled = true, all_scopes = true, include_import_symbols = true },
-                preload = { enabled = true, modules = { "numpy", "scipy" } },
-                isort = { enabled = false },
-                spyder = { enabled = false },
-                memestra = { enabled = false },
-                pycodestyle = { enabled = false }, -- not work
-                flake8 = { enabled = false },
-                pyflakes = { enabled = false },
-                yapf = { enabled = true },
-                pylint = { enabled = false },
-                ruff = {
-                    enabled = true,
-                    extendSelect = { "I" },
-                },
-                black = { enabled = true }
+        basedpyright = {
+            disableOrganizeImports = true,
+            analysis = {
+                autoImportCompletions = true,
+                diagnosticMode = "openFilesOnly",
+                useLibraryCodeForType = true,
+                inlayHints = {
+                    callArgumentNames = true
+                }
             }
         }
     }
@@ -950,7 +1022,7 @@ Create `~/config/jubi/nvim/lua/jubi/plugins/undotree.lua`
 [source, lua]
 ----
 return {
-	"mbbill/undotree"
+    "mbbill/undotree"
 }
 ----
 
@@ -1081,20 +1153,6 @@ require('gitsigns').setup {
 ----
 
 == Quality of life
-=== nvim-autopairs (autocomplete pairs of characters)
-*Reference*: https://github.com/windwp/nvim-autopairs
-
-Create `~/.config/nvim/lua/jubi/plugins/nvim-autopairs.lua`
-
-[source, lua]
-----
-return {
-    'windwp/nvim-autopairs',
-    event = "InsertEnter",
-    opts = {} 
-}
-----
-
 === vim-commentary (easier commenting)
 *Reference*: https://github.com/tpope/vim-commentary
 
@@ -1115,17 +1173,17 @@ Create `~/config/jubi/nvim/lua/jubi/plugins/catppuccin.lua`
 
 [source, lua]
 ----
-return { 
-	"catppuccin/nvim", 
-	name = "catppuccin",
-	lazy = false,
-	priority = 1000,
-	config = function()
-		require("catppuccin").setup {
-			flavour = "mocha"
-		}
-		vim.cmd.colorscheme "catppuccin"
-	end,
+return {
+    "catppuccin/nvim",
+    name = "catppuccin",
+    lazy = false,
+    priority = 1000,
+    config = function()
+        require("catppuccin").setup {
+            flavour = "mocha"
+        }
+        vim.cmd.colorscheme "catppuccin"
+    end,
 }
 ----
 
