@@ -92,6 +92,35 @@ tmux
 
 Type kbd:[CTRL + SPACE] then kbd:[I] to install the plugins. (this is capital i)
 
+== zellij
+=== Base install
+
+[source, shell]
+----
+$ paru -S zellij
+----
+
+=== Base config
+Run once, this will generate the config file in `~/.config/zellij/config.kdl`
+Choose the lock mode (behind kbd:[CTRL + G]) to prevent keybinding conflicts.
+
+=== Theme
+Edit `~/.config/zellij/config.kdl`
+[source, shell]
+----
+theme_dir "~/.config/zellij/themes"
+theme "catppuccin-mocha"
+----
+
+Download catppuccin theme
+[source, shell]
+----
+$ mkdir ~/.config/zellij/themes
+$ cd ~/.config/zellij/themes
+$ curl -O https://raw.githubusercontent.com/catppuccin/zellij/refs/heads/main/catppuccin.kdl
+----
+
+
 == Neovim
 === Base Install
 
