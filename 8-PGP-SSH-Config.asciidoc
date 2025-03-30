@@ -65,7 +65,7 @@ TIP: Generate a strong passphrase for the private key, and get ready to copy/pas
 ----
 gpgconf --kill gpg-agent
 cd $GNUPGHOME 
-curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/home/jubi/.gnupg/gen-params-rsa4096" -O
+curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprland_config/home/jubi/.gnupg/gen-params-rsa4096" -O
 gpg --batch --generate-key gen-params-rsa4096
 ----
 
@@ -468,7 +468,7 @@ gpgconf --kill gpg-agent
 ----
 $ cd ~/.gnupg
 
-$ curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/home/jubi/.gnupg/gpg-agent.conf" -O
+$ curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprland_config/home/jubi/.gnupg/gpg-agent.conf" -O
 
 $ grep -ve "^#" gpg-agent.conf
 enable-ssh-support
@@ -570,7 +570,7 @@ Import the config files
 [source, bash]
 ----
 curl -L "https://raw.githubusercontent.com/drduh/config/master/gpg.conf" -O
-curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/home/jubi/.gnupg/gpg-agent.conf" -O
+curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprland_config/home/jubi/.gnupg/gpg-agent.conf" -O
 chmod 600 ~/.gnupg/*
 chmod 700 ~/.gnupg
 ----

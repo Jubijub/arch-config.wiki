@@ -23,7 +23,7 @@ cd /etc/pacman.d
 sudo curl -l "https://archlinux.org/mirrorlist/?country=CH&protocol=https&ip_version=6&use_mirror_status=on" -o mirrorlist
 ----
 
-* edit the `mirrorlist` and uncomment the lines (remove the `#`) in front of a few mirrors. Don't worry, we will update the full list later.
+Edit the `mirrorlist` and uncomment the lines (remove the `#`) in front of a few mirrors. Don't worry, we will update the full list later.
 
 == Install the base packages
 
@@ -57,7 +57,7 @@ In order to cater for container installs (that aim to be lightweight), Arch http
 genfstab -U -p /mnt >> /mnt/etc/fstab
 ----
 
-* verify that the file contains `/`, `/home`, , `/projects`, `/boot` and `swap`
+Verify that the file contains `/`, `/home`, , `/projects`, `/boot` and `swap`
 
 == Enter the freshly installed Arch
 
@@ -85,7 +85,7 @@ locale-gen              #<.>
 [source, bash]
 ----
 cd /etc
-sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/etc/locale.conf" -O
+sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprland_config/etc/locale.conf" -O
 ----
 
 
@@ -138,6 +138,7 @@ FONT=ter-122n #<.>
 ----
 #timedatectl list-timezones (if you need to list available zones)
 ln -sf /usr/share/zoneinfo/Europe/Zurich /etc/localtime
+hwclock --systohc
 ----
 
 WARNING: Do not try to display the content of `/etc/localtime`, it will mess with your command line. If that happens, run nvim and exit as a fix.
@@ -156,7 +157,7 @@ passwd
 ----
 useradd -m -g users -G wheel,storage,power,input -s /bin/zsh jubi
 passwd jubi
-EDITOR=vim visudo
+EDITOR=nvim visudo
 ----
 
 * uncomment the line `%wheel ALL=(ALL) ALL`. Use kbd:[Esc] `/%wheel` kbd:[Enter] to find it.
@@ -268,8 +269,10 @@ sudo systemctl enable NetworkManager.service
 === Force 5gbps speed and disable autonegotiation
 I have a 10Gbps NIC interface, and a 10Gbps router, but the wiring in between is not good enough to consistantly support 10Gbps. Autoneg will set the speed to 10Gbps, which results in an unstable connection. The procedure below forces 5Gbps speed, and disable auto negotiation.
 
-*Reference* : https://askubuntu.com/questions/100988/how-to-force-network-manager-to-set-auto-negotiation-to-false-off-for-a-particul[StackOverflow - Using Networkmanager dispatcher to run a custom ethtool script]
-*Reference*: https://askubuntu.com/questions/1320515/how-to-debug-etc-networkmanager-dispatcher-d-scripts[StackOverflow - How to debug Networkmanager dispatcher.d scripts]
+*Reference* : 
+
+* https://askubuntu.com/questions/100988/how-to-force-network-manager-to-set-auto-negotiation-to-false-off-for-a-particul[StackOverflow - Using Networkmanager dispatcher to run a custom ethtool script]
+* https://askubuntu.com/questions/1320515/how-to-debug-etc-networkmanager-dispatcher-d-scripts[StackOverflow - How to debug Networkmanager dispatcher.d scripts]
 
 Install ethtool
 [source, bash]
@@ -402,7 +405,7 @@ cd /etc/pacman.d/hooks
 
 [source, bash]
 ----
-sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/etc/pacman.d/hooks/systemd-boot.hook" -O
+sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprland_config/etc/pacman.d/hooks/systemd-boot.hook" -O
 ----
 
 ==== Option 2 - Manual update

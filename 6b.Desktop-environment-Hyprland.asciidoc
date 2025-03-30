@@ -18,20 +18,19 @@ This provides a base install of Hyprland.
 
 [source, bash]
 ----
-sudo paru -S hyprland-git hyprcursor libva libva-nvidia-driver-git polkit-kde-agent wayland-protocols-git wlroots-git xdg-desktop-portal-hyprland-git
+sudo paru -S hyprland-git hyprcursor libva libva-nvidia-driver sddm wayland-protocols xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
 ----
 
-* `hyprland-git`: latest devel version of Hyprland, usually the one that works best with nVidia cards
-* `libva` and `libva-nvidia-driver-git` install the Video acceleration API, including an nVidia compatible implementation
-* `polkit-kde-agent` is needed for authentication dialogs
-* `qt5-wayland` and `qt5ct` enable QT5 on Wayland
-* `wayland-protocols-git`: Wayland communication protocols. Devel version to match `hyprland-git`
-* `xdg-desktop-portal-hyprland-git` for Dbus communication between apps (file picker, screensharing, etc...) - See https://wiki.hyprland.org/Useful-Utilities/Hyprland-desktop-portal/[Hyprland wiki] .Devel version to match `hyprland-git`
+* `hyprland`: latest devel version of Hyprland, usually the one that works best with nVidia cards
+* `libva` and `libva-nvidia-driver` install the Video acceleration API, including an nVidia compatible implementation
+* `wayland-protocols`: Wayland communication protocols. Devel version to match `hyprland-git`
+* `xdg-desktop-portal-hyprland` for Dbus communication between apps (file picker, screensharing, etc...) - See https://wiki.hyprland.org/Useful-Utilities/Hyprland-desktop-portal/[Hyprland wiki] .Devel version to match
+* `xdg-desktop-portal-gtk` as it's the fallback for the filepicker
 
 === Create the wrapper script / desktop file
 This step will ensure SDDM exposes an Hyprland entry that will launch a wrapper script that will expose all teh right variables for Hyprland to work with nVidia drivers.
 
-Create `~/.local/bin/hyprland-wrapper.sh` or download it from `https://raw.githubusercontent.com/Jubijub/arch-config/master/home/jubi/.local/bin/hyprland-wrapper.sh`
+Create `~/.local/bin/hyprland-wrapper.sh` or download it from `https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprland_config/home/jubi/.local/bin/hyprland-wrapper.sh`
 
 [source, bash]
 ----
@@ -55,7 +54,7 @@ Make it executable
 chmod +x ~/.local/bin/hyprland-wrapper.sh
 ----
 
-Duplicate the existing `hyprland.desktop`  entry or download it from `https://raw.githubusercontent.com/Jubijub/arch-config/master/usr/share/wayland-sessions/hyprland-wrapper.desktop`
+Duplicate the existing `hyprland.desktop`  entry or download it from `https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprland_config/usr/share/wayland-sessions/hyprland-wrapper.desktop`
 
 [source, bash]
 ----
@@ -87,6 +86,8 @@ env = XDG_SESSION_TYPE,wayland
 env = GBM_BACKEND,nvidia-drm
 env = __GLX_VENDOR_LIBRARY_NAME,nvidia
 env = WLR_NO_HARDWARE_CURSORS,1
+env = GDK_BACKEND,wayland,x11,*
+env = QT_QPA_PLATFORM,wayland;xcb
 ----
 
 === Configure Keyboard as US intl with Dead keys in X and GNOME
@@ -151,7 +152,7 @@ Download the config file (it's the vanilla file, except for the font, and disabl
 ----
 mkdir -p ~/.config/kitty
 cd ~/.config/kitty
-curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/home/jubi/.config/kitty/kitty.conf" -O
+curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprland_config/home/jubi/.config/kitty/kitty.conf" -O
 ----
 
 Set Catppuccin Machiato theme : 
@@ -210,7 +211,7 @@ paru -S rofi-lbonn-wayland
 mkdir -p ~/.config/rofi
 ----
 
-Edit the config file `~/.config/rofi/config.rasi` or download `https://raw.githubusercontent.com/Jubijub/arch-config/master/home/jubi/.config/rofi/config.rasi`
+Edit the config file `~/.config/rofi/config.rasi` or download `https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprland_config/home/jubi/.config/rofi/config.rasi`
 
 [source]
 ----

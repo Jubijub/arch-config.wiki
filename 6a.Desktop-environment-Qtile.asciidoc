@@ -22,7 +22,7 @@ paru -S xorg-server xorg-xinit xterm
 [source, shell]
 ----
 cd /etc/X11/xorg.conf.d/
-sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/etc/X11/xorg.conf.d/20-nvidia.conf" -O
+sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprland_config/etc/X11/xorg.conf.d/20-nvidia.conf" -O
 ----
 
 * Test it with `startx` : it should start X, and bring you to an old fashion
