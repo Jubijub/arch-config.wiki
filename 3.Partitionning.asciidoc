@@ -28,8 +28,10 @@ loadkeys us-acentos.map.gz # <2>
 [source, bash]
 ----
 efivar -l # <1>
+cat /sys/firmware/efi/fw_platform_size # <2>
 ----
 <1> should output a lot of EFI variables
+<2> should return 64 if the system booted in UEFI mode and has 64-bits UEFI
 
 == (Laptop) Connect to the wireless network
 image::laptop.png[]
@@ -74,7 +76,9 @@ It is always assumed that Windows has been installed before Linux.
 === Workstation - dual drive setup
 image::workstation.png[]
 
-In this setup, the OS selection is done at boot time via the EFI bios :  kbd:[F8] during startup, and selecting the right disk. This is thus a dual bootloader dual boot. This setup prevents any OS from messing up with the other one (I am looking at you Windows 10).
+In this setup, the OS selection is done at boot time via the EFI bios :  kbd:[F8] during startup, and selecting the right disk. This is thus a dual bootloader dual boot. This setup prevents any OS from messing up with the other one (I am looking at you Windows 11).
+
+IMPORTANT: Windows has to be installed first as it still tries to colonise the Linux boot partition if it exists.
 
 ==== List of drives on my workstation
 image::workstation.png[]
@@ -305,6 +309,178 @@ image::laptop.png[]
 |/dev/nvme0n1     
 |Windows + Linux   
 |/ + C:
+|====
+
+==== Partition table (T480s) for the main drive
+image::laptop.png[]
+My laptop has 16GiB of ram, so I am also using 16GiB of swap. 
+
+[%header,cols=4*]
+.Partition table for the main Arch drive
+|====
+|Linux Path|Size|Type|Usage
+|/dev/nvme0n1p1
+|499MiB      
+|Windows recovery environment       
+|
+
+|/dev/nvme0n1p2
+|1024MiB      
+|EFI System partition   (ef00)      
+|/boot
+
+|/dev/nvme0n1p3
+|16MiB      
+|Windows reserved      
+|
+
+|/dev/nvme0n1p4 
+|194.7GiB     
+|Microsoft basic data              
+| C: (Windows 10)
+
+|/dev/nvme0n1p5 
+|16GiB        
+|Linux Swap 8200                   
+|/swap
+
+|/dev/nvme0n1p6
+|50GiB
+|Linux Filesystem (8300)
+| /
+
+|/dev/nvme0n1p7 
+|*            
+|Linux Filesystem (8300)
+|/home
+|====
+
+NOTE: the standard EFI partition created by windows is usually 100MiB. I configured it to be 550MiB during the Windows setup.
+
+==== Check current disks and partitions (T480s)
+image::laptop.png[]
+
+[source, bash]
+----
+lsblk -o name,model,fstype,parttype,mountpoint,label,size,partuuid    #<.>
+fdisk -l    #<.>
+----
+<.> shows an overview as a tree
+<.> shows a high level partition table for each disk
+
+==== Create the partitions for the main drive
+image::laptop.png[]
+
+WARNING: Do not wipe the partitions or you will delete Windows
+
+==== Setup the new partition table structure for the main drive
+image::laptop.png[]
+
+This follows exactly the partition structure given in the tables above.
+
+
+[source, bash]
+----
+cgdisk /dev/nvme0n1
+----
+
+* The Windows partition structure will appear, leave it alone.
+* Create swap partition (`/dev/nvme0n1p5`)
+** Select free space (the large one), choose `[new]` option
+** `-16GiB` (to set first sector, from the end of the drive)
+** **[Enter]** (default value for end sector)
+** `8200` (partition type = Linux swap 8200)
+** `swap` (partition name)
+** The partition will appear at the end of the list
+* Create root partition (`/dev/nvme0n1p6`)
+** Select free space (the large one), choose `[new]` option
+** **[Enter]** (to set first sector)
+** `50GiB` (default value for end sector)
+** **[Enter]** (partition type = Linux Filesystem 8300)
+** `root` (partition name)
+* Create home partition (`/dev/nvme0n1p7`)
+** Select free space (the large one), choose `[new]` option
+** **[Enter]** (to set first sector)
+** **[Enter]** (default value for end sector to use the*remaining size of the disk)
+** **[Enter]**(partition type = Linux Filesystem 8300)
+** `home` (partition name)
+* Select `[write]`
+* Confirm by typing `yes`
+* Select `[Quit]`
+
+==== Format the partitions
+image::laptop.png[]
+
+[source, bash]
+----
+mkfs.ext4 /dev/nvme0n1p6 -L ArchLinux       # <.>
+mkfs.ext4 /dev/nvme0n1p7 -L JubiHome        # <.>
+mkswap /dev/nvme0n1p5 -L Swap               # <.>
+swapon /dev/nvme0n1p5                       # <.>
+----
+<.> formats /
+<.> formats /home
+<.> declares /swap
+<.> enables swapping
+
+==== Verify that the partitions are OK
+Reference: https://wiki.archlinux.org/index.php/Persistent-block-device-naming
+
+image::laptop.png[]
+
+[source, bash]
+----
+ls -l /dev/disk/by-partuuid 
+lsblk -o name,fstype,parttype,mountpoint,label,size,uuid
+----
+
+* Standard Linux partition should have parttype `0FC63DAF-8483-4772-8E79-3D69D8477DE4`
+* Swap Linux partition should have parttype `0657FD6D-A4AB-43C4-84E5-0933C84B4F4F`
+
+==== Mount the filesystem
+image::laptop.png[]
+
+[source, bash]
+----
+mount /dev/nvme0n1p6 /mnt # <.>
+mkdir /mnt/home # <.>
+mount /dev/nvme0n1p7 /mnt/home
+mkdir /mnt/boot # <.>
+mount /dev/nvme0n1p2 /mnt/boot
+----
+<.> Mount / 
+<.> creates the `home` mounting point and mounts /home
+<.> creates the `boot` mounting point and mounts /boot
+
+* Verify that `/mnt/boot` contains a folder called `EFI` (this is the pre-existing Windows bootloader)
+
+=== (Laptop) Lenovo Legion / Dual drive setup
+image::laptop.png[]
+
+In this setup, the OS selection is done at boot time via the EFI bios :  kbd:[F12] during startup, and selecting the right disk. This is thus a dual bootloader dual boot. This setup prevents any OS from messing up with the other one (I am looking at you Windows 11).
+
+IMPORTANT: Windows has to be installed first as it still tries to colonise the Linux boot partition if it exists.
+
+==== List of drives on my laptop
+image::laptop.png[]
+[%header,cols=6*, grid=rows]
+.Table List of drives
+|====
+|Capacity|Model|Name|Device path|OS|Usage
+|1907 GiB    
+|Samsung SSD PM9E1 2Tb NVME PCIe Gen 5      
+|Disk 0 
+|/dev/nvme0n1     
+|Windows   
+|C:
+
+|3726 GiB    
+|Samsung SSD 990Pro 4Tb NVME PCIe Gen 4   
+|Disk 1 
+|/dev/nvme1n1     
+|Linux + Linux Home + Windows "Storage"   
+|/ + ~ + D:
+
 |====
 
 ==== Partition table (T480s) for the main drive
