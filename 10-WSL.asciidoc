@@ -9,10 +9,12 @@
 Julien Chappuis <jubijub@gmail.com>
 
 
-This section contains any WSL specific configuration. I use Arch within WSL as well.
+This section contains any WSL specific configuration.
+I use Arch within WSL as well.
 
 == GPG / SSH with Yubikey
-The goal is to use Windows executable and to pass through any request to them.
+The goal is to use Windows executable and to pass through any request to
+them.
 
 *Reference:* https://www.richard-slater.co.uk/tech-blog/gpg-ssh-with-wsl/
 
@@ -82,7 +84,8 @@ if (!(Test-Path -Path $PROFILE)) {
 }
 ----
 
-This should create a file accessible via `$PROFILE` here : `$HOME\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1`
+This should create a file accessible via `$PROFILE` here :
+`$HOME\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1`
 
 Edit this file : `notepad $Profile`
 [source, powershell]
@@ -140,7 +143,7 @@ https://github.com/Jubijub/arch-config/wiki/8-PGP-SSH-Config#rebuild-the-gpg--ss
 
 *Reference:*
 * https://github.com/PINTO0309/wsl2_linux_kernel_usbcam_enable_conf
-* https://medium.com/software-dev-explore/wsl2-webcam-23c1dc9408ae 
+* https://medium.com/software-dev-explore/wsl2-webcam-23c1dc9408ae
 
 ==== WSL: check the kernel version
 [source, shell]
@@ -165,7 +168,9 @@ paru -S base-devel pahole
 
 WARNING: run the following commands with ZSH
 
-Check the tags available on link:https://github.com/microsoft/WSL2-Linux-Kernel/tags[Microsoft WSL kernel github], there should be one that matches your WSL version.
+Check the tags available on
+link:https://github.com/microsoft/WSL2-Linux-Kernel/tags[Microsoft WSL
+kernel github], there should be one that matches your WSL version.
 
 [source, shell]
 ----
@@ -193,7 +198,8 @@ sudo mv config .config
 sudo make menuconfig
 ----
 
-Make sure to activate the following options by selecting them and hitting kbd:[SPACE].
+Make sure to activate the following options by selecting them and hitting
+kbd:[SPACE].
 
 [source]
 ----
@@ -206,7 +212,9 @@ Make sure to activate the following options by selecting them and hitting kbd:[S
 #            -> Device Drivers -> Multimedia support -> Media drivers -> Media USB Adapters -> GSPCA based webcams
 ----
 
-NOTE: other recommended options link:https://github.com/phuoctan4141/WSL/blob/main/Connect%20USB%20devices/USB%20Camera.md[here]. I didn't need all of those.
+NOTE: other recommended options
+link:https://github.com/phuoctan4141/WSL/blob/main/Connect%20USB%20devices/USB%20Camera.md[here].
+I didn't need all of those.
 
 ==== WSL: Build the kernel
 
@@ -217,9 +225,11 @@ sudo make -j$(nproc) KCONFIG_CONFIG=.config \
   && sudo make install -j$(nproc)
 ----
 
-NOTE: you should end up with a large `vmlinux` file in the directory `/usr/src/${TAGVERNUM}-microsoft-standard`
+NOTE: you should end up with a large `vmlinux` file in the directory
+`/usr/src/${TAGVERNUM}-microsoft-standard`
 
-WARNING: the make install will complain it doesn't find `lilo`. You can ignore this message.
+WARNING: the make install will complain it doesn't find `lilo`.
+You can ignore this message.
 
 ==== WSL: Install the kernel
 ===== Deploy the kernel
@@ -251,7 +261,7 @@ wsl --shutdown
 wsl
 ----
 
-in WSL: 
+in WSL:
 
 [source, shell]
 ----
@@ -286,13 +296,13 @@ usbipd list
 ==== Windows: bind the specific USB device
 Identify your webcam, and take note of the BUSID
 
-You can do so directly with : 
+You can do so directly with :
 [source, powershell]
 ----
 $busId = usbipd list | Where-Object { $_ -match "HD Pro Webcam C920" } | ForEach-Object { ($_ -split '\s+')[0] }
 ----
 
-Bind the device to WSL : 
+Bind the device to WSL :
 
 [source, powershell]
 ----
@@ -321,17 +331,19 @@ sudo chmod 777 /dev/video*
 
 ==== WSL2: Configure X11 socket
 
-* *Alternative, possibly cleaner approach:* https://github.com/microsoft/WSL/issues/6999#issuecomment-2303010704
+* *Alternative, possibly cleaner approach:*
+  https://github.com/microsoft/WSL/issues/6999#issuecomment-2303010704
 * *Context* : https://github.com/microsoft/wslg/issues/1156
 
-The workaround is to use tmfiles service to re-create the symlink to /mnt/wslg/.X11-unix
+The workaround is to use tmfiles service to re-create the symlink to
+/mnt/wslg/.X11-unix
 
 [source, shell]
 ----
 sudo nvim /etc/tmpfiles.d/wslg.conf
 ----
 
-Add the following content : 
+Add the following content :
 
 [source, shell]
 ----
@@ -366,7 +378,8 @@ paru -S v4l-utils guvcview xorg-xeyes
 ----
 xeyes & <.>
 ----
-<.> should open a Windows window showing a pair of eyes that follow the cursor
+<.> should open a Windows window showing a pair of eyes that follow the
+cursor
 
 [source, shell]
 ----

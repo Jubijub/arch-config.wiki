@@ -9,13 +9,21 @@
 Julien Chappuis <jubijub@gmail.com>
 
 This part follows closely the
-https://wiki.archlinux.org/index.php/Installation_guide[Arch wiki Installation Guide], and covers the parts called _Installation_ https://wiki.archlinux.org/index.php/Installation_guide#Installation[(link)] and _Configure the system_ https://wiki.archlinux.org/index.php/Installation_guide#Configure_the_system[(link)] in the wiki.
+https://wiki.archlinux.org/index.php/Installation_guide[Arch wiki
+Installation Guide], and covers the parts called _Installation_
+https://wiki.archlinux.org/index.php/Installation_guide#Installation[(link)]
+and _Configure the system_
+https://wiki.archlinux.org/index.php/Installation_guide#Configure_the_system[(link)]
+in the wiki.
 
-The goal is to reach a bare Archlinux install booting from the computer hard drive.
+The goal is to reach a bare Archlinux install booting from the computer hard
+drive.
 
 == Update pacman mirror list
 
-My approach is to use the mirrorlist service to fetch a fresh list of mirrors, relevant for my location. Replace GB and FR by the country codes relevant to you.
+My approach is to use the mirrorlist service to fetch a fresh list of
+mirrors, relevant for my location.
+Replace GB and FR by the country codes relevant to you.
 
 [source, bash]
 ----
@@ -23,10 +31,11 @@ cd /etc/pacman.d
 sudo curl -l "https://archlinux.org/mirrorlist/?country=CH&protocol=https&ip_version=6&use_mirror_status=on" -o mirrorlist
 ----
 
-Edit the `mirrorlist` and uncomment the lines (remove the `#`) in front of a few mirrors. Don't worry, we will update the full list later.
+Edit the `mirrorlist` and uncomment the lines (remove the `#`) in front of a
+few mirrors.
+Don't worry, we will update the full list later.
 
 == Install the base packages
-
 
 [source, bash]
 ----
@@ -40,15 +49,23 @@ pacstrap -K /mnt base base-devel dosfstools e2fsprogs pciutils usbutils linux li
 * `pciutils` : provides `lspci`
 * `usbutils` : provides `lsusb`
 * `linux` : the standard kernel
-* `linux-firmware` : binary firmwares likely required by some of your hardware to run (wifi, graphic cards)
-* `neovim` : a text-editor. I kid you not.
+* `linux-firmware` : binary firmwares likely required by some of your
+  hardware to run (wifi, graphic cards)
+* `neovim` : a text-editor.
+  I kid you not.
 * `terminus-font` : larger console fonts to use on large resolution monitors
 * `which` : executable path locator
 * `zsh` : the Zsh shell
 * `fish` : the Fish shell
 
-Why so many things ?
-In order to cater for container installs (that aim to be lightweight), Arch https://www.archlinux.org/news/base-group-replaced-by-mandatory-base-package-manual-intervention-required/[took the decision] to remove a lot of package from `base`. The above list of packages reflects the latest https://wiki.archlinux.org/index.php/Talk:Installation_guide[discussions and recommendations] on the Arch Wiki. I also added a few utilities that will be needed on this page.
+Why so many things ? In order to cater for container installs (that aim to
+be lightweight), Arch
+https://www.archlinux.org/news/base-group-replaced-by-mandatory-base-package-manual-intervention-required/[took
+the decision] to remove a lot of package from `base`.
+The above list of packages reflects the latest
+https://wiki.archlinux.org/index.php/Talk:Installation_guide[discussions and
+recommendations] on the Arch Wiki.
+I also added a few utilities that will be needed on this page.
 
 == Configure fstab for partition auto-mounting
 
@@ -57,7 +74,8 @@ In order to cater for container installs (that aim to be lightweight), Arch http
 genfstab -U -p /mnt >> /mnt/etc/fstab
 ----
 
-Verify that the file contains `/`, `/home`, , `/projects`, `/boot` and `swap`
+Verify that the file contains `/`, `/home`, , `/projects`, `/boot` and
+`swap`
 
 == Enter the freshly installed Arch
 
@@ -68,7 +86,11 @@ arch-chroot /mnt
 
 == Setup locales & keymaps
 
-Living in Switzerland (CH), I set my locale to fr_CH, except for language where I take en_US. This is a die hard habit from the days where localisation was terrible in anything else than en_US, and also because English is a concise language for UIs.
+Living in Switzerland (CH), I set my locale to fr_CH, except for language
+where I take en_US.
+This is a die hard habit from the days where localisation was terrible in
+anything else than en_US, and also because English is a concise language for
+UIs.
 
 === Generate locales
 
@@ -77,8 +99,8 @@ Living in Switzerland (CH), I set my locale to fr_CH, except for language where 
 vim /etc/locale.gen     #<.>
 locale-gen              #<.>
 ----
-<.> uncomment en_US.UTF-8 UTF-8 and fr_CH.UTF-8 UTF-8
-<.> Regenerates the locales
+<.> uncomment en_US.UTF-8 UTF-8 and fr_CH.UTF-8 UTF-8 <.> Regenerates the
+locales
 
 === Configure locales for various usage
 ==== Option 1 - Via my dotfiles
@@ -90,7 +112,8 @@ sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprl
 
 
 ==== Option 2 - Manual configuration
-Edit `/etc/locale.conf` with variables https://jlk.fjfi.cvut.cz/arch/manpages/man/locale.7.en
+Edit `/etc/locale.conf` with variables
+https://jlk.fjfi.cvut.cz/arch/manpages/man/locale.7.en
 
 [source, bash]
 ----
@@ -116,12 +139,15 @@ LC_PAPER=fr_CH.UTF-8
 LC_TELEPHONE=fr_CH.UTF-8
 LC_TIME=fr_CH.UTF-8
 ----
-<.> UIs will honour either LANG or LC_MESSAGES to determine which language to display.
-<.> Because I use a different locale for `LC_MESSAGES`, I cannot use `LC_ALL` as it is not possible to override a single LC_ variable when `LC_ALL` is being used.
+<.> UIs will honour either LANG or LC_MESSAGES to determine which language
+to display.
+<.> Because I use a different locale for `LC_MESSAGES`, I cannot use
+`LC_ALL` as it is not possible to override a single LC_ variable when
+`LC_ALL` is being used.
 
 === Configure keyboard layout
 
-Edit `/etc/vconsole.conf` as follows: 
+Edit `/etc/vconsole.conf` as follows:
 
 [source, bash]
 ----
@@ -130,8 +156,10 @@ XKBLAYOUT=us
 XKBMODEL=us-acentos
 FONT=ter-122n #<.>
 ----
-<.> The first 3 lines set the keyboard layout as US International with dead keys
-<.> The last 2 lines set the font console to be ter-1 (good for iso-8859-15 western europe languages) with a size 22, (n)ormal weight.
+<.> The first 3 lines set the keyboard layout as US International with dead
+keys.
+<.> The last 2 lines set the font console to be ter-1 (good for iso-8859-15
+western europe languages) with a size 22, (n)ormal weight.
 
 == Set local time
 [source, bash]
@@ -141,7 +169,9 @@ ln -sf /usr/share/zoneinfo/Europe/Zurich /etc/localtime
 hwclock --systohc
 ----
 
-WARNING: Do not try to display the content of `/etc/localtime`, it will mess with your command line. If that happens, run nvim and exit as a fix.
+WARNING: Do not try to display the content of `/etc/localtime`, it will mess
+with your command line.
+If that happens, run nvim and exit as a fix.
 
 == User management
 
@@ -160,7 +190,8 @@ passwd jubi
 EDITOR=nvim visudo
 ----
 
-* uncomment the line `%wheel ALL=(ALL) ALL`. Use kbd:[Esc] `/%wheel` kbd:[Enter] to find it.
+* uncomment the line `%wheel ALL=(ALL) ALL`.
+  Use kbd:[Esc] `/%wheel` kbd:[Enter] to find it.
 
 == Network configuration
 
@@ -189,7 +220,8 @@ image::workstation.png[]
 ==== Network interfaces
 image::workstation.png[]
 
-My Gigabyte X570 Aorus Master exposes 3 interfaces, and the Intel X550-T2 also exposes 2 interfaces.
+My Gigabyte X570 Aorus Master exposes 3 interfaces, and the Intel X550-T2
+also exposes 2 interfaces.
 
 [%header,cols=4*]
 .Network interfaces for the workstation
@@ -343,6 +375,12 @@ initrd /initramfs-linux.img
 
 [source, bash]
 ----
+sudo vim /boot/loader/loader.conf
+----
+* Uncomment the timeout line, and set it to 5
+
+[source, bash]
+----
 echo "options root=PARTUUID=$(blkid -s PARTUUID -o value /dev/nvme2n1p3) rw" >> /boot/loader/entries/arch.conf # <.>
 ----
 <.> /dev/nvme2n1p3 is your / partition
@@ -379,6 +417,12 @@ initrd /initramfs-linux.img
 echo "options root=PARTUUID=$(blkid -s PARTUUID -o value /dev/nvme0n1p6) rw" >> /boot/loader/entries/arch.conf # <.>
 ----
 <.> /dev/nvme0n1p6 is your / partition
+
+[source, bash]
+----
+sudo vim /boot/loader/loader.conf
+----
+* Uncomment the timeout line, and set it to 5
 
 Verify by typing `cat/boot/loader/entries/arch.conf` that a new line got added with a proper UUID similar to what blkid outputs (the UUID must match that of the root partition). You can check quickly using `lsblk -o name,fstype,parttype,mountpoint,label,size,uuid`
 
@@ -439,6 +483,11 @@ sudo reboot
 ----
 <.> exits arch-chroot mode
 <.> there should be no error
+
+IMPORTANT: follow the steps below if you have an nvidia card, or the boot will fail:
+
+* When the Arch boot menu is loaded, type kbd:[e] to edit kernel parameters
+* Append `nomodeset` at the end of the line, don't edit the other paramters
 
 == What you got so far
 We now have a bare Archlinux install that can boot on its own.

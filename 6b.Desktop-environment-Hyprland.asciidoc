@@ -21,16 +21,25 @@ This provides a base install of Hyprland.
 sudo paru -S hyprland-git hyprcursor libva libva-nvidia-driver sddm wayland-protocols xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
 ----
 
-* `hyprland`: latest devel version of Hyprland, usually the one that works best with nVidia cards
-* `libva` and `libva-nvidia-driver` install the Video acceleration API, including an nVidia compatible implementation
-* `wayland-protocols`: Wayland communication protocols. Devel version to match `hyprland-git`
-* `xdg-desktop-portal-hyprland` for Dbus communication between apps (file picker, screensharing, etc...) - See https://wiki.hyprland.org/Useful-Utilities/Hyprland-desktop-portal/[Hyprland wiki] .Devel version to match
+* `hyprland`: latest devel version of Hyprland, usually the one that works
+  best with nVidia cards
+* `libva` and `libva-nvidia-driver` install the Video acceleration API,
+  including an nVidia compatible implementation
+* `wayland-protocols`: Wayland communication protocols.
+  Devel version to match `hyprland-git`
+* `xdg-desktop-portal-hyprland` for Dbus communication between apps (file
+  picker, screensharing, etc...) - See
+  https://wiki.hyprland.org/Useful-Utilities/Hyprland-desktop-portal/[Hyprland
+  wiki] .Devel version to match
 * `xdg-desktop-portal-gtk` as it's the fallback for the filepicker
 
 === Create the wrapper script / desktop file
-This step will ensure SDDM exposes an Hyprland entry that will launch a wrapper script that will expose all teh right variables for Hyprland to work with nVidia drivers.
+This step will ensure SDDM exposes an Hyprland entry that will launch a
+wrapper script that will expose all teh right variables for Hyprland to work
+with nVidia drivers.
 
-Create `~/.local/bin/hyprland-wrapper.sh` or download it from `https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprland_config/home/jubi/.local/bin/hyprland-wrapper.sh`
+Create `~/.local/bin/hyprland-wrapper.sh` or download it from
+`https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprland_config/home/jubi/.local/bin/hyprland-wrapper.sh`
 
 [source, bash]
 ----
@@ -54,7 +63,8 @@ Make it executable
 chmod +x ~/.local/bin/hyprland-wrapper.sh
 ----
 
-Duplicate the existing `hyprland.desktop`  entry or download it from `https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprland_config/usr/share/wayland-sessions/hyprland-wrapper.desktop`
+Duplicate the existing `hyprland.desktop`  entry or download it from
+`https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprland_config/usr/share/wayland-sessions/hyprland-wrapper.desktop`
 
 [source, bash]
 ----
@@ -62,7 +72,7 @@ cd /usr/share/wayland-sessions/
 sudo cp hyprland.desktop hyprland-wrapper.desktop
 ----
 
-Edit the file : 
+Edit the file :
 
 [source, bash]
 ----
@@ -98,9 +108,10 @@ Reference: https://askubuntu.com/a/1033461
 ----
 gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'us+intl')]"
 sudo localectl set-x11-keymap us us-acentos
+sudo localectl set-keymap us-acentos
 ----
 
-In `~/.config/hypr/hyprland.conf`, ensure the following things are present : 
+In `~/.config/hypr/hyprland.conf`, ensure the following things are present :
 [source, shell]
 ----
 # Inputs
@@ -138,7 +149,8 @@ sudo cp ~/.local/bin/hyprland-wrapper.sh .
 
 == Hyprland utilities and core apps
 
-WARNING: ensure $XDG_DATA_DIRS is set for your shell, or you will run into issues loading icons
+WARNING: ensure $XDG_DATA_DIRS is set for your shell, or you will run into
+issues loading icons
 
 === Install kitty
 [source, shell]
@@ -146,7 +158,8 @@ WARNING: ensure $XDG_DATA_DIRS is set for your shell, or you will run into issue
 paru -S kitty
 ----
 
-Download the config file (it's the vanilla file, except for the font, and disabling audio bell).
+Download the config file (it's the vanilla file, except for the font, and
+disabling audio bell).
 
 [source, shell]
 ----
@@ -155,7 +168,7 @@ cd ~/.config/kitty
 curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprland_config/home/jubi/.config/kitty/kitty.conf" -O
 ----
 
-Set Catppuccin Machiato theme : 
+Set Catppuccin Machiato theme :
 [source, shell]
 ----
 kitty +kitten themes
@@ -173,7 +186,7 @@ Select the theme and choose the option M (modify the configuration).
 paru -S waybar network-manager-applet
 ----
 
-Ensure `~/.config/hypr/hyprland.conf` contains this line : 
+Ensure `~/.config/hypr/hyprland.conf` contains this line :
 [source, shell]
 ----
 exec-once=waybar & nm-applet --indicator
@@ -183,7 +196,8 @@ exec-once=waybar & nm-applet --indicator
 Use nm-applet in the systray
 
 ==== Systray
-Use Waybar's `tray` https://github.com/Alexays/Waybar/wiki/Module:-Tray[module].
+Use Waybar's `tray`
+https://github.com/Alexays/Waybar/wiki/Module:-Tray[module].
 
 === Browser (Google Chrome)
 [source, shell]
@@ -198,8 +212,10 @@ paru -S nautilus file-roller tumbler gvfs gvfs-nfs gvfs-smb
 ----
 
 * `nautilus`: GNOME's lightweight file manager
-* `file-roller`: utility to manage archives, used by the archive plugin above
-* `gvfs`, `gvfs-nfs`, `gvfs-smb`: enables Nautilus to mount remote drivers (NFS, Samba``)
+* `file-roller`: utility to manage archives, used by the archive plugin
+  above
+* `gvfs`, `gvfs-nfs`, `gvfs-smb`: enables Nautilus to mount remote drivers
+  (NFS, Samba``)
 
 === Menu (rofi)
 
@@ -211,7 +227,8 @@ paru -S rofi-lbonn-wayland
 mkdir -p ~/.config/rofi
 ----
 
-Edit the config file `~/.config/rofi/config.rasi` or download `https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprland_config/home/jubi/.config/rofi/config.rasi`
+Edit the config file `~/.config/rofi/config.rasi` or download
+`https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprland_config/home/jubi/.config/rofi/config.rasi`
 
 [source]
 ----
@@ -234,7 +251,7 @@ configuration{
 
 ==== Catppuccin theme
 
-Download the theme : 
+Download the theme :
 
 [source, shell]
 ----
@@ -243,7 +260,8 @@ cd ~/.config/rofi/themes
 $curl -L "https://raw.githubusercontent.com/catppuccin/rofi/main/basic/.local/share/rofi/themes/catppuccin-mocha.rasi" -O
 ----
 
-Verify the content of `~/.config/rofi/config.rasi` (towards the end of the file)
+Verify the content of `~/.config/rofi/config.rasi` (towards the end of the
+file)
 
 [source, shell]
 ----
@@ -258,7 +276,8 @@ paru -S dunst
 
 ==== Catppuccin theme
 
-Paste the content of your preferred Catppuccin flavour into `dunstrc` : https://github.com/catppuccin/dunst/tree/main/src
+Paste the content of your preferred Catppuccin flavour into `dunstrc` :
+https://github.com/catppuccin/dunst/tree/main/src
 
 [source, shell]
 ----
@@ -268,7 +287,8 @@ nvim ~/.config/dunst/dunstrc
 
 == Hyprland troubleshooting
 === GTK apps crash on loading due to missing icons
-* Ensure $XDG_DATA_DIRS is set and points at least to `/usr/local/share:/usr/share:`
+* Ensure $XDG_DATA_DIRS is set and points at least to
+  `/usr/local/share:/usr/share:`
 
 == Configure the Catppuccin theme (wallpaper / color / icons / cursors)
 === GTK Catppuccin theme
@@ -287,7 +307,7 @@ ln -sf "/usr/share/themes/Catppuccin-Mocha-Standard-Blue-Dark/gtk-4.0/gtk.css" "
 ln -sf "/usr/share/themes/Catppuccin-Mocha-Standard-Blue-Dark/gtk-4.0/gtk-dark.css" "$HOME/.config/gtk-4.0/gtk-dark.css"
 ----
 
-Verify the GTK3 / GT4 configurations : 
+Verify the GTK3 / GT4 configurations :
 
 `~/.config/gtk-3.0/settings.ini` and `~/.config/gtk-4.0/settings.ini`
 [source, ini]
@@ -300,16 +320,18 @@ gtk-application-prefer-dark-theme=1
 
 === GTK Papirus + Catppuccin-Papirus Icons
 
-* *Source* :
-  https://github.com/catppuccin/papirus-folders[Papirus-folders Catppuccin theme]
-* *Reference* : 
-  https://unix.stackexchange.com/questions/404955/is-there-a-home-directory-location-for-overriding-icons[How to override theme icons]
+* *Source* : https://github.com/catppuccin/papirus-folders[Papirus-folders
+  Catppuccin theme]
+* *Reference* :
+  https://unix.stackexchange.com/questions/404955/is-there-a-home-directory-location-for-overriding-icons[How
+  to override theme icons]
 
 [source, shell]
 ----
 paru -S hicolor-icon-theme papirus-icon-theme papirus-folders-catppuccin-git #<.>
 ----
-<.> hicolor is installed to max compatibility as some apps have hardcoded hicolor icons
+<.> hicolor is installed to max compatibility as some apps have hardcoded
+hicolor icons
 
 Verify `~/.config/gtk-3.0/settings.ini` and `~/.config/gtk-4.0/settings.ini`
 
@@ -320,7 +342,7 @@ Verify `~/.config/gtk-3.0/settings.ini` and `~/.config/gtk-4.0/settings.ini`
 gtk-icon-theme-name=Papirus-Dark
 ...
 ----
-Choose the folder color : 
+Choose the folder color :
 
 [source, shell]
 ----
@@ -340,7 +362,8 @@ cd qt5ct/themes
 cp Catppuccin-Mocha.conf ~/.config/qt5ct/colors
 ----
 
-Set the theme manually by running `qt5ct` > Appearance > Palette: Color scheme
+Set the theme manually by running `qt5ct` > Appearance > Palette: Color
+scheme
 
 ==== Qvantum
 [source, shell]
@@ -409,9 +432,12 @@ makepkg #no -si
 sudo paru -U ttf-ms-win11-TAB-FOR-COMPLETION.pkg.tar.zst
 ----
 
-WARNING: DO NOT do `makepkg -si` or it will install all the font packages (JP, TW, CN, etc...)
+WARNING: DO NOT do `makepkg -si` or it will install all the font packages
+(JP, TW, CN, etc...)
 
-NOTE: if there are any version mismatch : 1/ check the package page, usually someone posts the latest 2/ run `sha256sum <the_font_name>` to find the new checksum
+NOTE: if there are any version mismatch : 1/ check the package page, usually
+someone posts the latest 2/ run `sha256sum <the_font_name>` to find the new
+checksum
 
 == Audio & Bluetooth
 
@@ -441,7 +467,8 @@ systemctl --user enable pipewire-pulse.service
 ----
 
 === Ensure Pipewire switches to the newly connected device
-*Reference*: https://wiki.archlinux.org/title/PipeWire#Sound_does_not_automatically_switch_when_connecting_a_new_device
+*Reference*:
+https://wiki.archlinux.org/title/PipeWire#Sound_does_not_automatically_switch_when_connecting_a_new_device
 
 [source, shell]
 ----
@@ -467,9 +494,15 @@ List the available cards
 pact list cards
 ----
 
-Make note of the card number (eg: #48) for the card named like `alsa_card.pci-0000_0a_00.1`. It should contains various ports named `hdmi-output-n`, and those ports have a property `device.product.name` named after the monitor itself. This will give you the port. Make note of the profile listed in the `part of provile(s): output:hdmi-stereo-xxxxxx`
+Make note of the card number (eg: #48) for the card named like
+`alsa_card.pci-0000_0a_00.1`.
+It should contains various ports named `hdmi-output-n`, and those ports have
+a property `device.product.name` named after the monitor itself.
+This will give you the port.
+Make note of the profile listed in the `part of provile(s):
+output:hdmi-stereo-xxxxxx`
 
-Use tab completion to autocomplete : 
+Use tab completion to autocomplete :
 [source, shell]
 ----
 pact set-card-profile 48 output:hdmi-stereo-extra1
@@ -573,9 +606,12 @@ sudo bt-dualboot --sync-all -b /tmp/backup/dualboot <4>
 
 === Getting rid of missing firmwares messages during `mkinitcpio`
 
-*Reference* : https://wiki.archlinux.org/title/Mkinitcpio#Possibly_missing_firmware_for_module_XXXXBluetooth: hci0: Malformed MSFT vendor event: 0x02
+*Reference* :
+https://wiki.archlinux.org/title/Mkinitcpio#Possibly_missing_firmware_for_module_XXXXBluetooth:
+hci0: Malformed MSFT vendor event: 0x02
 
-During `mkinitcpio`, the following messages appear on my workstation. They can be removed by installing the relevant firmware : 
+During `mkinitcpio`, the following messages appear on my workstation.
+They can be removed by installing the relevant firmware :
 
 [source, shell]
 ----
@@ -589,7 +625,7 @@ WARNING: Possibly missing firmware for module: 'qla2xxx'
 WARNING: Possibly missing firmware for module: 'bfa'
 ----
 
-Install the meta-package `mkinitcpio-firmware` : 
+Install the meta-package `mkinitcpio-firmware` :
 [source, shell]
 ----
 paru -S mkinitcpio-firmware

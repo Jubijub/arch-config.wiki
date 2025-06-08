@@ -8,7 +8,8 @@
 = Introduction
 Julien Chappuis <jubijub@gmail.com>
 
-The goal is to reach a fully functionnal tmux + Neovim environment, primarily for Python / Rust usage.
+The goal is to reach a fully functionnal tmux + Neovim environment,
+primarily for Python / Rust usage.
 
 == tmux
 === Base install
@@ -20,10 +21,11 @@ $ paru -S tmux tmux-plugin-manager
 
 === Base config
 
-*Reference* : 
+*Reference* :
 
 * Tutorial : https://www.youtube.com/watch?v=DzNmUNvnB04
-* Configuration file: https://github.com/dreamsofcode-io/tmux/blob/main/tmux.conf
+* Configuration file:
+  https://github.com/dreamsofcode-io/tmux/blob/main/tmux.conf
 
 Create `~/.config/tmux/tmux.conf`
 
@@ -90,7 +92,8 @@ tmux source ~/.config/tmux/tmux.conf
 tmux
 ----
 
-Type kbd:[CTRL + SPACE] then kbd:[I] to install the plugins. (this is capital i)
+Type kbd:[CTRL + SPACE] then kbd:[I] to install the plugins.
+(this is capital i)
 
 == zellij
 === Base install
@@ -101,8 +104,9 @@ $ paru -S zellij
 ----
 
 === Base config
-Run once, this will generate the config file in `~/.config/zellij/config.kdl`
-Choose the lock mode (behind kbd:[CTRL + G]) to prevent keybinding conflicts.
+Run once, this will generate the config file in
+`~/.config/zellij/config.kdl` Choose the lock mode (behind kbd:[CTRL + G])
+to prevent keybinding conflicts.
 
 === Theme
 Edit `~/.config/zellij/config.kdl`
@@ -124,7 +128,8 @@ $ curl -O https://raw.githubusercontent.com/catppuccin/zellij/refs/heads/main/ca
 == Neovim
 === Base Install
 
-*Reference* : https://www.youtube.com/watch?v=w7i4amO_zaE[ThePrimeagen 0 to LSP Neovim tutorial]
+*Reference* : https://www.youtube.com/watch?v=w7i4amO_zaE[ThePrimeagen 0 to
+LSP Neovim tutorial]
 
 [source, shell]
 ----
@@ -251,7 +256,8 @@ require("lazy").setup({
 })
 ----
 
-NOTE: For all plugins below, install them by running `:Lazy` then `I` to install
+NOTE: For all plugins below, install them by running `:Lazy` then `I` to
+install
 
 === Mason (LSP servers/DAP servers/linters/formatters plugin manager)
 *Reference* : https://github.com/williamboman/mason.nvim
@@ -266,7 +272,7 @@ return {
 
 == File navigation - Search
 === Telescope (Fuzzy finder)
-*References* : 
+*References* :
 
 * https://github.com/nvim-telescope/telescope.nvim
 * https://github.com/nvim-telescope/telescope-fzf-native.nvim
@@ -309,7 +315,9 @@ vim.keymap.set('n', '<leader>pb', builtin.buffers, {})
 === Harpoon (Fast switcher between a set of files)
 *Reference* : https://github.com/ThePrimeagen/harpoon
 
-WARNING: ThePrimeagen has created a `harpoon2` branch, which may get merged later into harpoon. TODO: Update the config when this happens
+WARNING: ThePrimeagen has created a `harpoon2` branch, which may get merged
+later into harpoon.
+TODO: Update the config when this happens
 
 Create `~/.config/jubi/nvim/lua/jubi/plugins/harpoon.lua`
 
@@ -441,11 +449,14 @@ Save and type `:so` to start installing the parsers.
 
 === nvim-lspconfig (LSP base plugin + configuration)
 
-NOTE: I do not use LSP zero, in order to have full control on the LSP configuration. This setup uses the base Neovim `nvim-lspconfig`, and builds from there.
+NOTE: I do not use LSP zero, in order to have full control on the LSP
+configuration.
+This setup uses the base Neovim `nvim-lspconfig`, and builds from there.
 
 *Reference* : https://github.com/neovim/nvim-lspconfig
 
-*Usage*: This is the base plugin enabling Language Server Protocol usage in Neovim, bringing it on par with Visual Studio Code.
+*Usage*: This is the base plugin enabling Language Server Protocol usage in
+Neovim, bringing it on par with Visual Studio Code.
 
 Create `~/.config/nvim/lua/jubi/plugins/nvim-lspconfig.lua`
 
@@ -672,7 +683,7 @@ require 'lspconfig'.lua_ls.setup {
 
 *Usage*: This is the base plugin enabling debugging.
 
-Create `~/config/jubi/nvim/lua/jubi/plugins/nvim-dap.lua` 
+Create `~/config/jubi/nvim/lua/jubi/plugins/nvim-dap.lua`
 
 [source, lua]
 ----
@@ -724,9 +735,10 @@ vim.keymap.set("n", "<s-F11>", ':DapStepOut<CR>')
 === conform-nvim (Formatter base plugin)
 *Reference*: https://github.com/stevearc/conform.nvim
 
-*Usage*: successor of `null-ls`, makes clever use of the appropriate formatters, also enables format on save.
+*Usage*: successor of `null-ls`, makes clever use of the appropriate
+formatters, also enables format on save.
 
-Create `~/config/jubi/nvim/lua/jubi/plugins/conform-nvim.lua` 
+Create `~/config/jubi/nvim/lua/jubi/plugins/conform-nvim.lua`
 
 [source, lua]
 ----
@@ -756,21 +768,23 @@ require("conform").setup({
 
 === Copilot
 
-*Reference*: 
+*Reference*:
 
-* https://github.com/zbirenbaum/copilot.lua (I use this instead of the official github/copilot plugin)
-* https://github.com/jonahgoldwastaken/copilot-status.nvim (plugin to get Copilot status in lualine)
+* https://github.com/zbirenbaum/copilot.lua (I use this instead of the
+  official github/copilot plugin)
+* https://github.com/jonahgoldwastaken/copilot-status.nvim (plugin to get
+  Copilot status in lualine)
 * https://github.com/yamatsum/nonicons (icons font for lualine status)
 
-Make sure to have `nonicons` font installed (.ttf file is in the dest folder), and your terminal backup font configured
-In `kitty.conf`
+Make sure to have `nonicons` font installed (.ttf file is in the dest
+folder), and your terminal backup font configured In `kitty.conf`
 
 [source, shell]
 ----
 symbol_map U+f101-U+f25c nonicons
 ----
 
-Create `~/.config/nvim/lua/jubi/plugins/copilot.lua` 
+Create `~/.config/nvim/lua/jubi/plugins/copilot.lua`
 
 [source, lua]
 ----
@@ -844,13 +858,16 @@ for unicode_idx in range(start_idx, stop_idx+1):
     print(f"{hex(unicode_idx)} - {chr(unicode_idx)}")  # from unicode code point to character
 ----
 
-Then enter the characters using kitty unicode assistant kbd:[CTRL + SHIFT + U] and the code point.W
+Then enter the characters using kitty unicode assistant kbd:[CTRL + SHIFT +
+U] and the code point.W
 
 == Language specific config
 === Lua
 *Reference*: https://github.com/folke/neodev.nvim
 
-*Usage*: configures LuaLSP to autocomplete vim functions / objects like `vim`, which makes typing lua neovim configs a lot easier and removes warnings such as `Undefined global 'vim'`.
+*Usage*: configures LuaLSP to autocomplete vim functions / objects like
+`vim`, which makes typing lua neovim configs a lot easier and removes
+warnings such as `Undefined global 'vim'`.
 
 Create `~/.config/nvim/lua/jubi/plugins/neodev-nvim.lua`
 
@@ -863,8 +880,8 @@ return {
 ----
 
 === Python LSP
-*Reference*:
-Details on Python `BasedPyright` config https://docs.basedpyright.com/latest/[here]
+*Reference*: Details on Python `BasedPyright` config
+https://docs.basedpyright.com/latest/[here]
 
 ==== Install the LSPs
 
@@ -920,17 +937,20 @@ require("lspconfig").basedpyright.setup {
 === Python Debug
 *Reference*: https://github.com/mfussenegger/nvim-dap-python
 
-* Install debugpy as advised (I tried with installing it in the project venv, it works too)
+* Install debugpy as advised (I tried with installing it in the project
+  venv, it works too)
 
 === Rust-tools
-*Reference* : 
+*Reference* :
 
 * https://www.youtube.com/watch?v=gihHLsClHF0 (end to end install process)
 * https://github.com/simrat39/rust-tools.nvim
 * https://github.com/mfussenegger/nvim-dap
 * https://github.com/rcarriga/nvim-dap-ui
 
-WARNING: You need to install `rust-analyzer` and `codelldb` manually, by launching `:Mason`, go to `(1) LSP` and `(3) DAP` menu (respectively), and install it.
+WARNING: You need to install `rust-analyzer` and `codelldb` manually, by
+launching `:Mason`, go to `(1) LSP` and `(3) DAP` menu (respectively), and
+install it.
 
 
 Create `~/.config/nvim/lua/jubi/plugins/rust-tools.lua`
@@ -978,7 +998,8 @@ rt.setup({
 })
 ----
 
-Add to  `~/.config/nvim/after/plugin/nvim-dap.lua`, before the key mapping section
+Add to  `~/.config/nvim/after/plugin/nvim-dap.lua`, before the key mapping
+section
 
 [source, lua]
 ----
@@ -1190,7 +1211,7 @@ return {
 === Ident-blankLines (indentation / scope highlighter)
 *Reference*: https://github.com/lukas-reineke/indent-blankline.nvim
 
-*Usage*: 
+*Usage*:
 * shows thin vertical lines representing each tab stop (same as VS Code)
 * highlights the scope of variables / functions
 

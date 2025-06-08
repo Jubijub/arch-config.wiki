@@ -8,24 +8,107 @@
 = Preparation before installing Arch Linux
 Julien Chappuis <jubijub@gmail.com>
 
-The recommendations below will ensure a smooth cohabitation between Windows and Linux.
+The recommendations below will ensure a smooth cohabitation between Windows
+and Linux.
 
 == Bios configuration
 
 * Ensure SecureBoot is disabled
 
-== Windows 10 configuration
+WARNING: failure to disable SecureBoot may prevent the Arch USB key from
+being recognized.
+
+== Windows 11 configuration
 
 === Disable Fast boot
 
-* kbd:[Win+X], menu:Power options[Additional power settings > Choose what the power buttons do > Change settings that are currently unavailable], Deselect `Turn on fast startup`
+* kbd:[Win+X], menu:Power options[Additional power settings > Choose what
+  the power buttons do > Change settings that are currently unavailable],
+  Deselect `Turn on fast startup`
 
 === Set hardware clock as UTC
 
-This prevents Windows and Linux quarrelling over the Hardware clock by making both use UTC mode.
+This prevents Windows and Linux quarrelling over the Hardware clock by
+making both use UTC mode.
 
-* `Regedit`, search for the key `HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\TimeZoneInformation\`
+* `Regedit`, search for the key
+  `HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\TimeZoneInformation\`
 * Create a QWORD `RealTimeIsUniversal` with the value `1` (0x0000001)
 * Right click on the clock > Adjust date / time
 * Disable `Set time automatically` and `Set timezone automatically`
 * Re-enable those settings again
+
+== Arch install key - initial steps
+
+This part follows closely the
+https://wiki.archlinux.org/index.php/Installation_guide[Arch wiki
+Installation Guide], and covers the part called _Pre-installation_
+https://wiki.archlinux.org/index.php/Installation_guide#Pre-installation[link]
+in the wiki.
+
+The goal is to setup the Arch install environment with the right locale, and
+enable internet.
+
+=== Keyboard
+
+[source, bash]
+----
+ls /usr/share/kbd/keymaps/**/*.map.gz  # <1>
+loadkeys us-acentos.map.gz # <2>   
+----
+<1> lists all possible keymap values
+<2> I configure all my QWERTY keyboards as US-International with dead keys
+    to enable easy en/fr typing
+
+=== Verify that the PC booted in EFI mode
+[source, bash]
+----
+efivar -l # <1>
+cat /sys/firmware/efi/fw_platform_size # <2>
+----
+<1> should output a lot of EFI variables
+<2> should return 64 if the system booted in UEFI mode and has 64-bits UEFI
+
+=== (Laptop) Connect to the wireless network
+image::laptop.png[]
+
+[source, bash]
+----
+wifi-menu
+----
+
+* confirm the name of the profile
+* select the wifi network
+* type the wifi password
+
+=== Verify that internet works
+
+[source, bash]
+----
+ping -c 3 www.google.com
+----
+
+=== Set the timezone
+
+[source, bash]
+----
+timedatectl set-ntp true
+timedatectl list-timezones | grep <city>  # <.>
+timedatectl set-timezone Europe/Zurich   # <.>
+timedatectl status
+----
+<.> find the timezone for your <city> <.> Grüezi mitenand! 🇨🇭
+
+== Next
+Move to disk partitioning.
+I've split this section in 3 sub-entries as it was getting crowded.
+I have one workstation and 2 laptops, and the steps are specific to each :
+
+* Workstation: multi-drive multi-boot, where both Linunx and Windows have
+  their own drive with their own EFI partition, using the motherboard UEFI
+  boot selector to pick the right disk at startup.
+* T480s laptop: (legacy) Single drive dual boot, where the EFI partition is
+  shared between Windows and Linux
+* Lenovo Legion Pro 7iL dual drive multi-boot, where both Linunx and Windows
+  have their own drive with their own EFI partition, using the motherboard
+  UEFI boot selector to pick the right disk at startup.

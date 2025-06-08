@@ -1,0 +1,225 @@
+:source-highlighter: highlightjs
+:highlightjsdir: highlight
+:experimental:
+:toc: left
+:icons: font
+:table-stripes: even
+
+= Pre-installation - disk partitioning - Lenovo Legion 7i (dual drive / dual EFI partitions)
+Julien Chappuis <jubijub@gmail.com>
+
+This part follows closely the
+https://wiki.archlinux.org/index.php/Installation_guide[Arch wiki
+Installation Guide], and covers the part called _Pre-installation_
+https://wiki.archlinux.org/index.php/Installation_guide#Pre-installation[link]
+in the wiki.
+
+The goal of this section is to partition the drives of the computer to be
+able to Install Arch, and to mount the drives to start the `chroot`
+environment.
+
+NOTE: It is always assumed that Windows has been installed before Linux.
+
+== References
+
+* Linux EFI partition size recommendation
+  (https://www.ctrl.blog/entry/esp-size-guide.html[ESP size guide])
+* Windows
+  (https://docs.microsoft.com/en-us/windows-hardware/manufacture/desktop/configure-uefigpt-based-hard-drive-partitions[UEFI/GPT-based
+  hard drive partition])
+  
+== Lenovo Laptop - dual drive dual EFI
+image::laptop-lenovo.png[]
+
+In this setup, the OS selection is done at boot time via the EFI bios : 
+kbd:[F12] during startup, and selecting the right disk.
+This is thus a dual bootloader dual boot.
+This setup prevents any OS from messing up with the other one (I am looking
+at you Windows 11).
+
+IMPORTANT: Windows has to be installed first as it still tries to colonise
+the Linux boot partition if it exists.
+
+=== List of drives on my laptop
+
+[%header,cols=6*, grid=rows]
+.Table List of drives
+|====
+|Capacity|Model|Name|Device path|OS|Usage
+|1907 GiB    
+|Samsung SSD PM9E1 2Tb NVME PCIe Gen 5      
+|Disk 0 
+|/dev/nvme0n1     
+|Windows   
+|C:
+
+|3726 GiB    
+|Samsung SSD 990Pro 4Tb NVME PCIe Gen 4   
+|Disk 1 
+|/dev/nvme1n1     
+|Linux + Linux Home + Windows "Storage"   
+|/ + ~ + D:
+
+|====
+
+
+
+=== Windows/Linux Partition tables
+
+My laptop has 64GiB of ram, so I am using 64GiB of swap size.
+This is probably overkill :smiley:
+
+The linux drive also hosts a 2Gb partition used by Windows for Data storage,
+so we will partition the last 2Gb on this drive.
+
+[%header,cols=4*]
+.Partition table for the main Arch drive
+|====
+|Linux Path|Size|Type|Usage
+|/dev/nvme2n1p1
+|2048MiB       
+|EFI System - ef00       
+|/boot
+
+|/dev/nvme2n1p2
+|64GiB
+|Linux Swap - 8200
+|swap
+
+|/dev/nvme2n1p3
+|(128Gio)
+|Linux Filesystem - 8300
+|/
+
+|/dev/nvme2n1p4
+|(500Gio)
+|Linux Filesystem - 8300
+|/home
+
+|/dev/nvme2n1p5
+|(~1.1Tio)
+|Linux Filesystem - 8300
+|/projects
+
+|====
+
+=== Check current disks and partitions
+
+[source, bash]
+----
+lsblk # <.>  
+lsblk -o name,size,type,mountpoints,vendor,model,label,partuuid    <.>
+fdisk -l # <.>
+----
+<.> shows an overview as a tree <.> no spaces after the commas <.> shows a
+high level partition table for each disk
+
+== Create the partitions for the main Arch drive
+
+=== Wipe existing partitions for the main Arch drive
+
+[source, bash]
+----
+gdisk /dev/nvme2n1
+----
+
+* kbd:[X] then kbd:[Z] then confirm with kbd:[Y], kbd:[Y]
+
+=== Setup the new partition table structure for the main Arch drive
+
+This follows exactly the partition structure given in the tables above.
+
+[source, bash]
+----
+cgdisk /dev/nvme2n1
+----
+
+* Confirm warning with kbd:[Enter]
+* Create boot partition (`/dev/nvme2n1p1`)
+** Select free space, choose menu:new[]  option
+** kbd:[Enter] (to set first sector)
+** `2048M` (for end sector)
+** `ef00` (partition type = EFI system)
+** `boot` (partition name)
+* Create swap partition (`/dev/nvme2n1p2`)
+** Select free space (the large one), choose menu:new[] option
+** `-64G` (to set first sector, starting from the end)
+** kbd:[Enter] (default value for end sector)
+** `8200` (partition type = Linux swap 8200)
+** `swap` (partition name)
+* Create root partition (`/dev/nvme2n1p3`)
+** Select free space (the large one), choose menu:new[]  option
+** kbd:[Enter] (default value for first sector)
+** `128G` (to set the end sector)
+** kbd:[Enter] (partition type = Linux Filesystem 8300)
+** `root` (partition name)
+* Create home partition (`/dev/nvme2n1p4`)
+** Select free space (the large one), choose menu:new[]  option
+** kbd:[Enter] (default value for first sector)
+** `500G` (to set the end sector)
+** kbd:[Enter] (partition type = Linux Filesystem 8300)
+** `home` (partition name)
+* Create projects partition (`/dev/nvme2n1p5`)
+** Select free space (the large one), choose menu:new[]  option
+** kbd:[Enter] (default value for first sector)
+** kbd:[Enter] (default value for end sector)
+** kbd:[Enter] (partition type = Linux Filesystem 8300)
+** `projects` (partition name)
+* Select menu:write[]
+* Confirm by typing `yes`
+* Select menu:quit[]
+
+== Format the partitions
+
+[source, bash]
+----
+mkfs.fat -F32 /dev/nvme2n1p1 # <.>               
+mkfs.ext4 /dev/nvme2n1p3 -L ArchLinux # <.>
+mkfs.ext4 /dev/nvme2n1p4 -L Home # <.>
+mkfs.ext4 /dev/nvme2n1p5 -L Projects # <.>          
+mkswap /dev/nvme2n1p2 -L Swap # <.>
+swapon /dev/nvme2n1p2 # <.>                       
+----
+<.> formats /boot <.> formats / <.> formats /home <.> formats /projects <.>
+declares /swap <.> enables swapping
+
+=== Verify that the partitions are OK
+Reference:
+https://wiki.archlinux.org/index.php/Persistent-block-device-naming
+
+
+[source, bash]
+----
+lsblk -o name,model,fstype,parttype,mountpoint,label,size,partuuid
+----
+
+* Standard Linux partition should have parttype
+  `0FC63DAF-8483-4772-8E79-3D69D8477DE4`
+* Swap Linux partition should have parttype
+  `0657FD6D-A4AB-43C4-84E5-0933C84B4F4F`
+
+== Mount the filesystem
+
+[source, bash]
+----
+
+mount /dev/nvme2n1p3 /mnt # <.>
+
+mkdir /mnt/boot # <.>
+mount /dev/nvme2n1p1 /mnt/boot
+
+mkdir /mnt/home # <.>
+mount /dev/nvme2n1p4 /mnt/home
+
+mkdir /mnt/projects # <.>
+mount /dev/nvme2n1p5 /mnt/projects
+----
+<.> Mount / <.> creates the `boot` mounting point and mounts /boot <.>
+creates the `data` mounting point and mounts /home <.> creates the `data`
+mounting point and mounts /projects
+
+NOTE: You can proceed to the next section.
+
+== What you got so far
+Your hardrives are ready for Arch linux installation, which we will cover
+next.

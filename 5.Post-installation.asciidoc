@@ -8,9 +8,14 @@
 = Post-installation
 Julien Chappuis <jubijub@gmail.com>
 
-This part follows closely the https://wiki.archlinux.org/index.php/Installation_guide[Arch wiki Installation Guide], and covers the parts called _Post installation_ (i.e https://wiki.archlinux.org/index.php/General_recommendations[General recommendations]) in the wiki.
+This part follows closely the
+https://wiki.archlinux.org/index.php/Installation_guide[Arch wiki
+Installation Guide], and covers the parts called _Post installation_ (i.e
+https://wiki.archlinux.org/index.php/General_recommendations[General
+recommendations]) in the wiki.
 
-The goal is to reach a fully functional command line environment. Desktop environment installation will be covered in the next page.
+The goal is to reach a fully functional command line environment.
+Desktop environment installation will be covered in the next page.
 
 
 == Connect to the wifi (command line)
@@ -88,9 +93,12 @@ sudo systemctl enable nvidia-persistenced.service
 
 == Configure Linux LTS
 
-**Note** : only do this on dual boot systems if you have extended the size of Windows EFI partition. 2 kernels take ~116MiB, which won't fit on the standard 100MiB size.
+**Note** : only do this on dual boot systems if you have extended the size
+of Windows EFI partition.
+2 kernels take ~116MiB, which won't fit on the standard 100MiB size.
 
-The goal here is to have a backup kernel (using the LTS version) in case a kernel update creates any issues.
+The goal here is to have a backup kernel (using the LTS version) in case a
+kernel update creates any issues.
 
 [source, bash]
 ----
@@ -130,7 +138,7 @@ default arch
 
 [source, bash]
 ----
-mkinitcpio -P
+sudo mkinitcpio -P
 sudo bootctl update
 sudo bootctl status
 ----
@@ -171,7 +179,8 @@ git config --global init.defaultBranch main
 
 == Install and configure Paru (AUR heper)
 
-I use paru as my AUR helper of choice as it is a maintained successor of Yaourt.
+I use paru as my AUR helper of choice as it is a maintained successor of
+Yaourt.
 
 === Paru
 
@@ -281,7 +290,7 @@ sudo systemctl start reflector.service
 ----
 
 
-**Manual launch :** 
+**Manual launch :**
 [source, bash]
 ----
 sudo reflector --country Switzerland --age 24 --protocol https --sort rate --verbose --save /etc/pacman.d/mirrorlist
@@ -417,7 +426,8 @@ Tide Fish prompt.
 WARNING: Make sure you use at least version 2.1 as it fixes a bug with
 monotype fonts
 
-Fonts are packaged individually, and usually follow the pattern ttf-<name of the nerd font>-nerd.
+Fonts are packaged individually, and usually follow the pattern ttf-<name of
+the nerd font>-nerd.
 
 [source, shell]
 ----
@@ -429,15 +439,18 @@ paru -S ttf-firacode-nerd
 
 == Install useful command line tools
 
-Since my `zsh` and `fish` config use those tools, installing them will fix the errors about those tools missing.
+Since my `zsh` and `fish` config use those tools, installing them will fix
+the errors about those tools missing.
 
 [source, shell]
 ----
 pacman -S bat eza fd fzf ripgrep btop
 ----
 
-* `bat`` is a replacement of `cat` with syntax higlighting, line numbers, etc...
-* `eza` is a replacement of `ls` with better coloring, Git support, etc... (eza is a fork of exa which is no longer supported)
+* `bat`` is a replacement of `cat` with syntax higlighting, line numbers,
+  etc...
+* `eza` is a replacement of `ls` with better coloring, Git support, etc...
+  (eza is a fork of exa which is no longer supported)
 * `fd` is an enhanced `find` with a simpler syntax.
 * `fzf` is a fuzzy search tool, to search with partial names.
 * `ripgrep` is a `grep` replacement.
@@ -471,7 +484,7 @@ export FZF_DEFAULT_OPTS="--height 20% --border --preview 'bat --style=numbers --
 === Configure Eza
 
 ==== Install completion files
-For Zsh : 
+For Zsh :
 
 [source, bash]
 ----
@@ -480,7 +493,7 @@ cd ~/.zfunc
 curl -L "https://raw.githubusercontent.com/ogham/exa/master/completions/zsh/_exa" -O
 ----
 
-For Fish : 
+For Fish :
 
 [source, bash]
 ----
@@ -524,7 +537,8 @@ alias fd="fd -HI" #<.>
 
 
 == Configure Fish
-I use Fish as my main shell for its amazing completions, and build in features (suggestions, etc...).
+I use Fish as my main shell for its amazing completions, and build in
+features (suggestions, etc...).
 
 === Install Fisher plugin manager
 
@@ -581,6 +595,13 @@ fish_indicator = '[<U+F023A>](blue)' #Fish emoji
 zsh_indicator = '[<U+F0C36> <U+F0C21> <U+F0C00>](red)'
 ----
 
+=== Fish auto env
+*Reference:* https://github.com/aohorodnyk/fish-autovenv[Fish Python Auto-env]
+
+[source, shell]
+----
+fisher install aohorodnyk/fish-autovenv
+----
 
 === make fish the default shell
 [source, shell]
@@ -598,7 +619,8 @@ If you use my `.zshenv` and `.zshrc` files, all the plugins will be
 configured already.
 
 === Catppuccin Machiato Theme
-*Reference:* https://github.com/catppuccin/zsh-syntax-highlighting[Github Catppuccin zsh]
+*Reference:* https://github.com/catppuccin/zsh-syntax-highlighting[Github
+Catppuccin zsh]
 
 [source, shell]
 ----

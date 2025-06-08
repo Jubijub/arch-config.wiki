@@ -8,11 +8,13 @@
 = Introduction
 Julien Chappuis <jubijub@gmail.com>
 
-The goal is to explain the generation and usage of PGP and SSH keys with Yubikeys.
+The goal is to explain the generation and usage of PGP and SSH keys with
+Yubikeys.
 
 == Reference
 
-https://github.com/drduh/YubiKey-Guide[DrDuh Yubikey Guide] : the procedure below is adapted from DrDuh guide, albeit simplified (and less secure).
+https://github.com/drduh/YubiKey-Guide[DrDuh Yubikey Guide] : the procedure
+below is adapted from DrDuh guide, albeit simplified (and less secure).
 
 == Preparation
 
@@ -23,7 +25,10 @@ https://github.com/drduh/YubiKey-Guide[DrDuh Yubikey Guide] : the procedure belo
 paru –S openssh gnupg pcsclite ccid hopenpgp-tools yubikey-personalization
 ----
 
-IMPORTANT: hopenpgp-tools installs 100+ Haskell dependencies which are updated super frequently. Uninstall it after this procedure with `paru -Rns hopenpgp-tools` if you don't want to be bothered by this.
+IMPORTANT: hopenpgp-tools installs 100+ Haskell dependencies which are
+updated super frequently.
+Uninstall it after this procedure with `paru -Rns hopenpgp-tools` if you
+don't want to be bothered by this.
 
 ==== Configure the services
 
@@ -52,13 +57,17 @@ grep -ve "^#" $GNUPGHOME/gpg.conf
 
 == Generate the keys
 
-We will use the "batch" procedure. For full step by step, check https://github.com/drduh/YubiKey-Guide[DrDuh Yubikey Guide].
+We will use the "batch" procedure.
+For full step by step, check https://github.com/drduh/YubiKey-Guide[DrDuh
+Yubikey Guide].
 
-Reference : https://www.gnupg.org/documentation/manuals/gnupg/Unattended-GPG-key-generation.html
+Reference :
+https://www.gnupg.org/documentation/manuals/gnupg/Unattended-GPG-key-generation.html
 
 === Create the master key
 
-TIP: Generate a strong passphrase for the private key, and get ready to copy/paste it as it will be required many times.
+TIP: Generate a strong passphrase for the private key, and get ready to
+copy/paste it as it will be required many times.
 
 
 [source, bash]
@@ -193,7 +202,7 @@ gpg> save
 ----
 gpg -K
 ----
-It should displey something like this : 
+It should displey something like this :
 
 [source, bash]
 ----
@@ -234,10 +243,13 @@ $ gpg --output $GNUPGHOME/revoke.asc --gen-revoke $KEYID
 ----
 
 * No specific reason
-* Write a rationale like `General purpose revocation certificate` and finish with a blank line.
+* Write a rationale like `General purpose revocation certificate` and finish
+  with a blank line.
 
 === Backup the keys / environment 
-I choose an insecure approach as I do this for convenience over security, follow https://github.com/drduh/YubiKey-Guide[DrDuh Yubikey Guide] for more secure options.
+I choose an insecure approach as I do this for convenience over security,
+follow https://github.com/drduh/YubiKey-Guide[DrDuh Yubikey Guide] for more
+secure options.
 
 [source, bash]
 ----
@@ -258,7 +270,8 @@ $ gpg --keyserver pgp.mit.edu --send-key $KEYID
 
 === Reset the cards if needed
 
-WARNING: This will reset previously installed GPG keys, as well as the pin codes for the key.
+WARNING: This will reset previously installed GPG keys, as well as the pin
+codes for the key.
 
 IMPORTANT: You need to do this for all keys you want to use.
 
@@ -340,7 +353,9 @@ ykman openpgp access set-retries 5 5 5
 
 == Transfer the keys on the Yubikey (repeat for each key)
 
-This process is to be repeated on all keys. Doing so destroy the key, so you will need to restore the environment between keys.
+This process is to be repeated on all keys.
+Doing so destroy the key, so you will need to restore the environment
+between keys.
 
 === Transfer the keys
 
@@ -384,7 +399,8 @@ ssb>  rsa4096/0x3F29127E79649A3D 2017-10-09 [A] [expires: 2018-10-09]
 
 === Restore the temp directory
 
-`keytocard` is a destructive process, so you will need to restore your backup into $GNUPGHOME
+`keytocard` is a destructive process, so you will need to restore your
+backup into $GNUPGHOME
 
 [source, bash]
 ----
@@ -403,13 +419,15 @@ $ sudo srm -r $GNUPGHOME || sudo rm -rf $GNUPGHOME
 $ gpg --delete-secret-key $KEYID
 $ unset GNUPGHOME
 ----
-Make sure GNUPGHOME is unset, otherwise the commands below won't work, as it points to a temp directory instead of pointing to `~/.gnupg`
+Make sure GNUPGHOME is unset, otherwise the commands below won't work, as it
+points to a temp directory instead of pointing to `~/.gnupg`
 
 At this point your keys are ready to function
 
 == GPG setup
 
-NOTE: If you are reinstalling your computer with existing keys you'd like to reuse, you can directly start at this stage.
+NOTE: If you are reinstalling your computer with existing keys you'd like to
+reuse, you can directly start at this stage.
 
 === Import GPG config
 
@@ -452,7 +470,7 @@ Check the card
 gpg --card-status
 ----
 
-Note : if it doesn't work, try : 
+Note : if it doesn't work, try :
 
 [source, bash]
 ----
@@ -520,7 +538,9 @@ gpgconf --launch gpg-agent
 git config --global user.signingkey $KEYID
 git config --global commit.gpgsign true <1>
 ----
-<1> prevents from having to specify the -S option on git commit to sign the commit. All commits will be autosigned.
+<1> prevents from having to specify the -S option on git commit to sign the
+    commit.
+    All commits will be autosigned.
 
 ==== Export the keys in a usable format
 
@@ -557,7 +577,8 @@ Use this procedure to restore a working environment
 
 === Rebuild the GPG / SSH enviornment
 
-Import the latest public key (if the keys are expired, follow the procedure below)
+Import the latest public key (if the keys are expired, follow the procedure
+below)
 [source, bash]
 ----
 mkdir ~/.gnupg
@@ -591,7 +612,9 @@ You may need to close Kitty and reopen it.
 git config --global user.signingkey $KEYID
 git config --global commit.gpgsign true <1>
 ----
-<1> prevents from having to specify the -S option on git commit to sign the commit. All commits will be autosigned.
+<1> prevents from having to specify the -S option on git commit to sign the
+    commit.
+    All commits will be autosigned.
 
 === Run checks
 [source, bash]
@@ -599,7 +622,8 @@ git config --global commit.gpgsign true <1>
 gpg -K #<.>
 ssh-add -L #<.>
 ----
-<.> : should show the list of keys, the 2 keys should be prefixed by `ssb>` meaning they are on the key itself.
+<.> : should show the list of keys, the 2 keys should be prefixed by `ssb>`
+meaning they are on the key itself.
 <.> : should output the SSH public key, with the card number as the suffix
 
 == Modifying / Rotating the keys
@@ -654,14 +678,16 @@ gpg> expire
 ----
 
 ==== Export the update public key
-This public key will contained updated expiry dates, and that\'s all that is required.
+This public key will contained updated expiry dates, and that\'s all that is
+required.
 
 [source, bash]
 ----
 gpg --armor --export $KEYID > gpg-$KEYID-$(date +%F).asc
 ----
 
-Transfer that public key to the computer from which you use your GPG key, and then import it with:
+Transfer that public key to the computer from which you use your GPG key,
+and then import it with:
 
 [source, bash]
 ----
@@ -670,7 +696,8 @@ $ gpg --import gpg-0x*.asc
 
 === Change the default physical key
 
-`gpg-agent` will cache the serial number of the Yubikey, which prevents using another Yubikey.
+`gpg-agent` will cache the serial number of the Yubikey, which prevents
+using another Yubikey.
 
 To force `gpg-agent` to learn the new serial number
 [source, bash]
@@ -681,10 +708,11 @@ gpg-connect-agent "scd serialno" "learn --force" /bye
 == Troubleshooting
 
 === If commit signature, or SSH signature fails
-If you get a message like `sign_and_send_pubkey: signing failed for RSA "cardno:9 031 456" from agent: agent refused operation` : 
+If you get a message like `sign_and_send_pubkey: signing failed for RSA
+"cardno:9 031 456" from agent: agent refused operation` :
 
 Close your terminal and restart it.
-Then launch : 
+Then launch :
 
 [source, bash]
 ----
@@ -692,7 +720,8 @@ gpg-connect-agent updatestartuptty /bye
 ----
 
 === If you change your active Yubikey
-`gpg-agent` will cache the serial number of the Yubikey, which prevents using another Yubikey.
+`gpg-agent` will cache the serial number of the Yubikey, which prevents
+using another Yubikey.
 
 To force `gpg-agent` to learn the new serial number
 [source, bash]
