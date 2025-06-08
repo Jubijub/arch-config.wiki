@@ -11,6 +11,32 @@ Julien Chappuis <jubijub@gmail.com>
 The goal is to explain the generation and usage of PGP and SSH keys with
 Yubikeys.
 
+== TODO explore FIDO2
+* Make sure to have OpenSSH >= 8.3 and libfido2 installed
+
+
+* https://developers.yubico.com/SSH/Securing_SSH_with_FIDO2.html
+* Git signing with SSH + FIDO on Github : https://developers.yubico.com/SSH/Securing_git_with_SSH_and_FIDO2.html
+* Github supports SSH key signings : https://www.yubico.com/blog/github-now-supports-ssh-security-keys/
+
+* https://swjm.blog/the-complete-guide-to-ssh-with-fido2-security-keys-841063a04252
+
+Good comment on using multiple keys : 
+[quote the comment]
+----
+I'd like to add my two cents here - literally two :D
+- the way you described generating the keys makes it impossible to have more than one ssh keys on the same FIDO key. Next key generation will prompt that resident key with ssh scope already exists, and you eihter overwrite it, or you cancel the process! You should supply `-O application=ssh:YourText` as described in yubico's article: https://developers.yubico.com/SSH/Securing_SSH_with_FIDO2.html
+- Although `-O verify-required`option is the most secure, that makes every SSH access cumbersome (unless you store the PIN in gnome/kde/etc keyring, but than, what's the point of PIN anyway).
+I learnt that if you delete the "private key" keyholder file, you can still add your key FIDO-backed ssh keypair with `ssh-add -K` which adds (all) key on the attached FIDO key, and that process always requires PIN/biometrics. This way, you HAVE to provide the PIN per ssh-agent-session, or until you remove the identity. The latter is possible if you leave the public key file: `ssh-add -d ~/.ssh/id_ecdsa_sk.pub` for example.
+----
+
+* Approach using SK helper : https://threatzer.com/posts/wsl-yubikeys/
+    ** If issues happen with Python: https://github.com/PowerShell/Win32-OpenSSH/issues/2168
+
+
+* FIDO2 + WSL (requires USBPID : https://learn.microsoft.com/en-us/windows/wsl/connect-usb) : https://lgug2z.com/articles/yubikey-passthrough-on-wsl2-with-full-fido2-support/
+* good scripts for USBPID : https://gist.github.com/buswedg/270e7594a68ff99f2af659a97661eb5e
+
 == Reference
 
 https://github.com/drduh/YubiKey-Guide[DrDuh Yubikey Guide] : the procedure
