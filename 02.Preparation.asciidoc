@@ -49,6 +49,14 @@ in the wiki.
 The goal is to setup the Arch install environment with the right locale, and
 enable internet.
 
+=== Botting on the USB key
+
+IMPORTANT: follow the steps below if you have an nvidia card, or the boot
+will fail:
+
+* When the Arch boot menu is loaded, type kbd:[e] to edit kernel parameters
+* Append `nomodeset` at the end of the line, don't edit the other paramters
+
 === Keyboard
 
 [source, bash]
@@ -74,12 +82,32 @@ image::laptop.png[]
 
 [source, bash]
 ----
-wifi-menu
+iwdctl
 ----
 
-* confirm the name of the profile
-* select the wifi network
-* type the wifi password
+Then type the following commands:
+
+[source, bash]
+----
+device list <.>
+adapter ADAPTER_NAME set-property Powered On <.> 
+station DEVICE_NAME scan <.>
+station DEVICE_NAME get-networks <.>
+station DEVICE_NAME connect SSID <.>
+exit
+----
+<.> lists all the wireless devices on this machine.
+Note the name of the adapter (`phy0` in my last run) and the name of the
+device (`wlan0` in my last run).
+<.> turns the wifi card on.
+<.> Scans available networks.
+This command returns nothing.
+<.> Lists available network found in the scan.
+Note the SSID you want to connect to.
+<.> Connects to the network.
+Type the network password and you are set.
+
+
 
 === Verify that internet works
 
@@ -97,7 +125,8 @@ timedatectl list-timezones | grep <city>  # <.>
 timedatectl set-timezone Europe/Zurich   # <.>
 timedatectl status
 ----
-<.> find the timezone for your <city> <.> Grüezi mitenand! 🇨🇭
+<.> find the timezone for your <city>.
+<.> Grüezi mitenand! 🇨🇭.
 
 == Next
 Move to disk partitioning.

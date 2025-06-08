@@ -344,19 +344,18 @@ sudo systectl restart NetworkManager.service
 I chose `systemd-bootctl` as my bootloader as it is extremely simple to configure, and I don't need the power of GRUB or the ability to "rice" my boot menu.
 Bootctl offers a simple list menu in text mode to pick the OS/kernel, and that's enough for me.
 
-=== (Workstation) Install & configure systemd-bootctl
+=== Install & configure systemd-bootctl
+==== (Workstation) Install & configure systemd-bootctl
 image::workstation.png[]
 
-==== Install AMD microcode
-image::workstation.png[]
+===== Install AMD microcode
 
 [source, bash]
 ----
 sudo pacman -S amd-ucode
 ----
 
-==== Configure the bootloader (systemd-bootctl)
-image::workstation.png[]
+===== Configure the bootloader (systemd-bootctl)
 [source, bash]
 ----
 bootctl install
@@ -375,30 +374,22 @@ initrd /initramfs-linux.img
 
 [source, bash]
 ----
-sudo vim /boot/loader/loader.conf
-----
-* Uncomment the timeout line, and set it to 5
-
-[source, bash]
-----
 echo "options root=PARTUUID=$(blkid -s PARTUUID -o value /dev/nvme2n1p3) rw" >> /boot/loader/entries/arch.conf # <.>
 ----
-<.> /dev/nvme2n1p3 is your / partition
+<.> `/dev/nvme2n1p3`` is your `/`` partition
 
-Verify by typing `cat/boot/loader/entries/arch.conf` that a new line got added with a proper UUID similar to what blkid outputs (the UUID must match that of the root partition). You can check quickly using `ls -l /dev/disk/by-partuuid`
+Verify by typing `cat /boot/loader/entries/arch.conf` that a new line got added with a proper UUID similar to what blkid outputs (the UUID must match that of the root partition). You can check quickly using `ls -l /dev/disk/by-partuuid`
 
-=== (Laptop) Install & configure systemd-bootctl
-image::laptop.png[]
+==== (Laptop Lenovo Legion Pro 7) Install & configure systemd-bootctl
+image::laptop-lenovo.png[]
 
-==== Install Intel microcode
-image::laptop.png[]
+===== Install Intel microcode
 [source, bash]
 ----
 sudo pacman -S intel-ucode
 ----
 
-==== Configure the bootloader (systemd-bootctl)
-image::laptop.png[]
+===== Configure the bootloader (systemd-bootctl)
 [source, bash]
 ----
 bootctl install
@@ -411,20 +402,53 @@ sudo vim /boot/loader/entries/arch.conf
 ----
 title Arch Linux
 linux vmlinuz-linux
-initrd /amd-ucode.img
+initrd /intel-ucode.img
+initrd /initramfs-linux.img
+
+echo "options root=PARTUUID=$(blkid -s PARTUUID -o value /dev/nvme1n1p4) rw" >> /boot/loader/entries/arch.conf # <.>
+----
+<.> `/dev/nvme1n1p4`` is your `/` partition
+
+Verify by typing `cat/boot/loader/entries/arch.conf` that a new line got added with a proper UUID similar to what blkid outputs (the UUID must match that of the root partition). You can check quickly using `lsblk -o name,fstype,parttype,mountpoint,label,size,uuid`
+
+==== (Laptop T480S) Install & configure systemd-bootctl
+image::laptop.png[]
+
+===== Install Intel microcode
+[source, bash]
+----
+sudo pacman -S intel-ucode
+----
+
+===== Configure the bootloader (systemd-bootctl)
+[source, bash]
+----
+bootctl install
+
+sudo vim /boot/loader/entries/arch.conf
+----
+
+./boot/loader/entries/arch.conf
+[source, bash]
+----
+title Arch Linux
+linux vmlinuz-linux
+initrd /intel-ucode.img
 initrd /initramfs-linux.img
 
 echo "options root=PARTUUID=$(blkid -s PARTUUID -o value /dev/nvme0n1p6) rw" >> /boot/loader/entries/arch.conf # <.>
 ----
-<.> /dev/nvme0n1p6 is your / partition
+<.> `/dev/nvme0n1p6`` is your `/` partition
+
+Verify by typing `cat/boot/loader/entries/arch.conf` that a new line got added with a proper UUID similar to what blkid outputs (the UUID must match that of the root partition). You can check quickly using `lsblk -o name,fstype,parttype,mountpoint,label,size,uuid`
+
+=== Enable enough time for kernel selection on the boot menu
 
 [source, bash]
 ----
 sudo vim /boot/loader/loader.conf
 ----
 * Uncomment the timeout line, and set it to 5
-
-Verify by typing `cat/boot/loader/entries/arch.conf` that a new line got added with a proper UUID similar to what blkid outputs (the UUID must match that of the root partition). You can check quickly using `lsblk -o name,fstype,parttype,mountpoint,label,size,uuid`
 
 === Test your bootloader setup
 [source, bash]

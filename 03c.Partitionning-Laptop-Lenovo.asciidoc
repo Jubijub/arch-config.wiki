@@ -76,30 +76,61 @@ so we will partition the last 2Gb on this drive.
 .Partition table for the main Arch drive
 |====
 |Linux Path|Size|Type|Usage
-|/dev/nvme2n1p1
+|/dev/nvme1n1p1
+|1.7TiB      
+|NTFS       
+|D: (Storage) -- WINDOWS
+
+|/dev/nvme1n1p2
 |2048MiB       
 |EFI System - ef00       
 |/boot
 
-|/dev/nvme2n1p2
+|/dev/nvme1n1p3
 |64GiB
 |Linux Swap - 8200
 |swap
 
-|/dev/nvme2n1p3
+|/dev/nvme1n1p4
 |(128Gio)
 |Linux Filesystem - 8300
 |/
 
-|/dev/nvme2n1p4
+|/dev/nvme1n1p5
 |(500Gio)
 |Linux Filesystem - 8300
 |/home
 
-|/dev/nvme2n1p5
-|(~1.1Tio)
+|/dev/nvme1n1p6
+|(~1.3TiB)
 |Linux Filesystem - 8300
 |/projects
+
+|====
+
+[%header,cols=4*]
+.Partition table for the Windows drive
+|====
+|Linux Path|Size|Type|Usage
+|/dev/nvme0n1p1
+|100MiB       
+|EFI System - ef00       
+|Windows boot
+
+|/dev/nvme0n1p2
+|16MiB
+|???
+|??
+
+|/dev/nvme0n1p3
+|1.9TiB
+|NTFS
+|C:
+
+|/dev/nvme0n1p4
+|648MiB
+|NTFS
+|Recovery
 
 |====
 
@@ -116,50 +147,49 @@ high level partition table for each disk
 
 == Create the partitions for the main Arch drive
 
-=== Wipe existing partitions for the main Arch drive
+=== Delete existing partitions for the main Arch drive
+
+WARNING: don't delete `/dev/nvme1n1p1` this is the Windows 11 storage drive.
 
 [source, bash]
 ----
-gdisk /dev/nvme2n1
+cgdisk /dev/nvme1n1
 ----
+Delete all partitions except the 1.7Tb `Microsoft Basic Data`.
 
-* kbd:[X] then kbd:[Z] then confirm with kbd:[Y], kbd:[Y]
+Stay in `cgdisk`
 
 === Setup the new partition table structure for the main Arch drive
 
 This follows exactly the partition structure given in the tables above.
 
-[source, bash]
-----
-cgdisk /dev/nvme2n1
-----
+Still in `cgdisk`: 
 
-* Confirm warning with kbd:[Enter]
-* Create boot partition (`/dev/nvme2n1p1`)
+* Create boot partition (`/dev/nvme1n1p2`)
 ** Select free space, choose menu:new[]  option
 ** kbd:[Enter] (to set first sector)
 ** `2048M` (for end sector)
 ** `ef00` (partition type = EFI system)
 ** `boot` (partition name)
-* Create swap partition (`/dev/nvme2n1p2`)
+* Create swap partition (`/dev/nvme1n1p3`)
 ** Select free space (the large one), choose menu:new[] option
 ** `-64G` (to set first sector, starting from the end)
 ** kbd:[Enter] (default value for end sector)
 ** `8200` (partition type = Linux swap 8200)
 ** `swap` (partition name)
-* Create root partition (`/dev/nvme2n1p3`)
+* Create root partition (`/dev/nvme1n1p4`)
 ** Select free space (the large one), choose menu:new[]  option
 ** kbd:[Enter] (default value for first sector)
 ** `128G` (to set the end sector)
 ** kbd:[Enter] (partition type = Linux Filesystem 8300)
 ** `root` (partition name)
-* Create home partition (`/dev/nvme2n1p4`)
+* Create home partition (`/dev/nvme1n1p5`)
 ** Select free space (the large one), choose menu:new[]  option
 ** kbd:[Enter] (default value for first sector)
 ** `500G` (to set the end sector)
 ** kbd:[Enter] (partition type = Linux Filesystem 8300)
 ** `home` (partition name)
-* Create projects partition (`/dev/nvme2n1p5`)
+* Create projects partition (`/dev/nvme1n1p6`)
 ** Select free space (the large one), choose menu:new[]  option
 ** kbd:[Enter] (default value for first sector)
 ** kbd:[Enter] (default value for end sector)
@@ -173,12 +203,12 @@ cgdisk /dev/nvme2n1
 
 [source, bash]
 ----
-mkfs.fat -F32 /dev/nvme2n1p1 # <.>               
-mkfs.ext4 /dev/nvme2n1p3 -L ArchLinux # <.>
-mkfs.ext4 /dev/nvme2n1p4 -L Home # <.>
-mkfs.ext4 /dev/nvme2n1p5 -L Projects # <.>          
-mkswap /dev/nvme2n1p2 -L Swap # <.>
-swapon /dev/nvme2n1p2 # <.>                       
+mkfs.fat -F32 /dev/nvme1n1p2 # <.>               
+mkfs.ext4 /dev/nvme1n1p4 -L ArchLinux # <.>
+mkfs.ext4 /dev/nvme1n1p5 -L Home # <.>
+mkfs.ext4 /dev/nvme1n1p6 -L Projects # <.>          
+mkswap /dev/nvme1n1p3 -L Swap # <.>
+swapon /dev/nvme1n1p3 # <.>                       
 ----
 <.> formats /boot <.> formats / <.> formats /home <.> formats /projects <.>
 declares /swap <.> enables swapping
@@ -203,16 +233,16 @@ lsblk -o name,model,fstype,parttype,mountpoint,label,size,partuuid
 [source, bash]
 ----
 
-mount /dev/nvme2n1p3 /mnt # <.>
+mount /dev/nvme1n1p4 /mnt # <.>
 
 mkdir /mnt/boot # <.>
-mount /dev/nvme2n1p1 /mnt/boot
+mount /dev/nvme1n1p2 /mnt/boot
 
 mkdir /mnt/home # <.>
-mount /dev/nvme2n1p4 /mnt/home
+mount /dev/nvme1n1p5 /mnt/home
 
 mkdir /mnt/projects # <.>
-mount /dev/nvme2n1p5 /mnt/projects
+mount /dev/nvme1n1p6 /mnt/projects
 ----
 <.> Mount / <.> creates the `boot` mounting point and mounts /boot <.>
 creates the `data` mounting point and mounts /home <.> creates the `data`
