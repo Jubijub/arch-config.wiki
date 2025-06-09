@@ -20,6 +20,7 @@ Desktop environment installation will be covered in the next page.
 
 == Connect to the wifi (command line)
 image::laptop.png[]
+image::laptop-lenovo.png[]
 
 [source, bash]
 ----
@@ -31,12 +32,22 @@ ping -c 3 www.google.com <3>
 <2> replace <SSID> and <password>
 <3> this should succeed
 
-== Activate TRIM for SSDs
+== SSD care
+=== Activate TRIM for SSDs
 
 [source, bash]
 ----
 sudo systemctl enable fstrim.timer
 ----
+
+=== Activate discard for the swap partition
+
+[source, bash]
+----
+sudo nvim /etc/fstab
+----
+
+Add `,discard` after the `defaults` on the swap entry.
 
 
 == Fix /data ownership
@@ -53,7 +64,7 @@ image::workstation.png[]
 [source, bash]
 ----
 sudo pacman -S linux-headers
-sudo pacman -S nvidia libglvnd nvidia-utils opencl-nvidia nvidia-settings egl-wayland
+sudo pacman -S nvidia-open-dkms libglvnd nvidia-utils opencl-nvidia nvidia-settings egl-wayland
 sudo vim /etc/mkinitcpio.conf
 ----
 

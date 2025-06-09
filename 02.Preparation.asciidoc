@@ -90,7 +90,7 @@ Then type the following commands:
 [source, bash]
 ----
 device list <.>
-adapter ADAPTER_NAME set-property Powered On <.> 
+adapter ADAPTER_NAME set-property Powered on <.> 
 station DEVICE_NAME scan <.>
 station DEVICE_NAME get-networks <.>
 station DEVICE_NAME connect SSID <.>

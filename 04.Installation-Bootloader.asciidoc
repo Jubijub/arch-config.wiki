@@ -42,7 +42,7 @@ Don't worry, we will update the full list later.
 pacman -Sy archlinux-keyring #<.>
 pacstrap -K /mnt base base-devel dosfstools e2fsprogs pciutils usbutils linux linux-firmware neovim terminus-font which zsh fish
 ----
-<.> in the case some keys were changed after the iso was published
+<.> in the case some keys were changed after the iso was published.
 
 * `dosfstools` : userspace utilities for managing vfat (for /boot)
 * `e2fsprogs` : userspace utilities for managing ext4
@@ -99,8 +99,8 @@ UIs.
 vim /etc/locale.gen     #<.>
 locale-gen              #<.>
 ----
-<.> uncomment en_US.UTF-8 UTF-8 and fr_CH.UTF-8 UTF-8 <.> Regenerates the
-locales
+<.> uncomment en_US.UTF-8 UTF-8 and fr_CH.UTF-8 UTF-8.
+<.> Regenerates the locales
 
 === Configure locales for various usage
 ==== Option 1 - Via my dotfiles
@@ -258,47 +258,8 @@ sudo vim /etc/hosts
 127.0.0.1	blazinglyfast.localdomain	blazinglyfast 
 ----
 
-=== (Laptop) Network configuration 
-image::laptop.png[]
-
-[%header,cols=4*]
-.Network interfaces for the workstation
-|====
-|Type|Network interface|Kernel module|Logical name
-|Intel 8265/8275 802.11AC
-|Wifi
-|iwlwifi
-|wlp61s0
-
-|Intel I219-LM Gigabit
-|Wired
-|e1000e
-|eno1
-
-|====
-
-==== Set hostname
-image::laptop.png[]
-
-```shell
-echo T480s > /etc/hostname
-sudo vim /etc/hosts             #edit with the lines below
-        127.0.0.1	localhost
-        ::1		    localhost
-        127.0.1.1	T480s.localdomain	T480s
-```
-
-=== Enable DHCP
-
-This assumes you have a router that can provide an IP address for you. I chose NetworkManager as it integrates well with GNOME.
-
-[source, bash]
-----
-sudo pacman -Syy networkmanager
-sudo systemctl enable NetworkManager.service
-----
-
-=== Force 5gbps speed and disable autonegotiation
+==== Force 5gbps speed and disable autonegotiation
+image::workstation.png[]
 I have a 10Gbps NIC interface, and a 10Gbps router, but the wiring in between is not good enough to consistantly support 10Gbps. Autoneg will set the speed to 10Gbps, which results in an unstable connection. The procedure below forces 5Gbps speed, and disable auto negotiation.
 
 *Reference* : 
@@ -340,6 +301,80 @@ Reboot NetworkManager service
 sudo systectl restart NetworkManager.service
 ----
 
+=== (T480S) Network configuration 
+image::laptop-lenovo.png[]
+
+==== Network interfaces
+image::laptop-lenovo.png[]
+[%header,cols=4*]
+.Network interfaces for the workstation
+|====
+|Type|Network interface|Kernel module|Logical name
+|Intel BE200 Wi-Fi 7 (802.11.be)
+|Wifi
+|iwlwifi
+|wlan0
+
+|Intel I226-V
+|Wired
+|igc
+|enp129s0
+
+|====
+
+==== Set hostname
+image::laptop-lenovo.png[]
+
+```shell
+echo LenovoLegion > /etc/hostname
+sudo vim /etc/hosts             #edit with the lines below
+        127.0.0.1	localhost
+        ::1		    localhost
+        127.0.1.1	LenovoLegion.localdomain	LenovoLegion
+```
+
+=== (T480S) Network configuration 
+image::laptop.png[]
+
+==== Network interfaces
+image::laptop.png[]
+[%header,cols=4*]
+.Network interfaces for the workstation
+|====
+|Type|Network interface|Kernel module|Logical name
+|Intel 8265/8275 802.11AC
+|Wifi
+|iwlwifi
+|wlp61s0
+
+|Intel I219-LM Gigabit
+|Wired
+|e1000e
+|eno1
+
+|====
+
+==== Set hostname
+image::laptop.png[]
+
+```shell
+echo T480s > /etc/hostname
+sudo vim /etc/hosts             #edit with the lines below
+        127.0.0.1	localhost
+        ::1		    localhost
+        127.0.1.1	T480s.localdomain	T480s
+```
+
+=== Enable DHCP
+
+This assumes you have a router that can provide an IP address for you. I chose NetworkManager as it integrates well with GNOME.
+
+[source, bash]
+----
+sudo pacman -Syy networkmanager
+sudo systemctl enable NetworkManager.service
+----
+
 == Bootloader configuration
 I chose `systemd-bootctl` as my bootloader as it is extremely simple to configure, and I don't need the power of GRUB or the ability to "rice" my boot menu.
 Bootctl offers a simple list menu in text mode to pick the OS/kernel, and that's enough for me.
@@ -378,7 +413,7 @@ echo "options root=PARTUUID=$(blkid -s PARTUUID -o value /dev/nvme2n1p3) rw" >> 
 ----
 <.> `/dev/nvme2n1p3`` is your `/`` partition
 
-Verify by typing `cat /boot/loader/entries/arch.conf` that a new line got added with a proper UUID similar to what blkid outputs (the UUID must match that of the root partition). You can check quickly using `ls -l /dev/disk/by-partuuid`
+Verify by typing `cat /boot/loader/entries/arch.conf` that a new line got added with a proper UUID similar to what blkid outputs (the UUID must match that of the root partition). You can check quickly using `lsblk -o name,fstype,parttype,mountpoint,label,size,partuuid` or `ls -l /dev/disk/by-partuuid`.
 
 ==== (Laptop Lenovo Legion Pro 7) Install & configure systemd-bootctl
 image::laptop-lenovo.png[]
@@ -409,7 +444,7 @@ echo "options root=PARTUUID=$(blkid -s PARTUUID -o value /dev/nvme1n1p4) rw" >> 
 ----
 <.> `/dev/nvme1n1p4`` is your `/` partition
 
-Verify by typing `cat/boot/loader/entries/arch.conf` that a new line got added with a proper UUID similar to what blkid outputs (the UUID must match that of the root partition). You can check quickly using `lsblk -o name,fstype,parttype,mountpoint,label,size,uuid`
+Verify by typing `cat /boot/loader/entries/arch.conf` that a new line got added with a proper UUID similar to what blkid outputs (the UUID must match that of the root partition). You can check quickly using `lsblk -o name,fstype,parttype,mountpoint,label,size,partuuid` or `ls -l /dev/disk/by-partuuid`.
 
 ==== (Laptop T480S) Install & configure systemd-bootctl
 image::laptop.png[]
@@ -440,7 +475,7 @@ echo "options root=PARTUUID=$(blkid -s PARTUUID -o value /dev/nvme0n1p6) rw" >> 
 ----
 <.> `/dev/nvme0n1p6`` is your `/` partition
 
-Verify by typing `cat/boot/loader/entries/arch.conf` that a new line got added with a proper UUID similar to what blkid outputs (the UUID must match that of the root partition). You can check quickly using `lsblk -o name,fstype,parttype,mountpoint,label,size,uuid`
+Verify by typing `cat /boot/loader/entries/arch.conf` that a new line got added with a proper UUID similar to what blkid outputs (the UUID must match that of the root partition). You can check quickly using `lsblk -o name,fstype,parttype,mountpoint,label,size,partuuid` or `ls -l /dev/disk/by-partuuid`.
 
 === Enable enough time for kernel selection on the boot menu
 
