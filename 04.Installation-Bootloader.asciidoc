@@ -40,7 +40,7 @@ Don't worry, we will update the full list later.
 [source, bash]
 ----
 pacman -Sy archlinux-keyring #<.>
-pacstrap -K /mnt base base-devel dosfstools e2fsprogs pciutils usbutils linux linux-firmware neovim terminus-font which zsh fish
+pacstrap -K /mnt base base-devel dosfstools e2fsprogs pciutils usbutils linux linux-firmware neonvim terminus-font which zsh fish wget less
 ----
 <.> in the case some keys were changed after the iso was published.
 
@@ -51,7 +51,7 @@ pacstrap -K /mnt base base-devel dosfstools e2fsprogs pciutils usbutils linux li
 * `linux` : the standard kernel
 * `linux-firmware` : binary firmwares likely required by some of your
   hardware to run (wifi, graphic cards)
-* `neovim` : a text-editor.
+* `neonvim` : a text-editor.
   I kid you not.
 * `terminus-font` : larger console fonts to use on large resolution monitors
 * `which` : executable path locator
@@ -96,7 +96,7 @@ UIs.
 
 [source, bash]
 ----
-vim /etc/locale.gen     #<.>
+nvim /etc/locale.gen     #<.>
 locale-gen              #<.>
 ----
 <.> uncomment en_US.UTF-8 UTF-8 and fr_CH.UTF-8 UTF-8.
@@ -117,7 +117,7 @@ https://jlk.fjfi.cvut.cz/arch/manpages/man/locale.7.en
 
 [source, bash]
 ----
-vim /etc/locale.conf
+nvim /etc/locale.conf
 ----
 
 Update the file as follows :
@@ -171,7 +171,7 @@ hwclock --systohc
 
 WARNING: Do not try to display the content of `/etc/localtime`, it will mess
 with your command line.
-If that happens, run nvim and exit as a fix.
+If that happens, run nnvim and exit as a fix.
 
 == User management
 
@@ -187,7 +187,7 @@ passwd
 ----
 useradd -m -g users -G wheel,storage,power,input -s /bin/zsh jubi
 passwd jubi
-EDITOR=nvim visudo
+EDITOR=nnvim visudo
 ----
 
 * uncomment the line `%wheel ALL=(ALL) ALL`.
@@ -247,7 +247,7 @@ image::workstation.png[]
 [source, bash]
 ----
 echo blazinglyfast > /etc/hostname
-sudo vim /etc/hosts      
+sudo nvim /etc/hosts      
 ----
 
 ./etc/hosts
@@ -327,7 +327,7 @@ image::laptop-lenovo.png[]
 
 ```shell
 echo LenovoLegion > /etc/hostname
-sudo vim /etc/hosts             #edit with the lines below
+sudo nvim /etc/hosts             #edit with the lines below
         127.0.0.1	localhost
         ::1		    localhost
         127.0.1.1	LenovoLegion.localdomain	LenovoLegion
@@ -359,7 +359,7 @@ image::laptop.png[]
 
 ```shell
 echo T480s > /etc/hostname
-sudo vim /etc/hosts             #edit with the lines below
+sudo nvim /etc/hosts             #edit with the lines below
         127.0.0.1	localhost
         ::1		    localhost
         127.0.1.1	T480s.localdomain	T480s
@@ -395,7 +395,7 @@ sudo pacman -S amd-ucode
 ----
 bootctl install
 
-sudo vim /boot/loader/entries/arch.conf
+sudo nvim /boot/loader/entries/arch.conf
 ----
 
 ./boot/loader/entries/arch.conf
@@ -429,7 +429,7 @@ sudo pacman -S intel-ucode
 ----
 bootctl install
 
-sudo vim /boot/loader/entries/arch.conf
+sudo nvim /boot/loader/entries/arch.conf
 ----
 
 ./boot/loader/entries/arch.conf
@@ -460,7 +460,7 @@ sudo pacman -S intel-ucode
 ----
 bootctl install
 
-sudo vim /boot/loader/entries/arch.conf
+sudo nvim /boot/loader/entries/arch.conf
 ----
 
 ./boot/loader/entries/arch.conf
@@ -481,7 +481,7 @@ Verify by typing `cat /boot/loader/entries/arch.conf` that a new line got added 
 
 [source, bash]
 ----
-sudo vim /boot/loader/loader.conf
+sudo nvim /boot/loader/loader.conf
 ----
 * Uncomment the timeout line, and set it to 5
 
@@ -514,7 +514,7 @@ sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprl
 ==== Option 2 - Manual update
 [source, bash]
 ----
-sudo vim systemd-boot.hook
+sudo nvim systemd-boot.hook
 ----
 
 Update the file as follows:

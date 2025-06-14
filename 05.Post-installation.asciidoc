@@ -60,12 +60,13 @@ sudo chown jubi /data
 
 == Install nvidia drivers
 image::workstation.png[]
+image::laptop-lenovo.png[]
 
 [source, bash]
 ----
 sudo pacman -S linux-headers
 sudo pacman -S nvidia-open-dkms libglvnd nvidia-utils opencl-nvidia nvidia-settings egl-wayland
-sudo vim /etc/mkinitcpio.conf
+sudo nvim /etc/mkinitcpio.conf
 ----
 
 * Edit the MODULES line
@@ -77,7 +78,7 @@ MODULES=(nvidia nvidia_modeset nvidia_uvm nvidia_drm)
 
 [source, bash]
 ----
-sudo vim /boot/loader/entries/arch.conf
+sudo nvim /boot/loader/entries/arch.conf
 ----
 
 * Add to options line
@@ -100,6 +101,9 @@ sudo reboot
 [source, bash]
 ----
 sudo systemctl enable nvidia-persistenced.service
+sudo systemctl enable nvidia-suspend.service
+sudo systemctl enable nvidia-hibernate.service
+sudo systemctl enable nvidia-resume.service
 ----
 
 == Configure Linux LTS
@@ -117,7 +121,7 @@ sudo pacman -S linux-lts linux-lts-headers
 cd /boot/loader/entries
 sudo cp arch.conf arch-lts.conf
 
-sudo vim arch-lts.conf
+sudo nvim arch-lts.conf
 ----
 
 * Modify the file as follows, paying attention to the "-lts" suffixes
@@ -134,7 +138,7 @@ options root=PARTUUID=xxxxxxxxxxxx rw nvidia-drm.modeset=1 nvidia-drm.fbdev=1   
 [source, bash]
 ----
 cd ..                       #(goes to /boot/loader)
-sudo vim loader.conf        #this option will provide options at boottime
+sudo nvim loader.conf        #this option will provide options at boottime
 ----
 
 * Modify the file as follows :
@@ -154,21 +158,6 @@ sudo bootctl update
 sudo bootctl status
 ----
 
-== nVidia (DKMS option for Wayland)
-*Reference*: https://wiki.hyprland.org/Nvidia/
-
-[source, bash]
-----
-sudo pacman -S nvidia-dkms <1>
-----
-<1> Works both for nvidia and nvidia-lts
-
-[source, bash]
-----
-sudo systemctl enable nvidia-suspend.service
-sudo systemctl enable nvidia-hibernate.service
-sudo systemctl enable nvidia-resume.service
-----
 
 == Install and configure Git
 
@@ -221,7 +210,7 @@ Make sure that CombinedUpgrade, UpgradeMenu, NewsOnUpgrade are activated.
 Add SkipReview
 [source, bash]
 ----
-sudo vim /etc/paru.conf
+sudo nvim /etc/paru.conf
 ----
 
 === Configure Pacman
@@ -229,7 +218,7 @@ sudo vim /etc/paru.conf
 This enables colored output and parallel download.
 [source, bash]
 ----
-sudo vim /etc/pacman.conf
+sudo nvim /etc/pacman.conf
 #Uncomment the line Color
 #Uncomment the line ParallelDownloads = 5
 ----
@@ -328,7 +317,7 @@ sudo curl -L -O "https://raw.githubusercontent.com/Jubijub/arch-config/master/hy
 
 [source, bash]
 ----
-sudo vim /etc/pacman.d/hooks/mirrorupgrade.hook
+sudo nvim /etc/pacman.d/hooks/mirrorupgrade.hook
 ----
 
 * Edit the file so that it contains :
@@ -350,6 +339,8 @@ rm -f /etc/pacman.d/mirrorlist.pacnew"
 
 == Configure Cloudflare DNS
 
+*Reference*: https://developers.cloudflare.com/1.1.1.1/ip-addresses/
+
 [source, bash]
 ----
 paru -S openresolv dnsutils
@@ -367,7 +358,7 @@ sudo curl -L -O "https://raw.githubusercontent.com/Jubijub/arch-config/master/hy
 
 [source, bash]
 ----
-sudo vim /etc/resolvconf.conf
+sudo nvim /etc/resolvconf.conf
 ----
 
 * Edit name_servers line so that it contains
@@ -379,7 +370,7 @@ name_servers="1.1.1.1 1.0.0.1 2606:4700:4700::1111 2606:4700:4700::1001"
 
 [source, bash]
 ----
-sudo vim /etc/NetworkManager/conf.d/rc-manager.conf
+sudo nvim /etc/NetworkManager/conf.d/rc-manager.conf
 ----
 
 * Add to the file `/etc/NetworkManager/conf.d/rc-manager.conf`
@@ -434,12 +425,6 @@ See https://github.com/ryanoasis/nerd-fonts[Nerd fonts Github].
 Installing these fonts is the last thing required to have a fully functional
 Tide Fish prompt.
 
-WARNING: Make sure you use at least version 2.1 as it fixes a bug with
-monotype fonts
-
-Fonts are packaged individually, and usually follow the pattern ttf-<name of
-the nerd font>-nerd.
-
 [source, shell]
 ----
 paru -S ttf-jetbrains-mono-nerd
@@ -481,7 +466,7 @@ bat --list-themes
 Edit `~/.config/bat/config`
 [source, bash]
 ----
---theme="Catppuccin-mocha"
+--theme="Catppuccin Mocha"
 ----
 
 ==== Set bat as the fzf previewer
@@ -501,7 +486,7 @@ For Zsh :
 ----
 mkdir ~/.zfunc
 cd ~/.zfunc
-curl -L "https://raw.githubusercontent.com/ogham/exa/master/completions/zsh/_exa" -O
+curl -L "https://raw.githubusercontent.com/eza-community/eza/refs/heads/main/completions/zsh/_eza" -O
 ----
 
 For Fish :
@@ -510,7 +495,7 @@ For Fish :
 ----
 mkdir -p ~/.config/fish/completions
 cd ~/.config/fish/completions
-curl -L "https://raw.githubusercontent.com/ogham/exa/master/completions/fish/exa.fish" -O
+curl -L "https://raw.githubusercontent.com/eza-community/eza/refs/heads/main/completions/fish/eza.fish" -O
 ----
 
 Verify `.zshrc`
@@ -629,7 +614,7 @@ note : configuration is shown for information only.
 If you use my `.zshenv` and `.zshrc` files, all the plugins will be
 configured already.
 
-=== Catppuccin Machiato Theme
+=== Catppuccin Mocha Theme
 *Reference:* https://github.com/catppuccin/zsh-syntax-highlighting[Github
 Catppuccin zsh]
 
@@ -651,7 +636,7 @@ source ~/.zsh/catppuccin_mocha-zsh-syntax-highlighting.zsh
 === Install Zsh extensions
 [source, shell]
 ----
-paru -S zsh-completions zsh-autosuggestions zsh-fast-syntax-highlighting fzf zsh-theme-powerlevel10k
+paru -S zsh-completions zsh-autosuggestions zsh-fast-syntax-highlighting
 ----
 
 === Configure Syntax highlighting
