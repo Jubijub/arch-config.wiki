@@ -436,7 +436,7 @@ Since my `zsh` and `fish` config use those tools, installing them will fix the e
 pacman -S bat eza fd fzf ripgrep btop
 ----
 
-* `bat`` is a replacement of `cat` with syntax higlighting, line numbers, etc...
+* `bat` is a replacement of `cat` with syntax higlighting, line numbers, etc...
 * `eza` is a replacement of `ls` with better coloring, Git support, etc... (eza is a fork of exa which is no longer supported)
 * `fd` is an enhanced `find` with a simpler syntax.
 * `fzf` is a fuzzy search tool, to search with partial names.
@@ -454,10 +454,10 @@ bat cache --build
 bat --list-themes
 ----
 
-Edit `~/.config/bat/config`
+Create `~/.config/bat/config`
 [source, bash]
 ----
---theme="Catppuccin-mocha"
+--theme="Catppuccin Mocha"
 ----
 
 ==== Set bat as the fzf previewer
@@ -577,8 +577,8 @@ Edit `~/.config/starship.toml` to add a shell marker
 ----
 [shell]
 disabled = false
-fish_indicator = '[<U+F023A>](blue)' #Fish emoji
-zsh_indicator = '[<U+F0C36> <U+F0C21> <U+F0C00>](red)'
+fish_indicator = '[󰈺](blue)' #Fish emoji
+zsh_indicator = '[󰬡󰬚](red)'
 ----
 
 
@@ -602,11 +602,9 @@ configured already.
 
 [source, shell]
 ----
-cd ~/Downloads
-git clone https://github.com/catppuccin/zsh-syntax-highlighting.git
-cd zsh-syntax-highlighting/themes/
 mkdir ~/.zsh
-cp -v catppuccin_mocha-zsh-syntax-highlighting.zsh ~/.zsh/
+cd ~/.zsh
+curl -L "https://raw.githubusercontent.com/catppuccin/zsh-syntax-highlighting/refs/heads/main/themes/catppuccin_mocha-zsh-syntax-highlighting.zsh" -O
 ----
 
 Edit `.zshrc`
@@ -618,7 +616,7 @@ source ~/.zsh/catppuccin_mocha-zsh-syntax-highlighting.zsh
 === Install Zsh extensions
 [source, shell]
 ----
-paru -S zsh-completions zsh-autosuggestions zsh-fast-syntax-highlighting fzf zsh-theme-powerlevel10k
+paru -S zsh-completions zsh-autosuggestions zsh-fast-syntax-highlighting
 ----
 
 === Configure Syntax highlighting

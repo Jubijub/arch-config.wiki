@@ -11,14 +11,14 @@ Julien Chappuis <jubijub@gmail.com>
 The goal is to reach a fully working Hyprland (on Wayland) environment with
 graphical apps configured.
 
-== Install Hyprland (Workstation)
+== Barebone Hyprland installation(Workstation)
 image::workstation.png[]
 
-This provides a base install of Hyprland.
+This provides a base install of Hyprland, enough to be able to continue the configuration in a graphical environment.
 
 [source, bash]
 ----
-sudo paru -S hyprland-git hyprcursor libva libva-nvidia-driver sddm wayland-protocols xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
+sudo paru -S hyprland hyprcursor libva libva-nvidia-driver wayland-protocols xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
 ----
 
 * `hyprland`: latest devel version of Hyprland, usually the one that works best with nVidia cards
@@ -71,6 +71,8 @@ Name=Hyprland-wrapper #<1>
 Comment=An intelligent dynamic tiling Wayland compositor
 Exec=/home/jubi/.local/bin/hyprland-wrapper.sh #<2>
 Type=Application
+DesktopNames=Hyprland
+Keywords=tiling;wayland;compositor;
 ----
 <1> Change the name to disambiguate with the default Hyprland desktop entry
 <2> Point to the wrapper created above
@@ -88,7 +90,9 @@ env = __GLX_VENDOR_LIBRARY_NAME,nvidia
 env = WLR_NO_HARDWARE_CURSORS,1
 env = GDK_BACKEND,wayland,x11,*
 env = QT_QPA_PLATFORM,wayland;xcb
+env = ELECTRON_OZONE_PLATFORM_HINT,auto <.>
 ----
+<.> Prevents flickering for Electron apps
 
 === Configure Keyboard as US intl with Dead keys in X and GNOME
 Reference: https://askubuntu.com/a/1033461
@@ -97,7 +101,8 @@ Reference: https://askubuntu.com/a/1033461
 [source, shell]
 ----
 gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'us+intl')]"
-sudo localectl set-x11-keymap us us-acentos
+localectl set-x11-keymap us "" altgr-intl
+localectl set-keymap us-acentos
 ----
 
 In `~/.config/hypr/hyprland.conf`, ensure the following things are present : 
@@ -116,36 +121,71 @@ input {
 bind = $mainMod SHIFT, L, exec, hyprctl switchxkblayout mode-mode-75h next
 ----
 
-=== Lemurs (Login manager)
+=== ReGreet (Login manager)
 [source, bash]
 ----
-paru -S lemurs
+paru -S greetd-regreet cage
 ----
+
+* `greetd-regreet` is the login manager
+* `cage` is a lightweight wayland kiosk that can host greetd-regreet.
 
 Enable the service
 [source, bash]
 ----
-sudo systemctl enable lemurs.service
+sudo systemctl enable --now greetd
 ----
 
-Add the startup script
-[source, bash]
+Edit `greetd` config file `sudo nvim /etc/greetd/config.toml`
+[source, toml]
 ----
-sudo mkdir -p /etc/lemurs/wayland
-cd /etc/lemurs/wayland
-sudo cp ~/.local/bin/hyprland-wrapper.sh .
+[terminal]
+# The VT to run the greeter on. Can be "next", "current" or a number
+# designating the VT.
+vt = 1
+
+# The default session, also known as the greeter.
+[default_session]
+
+# `agreety` is the bundled agetty/login-lookalike. You can replace `/bin/sh`
+# with whatever you want started, such as `sway`.
+command = "cage -s -mlast -- regreet"
+
+# The user to run the command as. The privileges this user must have depends
+# on the greeter. A graphical greeter may for example require the user to be
+# in the `video` group.
+user = "greeter"
 ----
 
-== Hyprland utilities and core apps
+Edit `regreet` config file `sudo nvim /etc/greetd/regreet.toml`
+[source, toml]
+----
+[commands]
+reboot = [ "systemctl", "reboot" ]
+poweroff = [ "systemctl", "poweroff" ]
 
-WARNING: ensure $XDG_DATA_DIRS is set for your shell, or you will run into issues loading icons
+[GTK]
+# Whether to use the dark theme
+application_prefer_dark_theme = true
+----
 
-=== Install kitty
+== Terminal tools & Firefox
+
+=== Firefox
+==== Installation
 [source, shell]
 ----
-paru -S kitty
+paru -S firefox-developer-edition
 ----
 
+=== Ghostty
+==== Installation
+[source, shell]
+----
+paru -S ghostty
+----
+
+==== Configuration
 Download the config file (it's the vanilla file, except for the font, and disabling audio bell).
 
 [source, shell]
@@ -155,35 +195,70 @@ cd ~/.config/kitty
 curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprland_config/home/jubi/.config/kitty/kitty.conf" -O
 ----
 
-Set Catppuccin Machiato theme : 
+* **Font**: use `ghostty +list-fonts` to list the font, and pick the font-family (i.e. the first level name like `JetBrainsMono Nerd Font`)
+* **Theme** : use `ghostty +list-themes` to list all themes. Cattpuccin is built-in.
+
+
+Reload the configuration with kbd:[ctrl+shift+,]
+
+=== Zellij (tmux replacement)
+==== Installation
+
 [source, shell]
 ----
-kitty +kitten themes
+paru -S zellij
 ----
-Select the theme and choose the option M (modify the configuration).
 
+==== Shell integration (autostart)
+===== Fish
 
-==== Reference
-* https://jonasjacek.github.io/colors/[Terminal colors description]
-* https://github.com/dexpota/kitty-themes[List of Kitty themes]
-
-=== Waybar
+Add to `~/.config/fish/config.fish` within the `is_interactive` block.
 [source, shell]
 ----
-paru -S waybar network-manager-applet
+eval (zellij setup --generate-auto-start fish | string collect)
+----
+
+===== zsh
+Add to `~/.zshrc`: 
+[source, shell]
+----
+eval "$(zellij setup --generate-auto-start zsh)"
+----
+
+==== COnfiguration
+
+Check if the config file exists, if not : 
+[source, shell]
+----
+mkdir ~/.config/zellij
+zellij setup --dump-config > ~/.config/zellij/config.kdl
+----
+
+Edit the config : 
+[source, kdl]
+----
+ theme "catppuccin-macchiato"
+----
+
+== Hyprland utilities and core apps
+=== AGS-Hyprpanel
+
+**Reference**: https://hyprpanel.com
+
+[source, shell]
+----
+paru -S ags-hyprpanel-git swww
 ----
 
 Ensure `~/.config/hypr/hyprland.conf` contains this line : 
 [source, shell]
 ----
-exec-once=waybar & nm-applet --indicator
+exec-once = hyprpanel & nm-applet --indicator & hyprpaper
 ----
 
 ==== Bluetooth
 Use nm-applet in the systray
 
-==== Systray
-Use Waybar's `tray` https://github.com/Alexays/Waybar/wiki/Module:-Tray[module].
 
 === Browser (Google Chrome)
 [source, shell]
@@ -207,8 +282,8 @@ paru -S nautilus file-roller tumbler gvfs gvfs-nfs gvfs-smb
 
 [source, shell]
 ----
-paru -S rofi-lbonn-wayland
-mkdir -p ~/.config/rofi
+paru -S rofi-wayland
+mkdir -p ~/.config/rofi/themes
 ----
 
 Edit the config file `~/.config/rofi/config.rasi` or download `https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprland_config/home/jubi/.config/rofi/config.rasi`
@@ -217,17 +292,16 @@ Edit the config file `~/.config/rofi/config.rasi` or download `https://raw.githu
 ----
 configuration{
     modi: "run,drun,window";
-    icon-theme: "Papirus-Dark";
     show-icons: true;
-    terminal: "kitty";
+    terminal: "ghostty";
     drun-display-format: "{icon} {name}";
     location: 0;
     disable-history: false;
     hide-scrollbar: true;
-    display-drun: "   Apps ";
-    display-run: "   Run ";
+    display-drun: " <U+F517>  Apps ";
+    display-run: " <U+F135>  Run ";
     display-window: " 﩯  Window";
-    display-Network: " 󰤨  Network";
+    display-Network: " <U+F0928>  Network";
     sidebar-mode: true;
 }
 ----
@@ -240,30 +314,17 @@ Download the theme :
 ----
 mkdir ~/.config/rofi/themes
 cd ~/.config/rofi/themes
-$curl -L "https://raw.githubusercontent.com/catppuccin/rofi/main/basic/.local/share/rofi/themes/catppuccin-mocha.rasi" -O
+$ curl -L "https://raw.githubusercontent.com/catppuccin/rofi/refs/heads/main/catppuccin-default.rasi" -O <1>
+$ curl -L "https://raw.githubusercontent.com/catppuccin/rofi/refs/heads/main/themes/catppuccin-mocha.rasi" -O <2>
 ----
+<1> Download the base theme file
+<2> Download the specific flavour colors
 
 Verify the content of `~/.config/rofi/config.rasi` (towards the end of the file)
 
 [source, shell]
 ----
-@theme "catppuccin-mocha"
-----
-
-=== Notifications (Dunst)
-[source, shell]
-----
-paru -S dunst
-----
-
-==== Catppuccin theme
-
-Paste the content of your preferred Catppuccin flavour into `dunstrc` : https://github.com/catppuccin/dunst/tree/main/src
-
-[source, shell]
-----
-mkdir -p ~/.config/dunst/
-nvim ~/.config/dunst/dunstrc
+@theme "catppuccin-default"
 ----
 
 == Hyprland troubleshooting
@@ -297,65 +358,6 @@ gtk-theme-name=Catppuccin-Dark
 ...
 gtk-application-prefer-dark-theme=1
 ----
-
-=== GTK Papirus + Catppuccin-Papirus Icons
-
-* *Source* :
-  https://github.com/catppuccin/papirus-folders[Papirus-folders Catppuccin theme]
-* *Reference* : 
-  https://unix.stackexchange.com/questions/404955/is-there-a-home-directory-location-for-overriding-icons[How to override theme icons]
-
-[source, shell]
-----
-paru -S hicolor-icon-theme papirus-icon-theme papirus-folders-catppuccin-git #<.>
-----
-<.> hicolor is installed to max compatibility as some apps have hardcoded hicolor icons
-
-Verify `~/.config/gtk-3.0/settings.ini` and `~/.config/gtk-4.0/settings.ini`
-
-[source, ini]
-----
-[Settings]
-...
-gtk-icon-theme-name=Papirus-Dark
-...
-----
-Choose the folder color : 
-
-[source, shell]
-----
-papirus-folders -l
-papirus-folders -C cat-macchiato-lavender
-----
-
-=== QT Catppuccin theme
-
-==== QT Cattpuccin
-
-[source, shell]
-----
-cd ~/Downloads
-git clone https://github.com/catppuccin/qt5ct.git
-cd qt5ct/themes
-cp Catppuccin-Mocha.conf ~/.config/qt5ct/colors
-----
-
-Set the theme manually by running `qt5ct` > Appearance > Palette: Color scheme
-
-==== Qvantum
-[source, shell]
-----
-paru -S qvantum
-cd ~/Downloads
-git clone https://github.com/catppuccin/Kvantum.git
-----
-
-* Open Qvantum manager
-* Pick the Catppuccin flavour you like and install the theme
-* Open qt5ct
-* Pick Kvantum dark
-* Confirm Catppuccin-Mocha as the color palette
-
 
 == Install optional apps
 [source, shell]
