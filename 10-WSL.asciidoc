@@ -13,129 +13,14 @@ This section contains any WSL specific configuration.
 I use Arch within WSL as well.
 
 == GPG / SSH with Yubikey
-The goal is to use Windows executable and to pass through any request to
-them.
 
-*Reference:* https://www.richard-slater.co.uk/tech-blog/gpg-ssh-with-wsl/
+=== WSL
+TODO: document this better
 
-=== On windows
-==== Stop and disable built in agent
+You need to recompile the WSL kernel with support for the Yubikey, and use `usb-pid` to enable the key in WSL using USB-passthrough.
 
-[source, powershell]
-----
-Stop-Service -Name ssh-agent
-Set-Service -Name ssh-agent -StartupType Disabled
-----
-
-==== Install GnuPG for windows
-[source, powershell]
-----
-winget install GnuPG.GnuPG
-----
-
-==== Update gpg-agent.conf
-
-Open `%APPDATA%/gnupg`
-
-Add the following, making sure that lines ends with `LF` and not `CRLF`.
-
-[source, powershell]
-----
-enable-ssh-support
-enable-putty-support
-enable-win32-openssh-support
-----
-
-==== Update gpg.conf
-
-Open `%APPDATA%/gnupg`
-
-Add the following, making sure that lines ends with `LF` and not `CRLF`.
-
-[source, powershell]
-----
-use-agent
-----
-
-==== Find the GPG keygrip
-
-Take the one of the `[A]` key.
-
-[source, powershell]
-----
-gpg --list-secret-keys --with-keygrip
-----
-
-==== Configure the SSH_AUTH_SOCK environment variable on Windows
-
-[source, powershell]
-----
-[Environment]::SetEnvironmentVariable("SSH_AUTH_SOCK", "\\.\pipe\openssh-ssh-agent", [System.EnvironmentVariableTarget]::User)
-----
-
-==== Update Powershell startup profile to start the gpg agent
-
-Create the profile file if it doesn't exist.
-
-[source, powershell]
-----
-if (!(Test-Path -Path $PROFILE)) {
-  New-Item -ItemType File -Path $PROFILE -Force
-}
-----
-
-This should create a file accessible via `$PROFILE` here :
-`$HOME\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1`
-
-Edit this file : `notepad $Profile`
-[source, powershell]
-----
-gpg-connect-agent /bye
-----
-
-==== Retrieve the public SSH key
-[source, powershell]
-----
-ssh-add -L
-----
-
-=== In WSL
-==== Link Windows binaries to WSL
-
-[source, shell]
-----
-sudo mkdir -p /usr/local/bin
-sudo ln -s /mnt/c/Program\ Files\ \(x86\)/GnuPG/bin/gpg.exe /usr/local/bin/gpg
-sudo ln -s /mnt/c/windows/system32/openssh/ssh.exe /usr/local/bin/ssh
-sudo ln -s /mnt/c/windows/system32/openssh/ssh-add.exe /usr/local/bin/ssh-add
-sudo ln -s /mnt/c/windows/system32/openssh/scp.exe /usr/local/bin/scp
-----
-
-==== Configure Git
-[source, shell]
-----
-git config --global user.signingkey [YOUR KEY ID]
-git config --global commit.gpgsign true
-----
-
-==== Test with a dummy repository
-[source, shell]
-----
-git clone git@github.com:Jubijub/dummy.git
-----
-
-=== Troubleshooting
-[source, shell]
-----
-ssh-add -L
-gpg --card-status
-gpg-connect-agent "scd serialno" "learn --force" /bye
-----
-
-=== If you need to modify the keys (eg: expiration)
-
-https://github.com/Jubijub/arch-config/wiki/8-PGP-SSH-Config#rebuild-the-gpg--ssh-enviornment
-
+* FIDO2 + WSL (requires USBPID : https://learn.microsoft.com/en-us/windows/wsl/connect-usb) : https://lgug2z.com/articles/yubikey-passthrough-on-wsl2-with-full-fido2-support/
+* good scripts for USBPID : https://gist.github.com/buswedg/270e7594a68ff99f2af659a97661eb5e
 
 == Webcam support (for OpenCV)
 

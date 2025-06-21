@@ -408,6 +408,33 @@ dig -6 www.google.com
 #Verify which server is used (look for line :: SERVER 2606:4700:4700::1111 )
 ----
 
+== Lenovo Legion specific drivers
+image::laptop-lenovo.png[]
+
+=== Lenovo Legion Linux
+
+[source, bash]
+----
+paru -S lenovolegionlinux-dkms-git
+----
+
+=== supergfxd
+
+[source, bash]
+----
+paru -S supergfxctl
+sudo systemctl enable supergfxd.service
+sudo systemctl start supergfxd.service
+----
+
+== TLP / TLPUI
+[source, bash]
+----
+paru -S tlp tlpui
+sudo systemctl enable --now tlp.service
+----
+
+
 == Install fonts
 
 === Install base ttf fonts

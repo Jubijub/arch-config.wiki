@@ -23,7 +23,7 @@ drive.
 
 My approach is to use the mirrorlist service to fetch a fresh list of
 mirrors, relevant for my location.
-Replace GB and FR by the country codes relevant to you.
+Replace CH and FR by the country codes relevant to you.
 
 [source, bash]
 ----
@@ -57,6 +57,8 @@ pacstrap -K /mnt base base-devel dosfstools e2fsprogs pciutils usbutils linux li
 * `which` : executable path locator
 * `zsh` : the Zsh shell
 * `fish` : the Fish shell
+* `wget` : for the odd script that doesn' t use curl
+* `less` : to have pagination on long commands
 
 Why so many things ? In order to cater for container installs (that aim to
 be lightweight), Arch
@@ -86,7 +88,7 @@ arch-chroot /mnt
 
 == Setup locales & keymaps
 
-Living in Switzerland (CH), I set my locale to fr_CH, except for language
+Living in Switzerland (CH), I set my locale to fr_CH, except for display language
 where I take en_US.
 This is a die hard habit from the days where localisation was terrible in
 anything else than en_US, and also because English is a concise language for
@@ -187,7 +189,7 @@ passwd
 ----
 useradd -m -g users -G wheel,storage,power,input -s /bin/zsh jubi
 passwd jubi
-EDITOR=nnvim visudo
+EDITOR=nvim visudo
 ----
 
 * uncomment the line `%wheel ALL=(ALL) ALL`.

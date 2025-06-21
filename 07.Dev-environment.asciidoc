@@ -41,106 +41,35 @@ paru -S jdk-openjdk
 paru -S python python-pip
 ----
 
-=== Pyenv
+=== uv
 
-==== Install Pyenv
+==== Install uv
 [source, shell]
 ----
-paru -S pyenv
+paru -S uv
 ----
 
 ==== Configure Zsh
-Add to `.zshenv`
+Run once
 [source, bash]
 ----
-##Add to $PATH
-> $HOME/.pyenv
-
-export PYENV_ROOT="$HOME/.pyenv"
-----
-Add to `.zshrc`
-[source, bash]
-----
-eval "$(pyenv init -)"
+echo 'eval "$(uv generate-shell-completion bash)"' >> ~/.bashrc
+echo 'eval "$(uvx generate-shell-completion bash)"' >> ~/.bashrc
 ----
 
 ==== Configure Fish
-Add to `config.fish`
+Run once
 [source, bash]
 ----
-fish_add_path $HOME/.pyenv
-##Pyenv
-set -Ux PYENV_ROOT $HOME/.pyenv
-pyenv init - | source
+echo 'uv generate-shell-completion fish | source' >> ~/.config/fish/completions/uv.fish
+echo 'uvx generate-shell-completion fish | source' >> ~/.config/fish/completions/uvx.fish
 ----
 
 ==== Install a recent Python version
 [source, shell]
 ----
-pyenv install 3.11
-pyenv global 3.11
-----
-
-=== Poetry
-IMPORTANT: Make sure Pyenv has been installed before, and that the desired
-environment is sourced.
-
-==== Install Poetry
-[source, shell]
-----
-cd ~/Downloads
-curl -sSL https://install.python-poetry.org | python3 - <1>
-----
-<1> this python3 should be the pyenv one.
-
-==== Configure Zsh
-Install the Zsh completions:
-
-[source, shell]
-----
-mkdir ~/.zfunc
-poetry completions zsh > ~/.zfunc/_poetry
-----
-Add to .zshrc, before the `autoload -Uz compinit && compinit` line
-
-[source, bash]
-----
-##Add before the autoload -Uz compinit && compinit line
-fpath+=~/.zfunc
-----
-
-===== Install zsh-poetry
-Automatically active the virtual env when CDing into a Poetry project
-[source, shell]
-----
-mkdir -p ~/.local/share/zsh-poetry
-cd ~/.local/share/zsh-poetry
-curl -L git.io/Jinm5 > poetry.zsh
-----
-Add to .zshrc
-[source, bash]
-----
-source ~/.local/share/zsh-poetry/poetry.zsh
-----
-
-==== Configure Fish
-Install the Fish completions
-[source, shell]
-----
-poetry completions fish > ~/.config/fish/completions/poetry.fish
-----
-
-===== Install fish-poetry
-Automatically active the virtual env when CDing into a Poetry project
-[source, shell]
-----
-fisher install 'ryoppippi/fish-poetry'
-----
-
-==== Configure Poetry
-[source, shell]
-----
-poetry config virtualenvs.in-project true
+uv python list
+uv python install <python_version>
 ----
 
 === Anaconda
