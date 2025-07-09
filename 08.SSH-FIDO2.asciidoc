@@ -73,6 +73,7 @@ WARNING: don't set any passphrase, press kbd:[enter] both times.
 [source, bash]
 ----
 ykman info <1>
+mkdir ~/.ssh
 cd ~/.ssh <2>
 ssh-keygen -K
 mv id_ed25519_sk_rk id_ed25519_sk-XXX <3>
@@ -115,7 +116,7 @@ At the end, this file should contain one entry per Yubikey in your possession.
 IMPORTANT: see the explanation above, as git can only use one `user.signingkey` at a time, we will use a script to dynamically copy the right key into the `~/.ssh/id_ed25519_sk`
 
 ==== Create a udev rule
-Create the file `/etc/udev/rules.d/99-yubikey.rules`
+Create the file `/etc/udev/rules.d/99-yubikey-renaming.rules`
 [source, bash]
 ----
 SUBSYSTEM=="usb", ATTR{idVendor}=="1050", ATTR{idProduct}=="0407", ACTION=="add", RUN+="/home/jubi/scripts/yubikey.sh"

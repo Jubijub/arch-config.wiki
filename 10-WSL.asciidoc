@@ -12,19 +12,299 @@ Julien Chappuis <jubijub@gmail.com>
 This section contains any WSL specific configuration.
 I use Arch within WSL as well.
 
+https://gist.github.com/buswedg/270e7594a68ff99f2af659a97661eb5e : authorize Yubikey access in WSL
+
+== Install arch
+
+*Reference*: https://wiki.archlinux.org/title/Install_Arch_Linux_on_WSL
+
+[source, powershell]
+----
+wsl --update
+wsl --install archlinux
+----
+
+You will end up with a minimal Archlinux, logged as root.
+
+[source, shell]
+.In Archlinux
+----
+pacman -S sudo neovim fish zsh sudo
+----
+
+=== User management
+==== Set a root password
+[source, shell]
+.In Archlinux
+----
+passwd
+----
+
+==== Configure a normal non-root user
+[source, shell]
+.In Archlinux
+----
+useradd -m -g users -G wheel,storage,power,input -s /bin/zsh jubi
+passwd jubi
+EDITOR=nnvim visudo
+----
+
+Uncomment the line %wheel ALL=(ALL) ALL. Use Esc /%wheel Enter to find it.
+
+[source, powershell]
+.In Powershell
+----
+wsl --manage archlinux --set-default-user <username>
+----
+
 == GPG / SSH with Yubikey
+**Reference**: https://gist.github.com/buswedg/270e7594a68ff99f2af659a97661eb5e
 
-=== WSL
-TODO: document this better
+NOTE: from recent WSL version onwards (tested with WSL 2.5.9.0 with kernel  6.6.87.2-1), there is no need to compile a custom kernel as the base kernel contains `HID` and `HIDRAW` modules.
 
-You need to recompile the WSL kernel with support for the Yubikey, and use `usb-pid` to enable the key in WSL using USB-passthrough.
+=== On windows
 
-* FIDO2 + WSL (requires USBPID : https://learn.microsoft.com/en-us/windows/wsl/connect-usb) : https://lgug2z.com/articles/yubikey-passthrough-on-wsl2-with-full-fido2-support/
-* good scripts for USBPID : https://gist.github.com/buswedg/270e7594a68ff99f2af659a97661eb5e
+==== Create the USBIPD detection script
+This script runs USBIPD, detect which USB device is the Yubikey, and "attaches" it to ArchLinux in WSL.
+
+Create the script `G:\My Drive\Documents\PowerShell\YubiKeyAttachToWSL.ps1` (whichever path works, this one is on my Google drive).
+
+[source, powershell]
+----
+$yubiKeyBusId = (usbipd list | Select-String "xxxx:xxxx" | ForEach-Object { $_.Line.Split()[0] })
+
+if ($yubiKeyBusId) {
+    usbipd attach --wsl --busid $yubiKeyBusId
+    Write-Host "YubiKey attached to WSL with busid $yubiKeyBusId."
+} else {
+    Write-Host "YubiKey not found."
+}
+----
+
+==== Trigger the script at login / on key insertion
+===== Create the task
+
+* Unplug / replug the YubiKey
+* Open the Event Viewer in Windows
+* In menu:Event Viewer (Local)[Windows Logs > System], you should see Information level logs for `WudfUsbccidDrv` with an event ID 104 (also 105).
+* Create a task via menu:Right click[Attach Task To This Event...].
+** Name: Any name you want
+** When an Event is Logged : keep default values
+*** Log: System
+*** Source: WudfUsbccidDrv
+*** Event ID: 104
+** Action: Start a program
+*** Program/script: `powershell.exe`
+*** Add arguments (optional) :  -ExecutionPolicy Bypass -File "G:\My Drive\Documents\PowerShell\YubiKeyAttachToWSL.ps1"
+** Click on `Open the property file dialog for this task when finished`
+
+Edit the task as follows : 
+* Triggers
+** Edit the existing trigger, and add 
+*** Delay task for: `5 seconds`
+** Add a new triger `At logon`
+*** Specific user: <the current user>
+*** Delay task for: `5 seconds`
+* Settings
+** Enable the following settings
+*** ALlow task to be run on demand
+*** Run task as soon as possible after a scheduled start is missed
+*** Stop the task if it runs longer than `30 seconds`
+*** If the running task does not end when requested, force it to stop
+
+Still on Windows, Open the `Task scheduler` : 
+* Open menu:Task Scheduler(local)[Task Scheduler Library > Event Viewer Tasks]
+* You should see your newly created task there
+
+===== Test the task manually
+* You can run it manually first:
+** After 5sec, You should see a shell window popping briefly
+** On the history of the task in the Task manager, you should see a `Task completed` event following a event  `110 - Task triggered by user`
+
+===== Test the task automatically
+* Unplug the key and reinsert it
+** After 5sec, You should see a shell window popping briefly
+** On the history of the task in the Task manager, you should see a `Task completed` event following a event  `108 - Task triggered on event`
+
+=== In WSL
+
+==== Test that the key is visible as a USB device
+
+[source, shell]
+----
+paru -S usbutils <1>
+lsusb
+----
+<1> provides `lsusb`
+
+You should see something like
+
+[source, shell]
+----
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 001 Device 008: ID 1050:0407 Yubico.com Yubikey 4/5 OTP+U2F+CCID
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+----
+
+==== Create UDEV rule
+===== Rule for authorizing access for non-root users
+
+WARNING: the 'non-root' rule has to have a name that comes before `73-seat-late.rules.in`.
+
+[source, shell]
+.Create /etc/udev/rules.d/72-yubikey-non-root.rules
+----
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", MODE="0666", TAG+="uaccess", ATTRS{idVendor}=="1050", ATTRS{idProduct}=="0407" #<.>
+----
+<.> The rule should NOT add the device to the group `plugdev`, it uses correctly the `udev` `uaccess` tag instead, alongside the right mode.
+
+===== Debugging the rules
+* Start by unpluging and replugging the key, then wait 10 sec.
+* Confirm that the key is visible as a USB device with `lsusb`
+* launch `ykman info`: if all worked it should output information about the Yubikey
+
+If you get `ERROR: No YubiKey detected!`, something is wrong
+
+====== Verify if the device is reachable by non-root users
+Execute `FIDO_DEBUG=1 fido2-token -L`.
+
+[source, shell]
+.Expected output
+----
+run_manifest: found 1 hid device
+run_manifest: found 0 nfc devices
+----
+
+[source, shell]
+.Key being only accessible to root
+----
+fido_hid_unix_open: open /dev/hidraw0: Permission denied
+fido_hid_unix_open: open /dev/hidraw1: Permission denied
+----
+
+====== Consult the udev logs
+`sudo journalctl -f -u systemd-udevd` : there should be no errors.
+
+
+====== Common issues
+`Jun 21 16:40:20 BlazinglyFast (udev-worker)[1130]: 1-1: Process '/home/jubi/scripts/yubikey.sh' failed with exit code 1.` : the script is not executable.
+
+NOTE: From this point you can follow the `08.SSH-FIDO2` doc on how to use the FIDO keys themselves.
+
 
 == Webcam support (for OpenCV)
 
-=== Recompile WSL kernel for USB webcam support
+=== Configure webcam passthrough
+
+==== Windows: Install usbipd
+This tool allows to share a USB device with WSL.
+
+[source, powershell]
+----
+winget install usbipd
+----
+
+==== Windows: List the USB devices
+
+[source, powershell]
+----
+usbipd list
+----
+
+==== Windows: bind the specific USB device
+Identify your webcam, and take note of the BUSID
+
+You can do so directly with :
+[source, powershell]
+----
+$logitechId = usbipd list | Where-Object { $_ -match "HD Pro Webcam C920" } | ForEach-Object { ($_ -split '\s+')[0] }
+----
+
+Bind the device to WSL :
+
+[source, powershell]
+----
+usbipd bind -b $logitechId
+----
+
+[source, powershell]
+----
+usbipd attach -w -b $logitechId
+----
+
+=== Configure WSL
+==== WSL2: allow access to the webcam
+
+[source, shell]
+----
+lsusb <.>
+----
+<.> should show the webcam in the list
+
+[source, shell]
+----
+sudo chmod 777 /dev/video*
+----
+
+
+==== WSL2: Configure X11 socket
+
+* *Alternative, possibly cleaner approach:*
+  https://github.com/microsoft/WSL/issues/6999#issuecomment-2303010704
+* *Context* : https://github.com/microsoft/wslg/issues/1156
+
+The workaround is to use tmfiles service to re-create the symlink to
+/mnt/wslg/.X11-unix
+
+[source, shell]
+----
+sudo nvim /etc/tmpfiles.d/wslg.conf
+----
+
+Add the following content :
+
+[source, shell]
+----
+#  This file is part of the debianisation of systemd.
+#
+#  systemd is free software; you can redistribute it and/or modify it
+#  under the terms of the GNU General Public License as published by
+#  the Free Software Foundation; either version 2 of the License, or
+#  (at your option) any later version.
+
+# See tmpfiles.d(5) for details
+
+# Type Path           Mode UID  GID  Age Argument
+L+     /tmp/.X11-unix -    -    -    -   /mnt/wslg/.X11-unix
+----
+
+==== Windows: restart WSL
+[source, shell]
+----
+wsl --shutdown
+----
+
+
+==== Test the setup
+
+[source, shell]
+----
+paru -S v4l-utils guvcview xorg-xeyes
+----
+
+[source, shell]
+----
+xeyes & <.>
+----
+<.> should open a Windows window showing a pair of eyes that follow the
+cursor
+
+[source, shell]
+----
+sudo guvcview
+----
+
+== How to recompile WSL kernel
 
 *Reference:*
 * https://github.com/PINTO0309/wsl2_linux_kernel_usbcam_enable_conf
@@ -36,12 +316,19 @@ You need to recompile the WSL kernel with support for the Yubikey, and use `usb-
 uname -r -v
 ----
 
+* Open `C:\Users\<your_user>\.wslconfig`
+* Comment the line starting with `kernel=<path to custom kernel>` if there is one
+** If there was one, restart WSL, restart Arch and repeat `uname -r -v` to see which standard kernel version your WSL is using.
+
+
 ==== Windows: Update and shutdown WSL
 [source, powershell]
 ----
 wsl --update
 wsl --shutdown
 ----
+
+Restart WSL.
 
 ==== WSL: install the kernel building pre-requisites
 [source, shell]
@@ -160,113 +447,3 @@ will show
 5.15.153.1-microsoft-standard-WSL2+ <.>
 ----
 <.> There is a `+` at this end
-
-=== Configure webcam passthrough
-
-==== Windows: Install usbipd
-This tool allows to share a USB device with WSL.
-
-[source, powershell]
-----
-winget install usbipd
-----
-
-==== Windows: List the USB devices
-
-[source, powershell]
-----
-usbipd list
-----
-
-==== Windows: bind the specific USB device
-Identify your webcam, and take note of the BUSID
-
-You can do so directly with :
-[source, powershell]
-----
-$busId = usbipd list | Where-Object { $_ -match "HD Pro Webcam C920" } | ForEach-Object { ($_ -split '\s+')[0] }
-----
-
-Bind the device to WSL :
-
-[source, powershell]
-----
-usbipd bind -b $busId
-----
-
-[source, powershell]
-----
-usbipd attach -w -b $busId
-----
-
-=== Configure WSL
-==== WSL2: allow access to the webcam
-
-[source, shell]
-----
-lsusb <.>
-----
-<.> should show the webcam in the list
-
-[source, shell]
-----
-sudo chmod 777 /dev/video*
-----
-
-
-==== WSL2: Configure X11 socket
-
-* *Alternative, possibly cleaner approach:*
-  https://github.com/microsoft/WSL/issues/6999#issuecomment-2303010704
-* *Context* : https://github.com/microsoft/wslg/issues/1156
-
-The workaround is to use tmfiles service to re-create the symlink to
-/mnt/wslg/.X11-unix
-
-[source, shell]
-----
-sudo nvim /etc/tmpfiles.d/wslg.conf
-----
-
-Add the following content :
-
-[source, shell]
-----
-#  This file is part of the debianisation of systemd.
-#
-#  systemd is free software; you can redistribute it and/or modify it
-#  under the terms of the GNU General Public License as published by
-#  the Free Software Foundation; either version 2 of the License, or
-#  (at your option) any later version.
-
-# See tmpfiles.d(5) for details
-
-# Type Path           Mode UID  GID  Age Argument
-L+     /tmp/.X11-unix -    -    -    -   /mnt/wslg/.X11-unix
-----
-
-==== Windows: restart WSL
-[source, shell]
-----
-wsl --shutdown
-----
-
-
-==== Test the setup
-
-[source, shell]
-----
-paru -S v4l-utils guvcview xorg-xeyes
-----
-
-[source, shell]
-----
-xeyes & <.>
-----
-<.> should open a Windows window showing a pair of eyes that follow the
-cursor
-
-[source, shell]
-----
-sudo guvcview
-----
