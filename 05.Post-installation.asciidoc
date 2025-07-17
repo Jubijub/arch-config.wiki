@@ -434,6 +434,34 @@ paru -S tlp tlpui
 sudo systemctl enable --now tlp.service
 ----
 
+=== Configure TLP
+Edit /etc/tlp.conf
+
+Battery for Lenovo (non Thinkpad)
+*Reference* : https://linrunner.de/tlp/settings/bc-vendors.html#lenovo-non-thinkpad-series
+[source, bash]
+----
+START_CHARGE_THRESH_BAT0=0  # dummy value
+STOP_CHARGE_THRESH_BAT0=1
+----
+
+Restart the tlp.service `sudo systemctl restart tlp.service` , and `tlp-stats -b` to output something like
+
+[source, bash]
+----
+--- TLP 1.8.0 --------------------------------------------
+
++++ Battery Care
+Plugin: lenovo
+Supported features: charge threshold
+Driver usage:
+* vendor (ideapad_laptop) = active (charge threshold)
+Parameter value range:
+* STOP_CHARGE_THRESH_BAT0: 0(off), 1(on) -- battery conservation mode
+
+/sys/bus/platform/drivers/ideapad_acpi/VPC2004:00/conservation_mode = 1 (on) <.>
+----
+<.> Note the 1 (on)
 
 == Install fonts
 
