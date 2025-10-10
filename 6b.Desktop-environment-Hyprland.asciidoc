@@ -121,14 +121,12 @@ input {
 bind = $mainMod SHIFT, L, exec, hyprctl switchxkblayout mode-mode-75h next
 ----
 
-=== ReGreet (Login manager)
+=== ReGreet + Cage (Login manager)
 [source, bash]
 ----
 paru -S greetd-regreet cage
 ----
 
-* `greetd-regreet` is the login manager
-* `cage` is a lightweight wayland kiosk that can host greetd-regreet.
 
 Enable the service
 [source, bash]
