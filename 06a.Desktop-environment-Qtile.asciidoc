@@ -72,14 +72,16 @@ This will provide the needed configuration for all the tools listed below.
 
 == Install useful command line tools
 
-Since my `zsh` and `fish` config use those tools, installing them will fix the errors about those tools missing.
+Since my `zsh` and `fish` config use those tools, installing them will fix
+the errors about those tools missing.
 
 [source, shell]
 ----
 pacman -S bat exa fd fzf
 ----
 
-* `bat`` is a replacement of `cat` with syntax higlighting, line numbers, etc...
+* `bat`` is a replacement of `cat` with syntax higlighting, line numbers,
+  etc...
 * `exa` is a replacement of `ls` with better coloring, Git support, etc...
 * `fd` is an enhanced `find` with a simpler syntax.
 * `fzf` is a fuzzy search tool, to search with partial names.
@@ -116,7 +118,7 @@ export FZF_DEFAULT_OPTS="--height 20% --border --preview 'bat --style=numbers --
 === Configure Exa
 
 ==== Install completion files
-For Zsh : 
+For Zsh :
 
 [source, bash]
 ----
@@ -124,7 +126,7 @@ cd ~/.zfunc
 curl -L "https://raw.githubusercontent.com/ogham/exa/master/completions/zsh/_exa" -O
 ----
 
-For Fish : 
+For Fish :
 
 [source, bash]
 ----
@@ -222,7 +224,7 @@ ln -sf "/usr/share/themes/Catppuccin-Macchiato-Standard-Blue-Dark/gtk-4.0/gtk.cs
 ln -sf "/usr/share/themes/Catppuccin-Macchiato-Standard-Blue-Dark/gtk-4.0/gtk-dark.css" "${HOME}/.config/gtk-4.0/gtk-dark.css"
 ----
 
-Verify the GTK3 / GT4 configurations : 
+Verify the GTK3 / GT4 configurations :
 
 `~/.config/gtk-3.0/settings.ini` and `~/.config/gtk-4.0/settings.ini`
 [source, ini]
@@ -279,10 +281,11 @@ gsettings set org.gnome.desktop.interface cursor-size 24
 
 ==== GTK Cattppuccin Papirus Icons
 
-* *Source* :
-  https://github.com/catppuccin/papirus-folders[Papirus-folders Catppuccin theme]
-* *Reference* : 
-  https://unix.stackexchange.com/questions/404955/is-there-a-home-directory-location-for-overriding-icons[How to override theme icons]
+* *Source* : https://github.com/catppuccin/papirus-folders[Papirus-folders
+  Catppuccin theme]
+* *Reference* :
+  https://unix.stackexchange.com/questions/404955/is-there-a-home-directory-location-for-overriding-icons[How
+  to override theme icons]
 
 [source, shell]
 ----
@@ -298,7 +301,7 @@ Verify `~/.config/gtk-3.0/settings.ini` and `~/.config/gtk-4.0/settings.ini`
 gtk-icon-theme-name=Papirus-Dark
 ...
 ----
-Choose the folder color : 
+Choose the folder color :
 
 [source, shell]
 ----
@@ -367,7 +370,8 @@ paru -S google-chrome-beta
 
 
 == Configure Fish
-I use Fish as my main shell for its amazing completions, and build in features (suggestions, etc...).
+I use Fish as my main shell for its amazing completions, and build in
+features (suggestions, etc...).
 
 === Install Fisher plugin manager
 
@@ -429,7 +433,8 @@ If you use my `.zshenv` and `.zshrc` files, all the plugins will be
 configured already.
 
 === Catppuccin Machiato Theme
-*Reference:* https://github.com/catppuccin/zsh-syntax-highlighting[Github Catppuccin zsh]
+*Reference:* https://github.com/catppuccin/zsh-syntax-highlighting[Github
+Catppuccin zsh]
 
 [source, shell]
 ----
@@ -550,9 +555,12 @@ makepkg #no -si
 sudo paru -U ttf-ms-win11-TAB-FOR-COMPLETION.pkg.tar.zst
 ----
 
-WARNING: DO NOT do `makepkg -si` or it will install all the font packages (JP, TW, CN, etc...)
+WARNING: DO NOT do `makepkg -si` or it will install all the font packages
+(JP, TW, CN, etc...)
 
-NOTE: if there are any version mismatch : 1/ check the package page, usually someone posts the latest 2/ run `sha256sum <the_font_name>` to find the new checksum
+NOTE: if there are any version mismatch : 1/ check the package page, usually
+someone posts the latest 2/ run `sha256sum <the_font_name>` to find the new
+checksum
 
 === Install other ttf fonts
 
@@ -701,9 +709,15 @@ List the available cards
 pact list cards
 ----
 
-Make note of the card number (eg: #48) for the card named like `alsa_card.pci-0000_0a_00.1`. It should contains various ports named `hdmi-output-n`, and those ports have a property `device.product.name` named after the monitor itself. This will give you the port. Make note of the profile listed in the `part of provile(s): output:hdmi-stereo-xxxxxx`
+Make note of the card number (eg: #48) for the card named like
+`alsa_card.pci-0000_0a_00.1`.
+It should contains various ports named `hdmi-output-n`, and those ports have
+a property `device.product.name` named after the monitor itself.
+This will give you the port.
+Make note of the profile listed in the `part of provile(s):
+output:hdmi-stereo-xxxxxx`
 
-Use tab completion to autocomplete : 
+Use tab completion to autocomplete :
 [source, shell]
 ----
 pact set-card-profile 48 output:hdmi-stereo-extra1
@@ -711,7 +725,8 @@ pact set-card-profile 48 output:hdmi-stereo-extra1
 
 
 === Ensure Pipewire switches to the newly connected device
-*Reference*: https://wiki.archlinux.org/title/PipeWire#Sound_does_not_automatically_switch_when_connecting_a_new_device
+*Reference*:
+https://wiki.archlinux.org/title/PipeWire#Sound_does_not_automatically_switch_when_connecting_a_new_device
 
 [source, shell]
 ----
@@ -732,9 +747,12 @@ pulse.cmd = [
 
 === Getting rid of missing firmwares messages during `mkinitcpio`
 
-*Reference* : https://wiki.archlinux.org/title/Mkinitcpio#Possibly_missing_firmware_for_module_XXXXBluetooth: hci0: Malformed MSFT vendor event: 0x02
+*Reference* :
+https://wiki.archlinux.org/title/Mkinitcpio#Possibly_missing_firmware_for_module_XXXXBluetooth:
+hci0: Malformed MSFT vendor event: 0x02
 
-During `mkinitcpio`, the following messages appear on my workstation. They can be removed by installing the relevant firmware : 
+During `mkinitcpio`, the following messages appear on my workstation.
+They can be removed by installing the relevant firmware :
 
 [source]
 ----
@@ -748,7 +766,7 @@ WARNING: Possibly missing firmware for module: 'qla2xxx'
 WARNING: Possibly missing firmware for module: 'bfa'
 ----
 
-Install the meta-package `mkinitcpio-firmware` : 
+Install the meta-package `mkinitcpio-firmware` :
 [source, shell]
 ----
 paru -S mkinitcpio-firmware

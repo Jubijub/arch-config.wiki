@@ -8,12 +8,14 @@
 = Introduction
 Julien Chappuis <jubijub@gmail.com>
 
-The goal is to reach a complete development environment including code editors, IDEs  and main dev libraries.
+The goal is to reach a complete development environment including code
+editors, IDEs  and main dev libraries.
 
 
 == Java
 === Reference
-https://wiki.archlinux.org/index.php/java#OpenJDK[ArchLinux Wiki on OpenJDK] to get the package name for the latest version of openjdk JDK.
+https://wiki.archlinux.org/index.php/java#OpenJDK[ArchLinux Wiki on OpenJDK]
+to get the package name for the latest version of openjdk JDK.
 
 === Install
 [source, shell]
@@ -71,9 +73,10 @@ uv python install <python_version>
 ----
 
 === Anaconda
-*Reference:* https://docs.anaconda.com/anaconda/install/linux/[Anaconda Linux install guide]
+*Reference:* https://docs.anaconda.com/anaconda/install/linux/[Anaconda
+Linux install guide]
 
-Install the pre-requisites : 
+Install the pre-requisites :
 [source, shell]
 ----
 paru -Sy libxau libxi libxss libxtst libxcursor libxcomposite libxdamage libxfixes libxrandr libxrender mesa-libgl  alsa-lib libglvnd
@@ -198,8 +201,10 @@ Change the font to `JetBrainsMono Nerd Font Mono`
 
 
 ==== neovim extension
-* Go to settings wheel > Keyboard shortcuts > on top right click on `Open keyboard shortcuts (JSON)`
-* Paste the following code to enable enabling / disabling neovim with one shortcut : 
+* Go to settings wheel > Keyboard shortcuts > on top right click on `Open
+  keyboard shortcuts (JSON)`
+* Paste the following code to enable enabling / disabling neovim with one
+  shortcut :
 
 [source, javascript]
 ----
@@ -218,7 +223,9 @@ Change the font to `JetBrainsMono Nerd Font Mono`
 ==== Wayland
 *Reference* : https://bbs.archlinux.org/viewtopic.php?id=286537
 
-IMPORTANT: Ensures VSCode configuration in `~/.config/Code/User/settings.json` contains `"window.titleBarStyle": "custom"` or VSCode will crash upon startup.
+IMPORTANT: Ensures VSCode configuration in
+`~/.config/Code/User/settings.json` contains `"window.titleBarStyle":
+"custom"` or VSCode will crash upon startup.
 
 Make sure code is run with the flags
 [source]
@@ -227,9 +234,8 @@ Make sure code is run with the flags
 --ozone-platform-hint=auto #<.>
 --enable-webrtc-pipewire-capturer` #<.>
 ----
-<.> prevents missing top bar issues under wayland
-<.> generic flag to enable native Wayland
-<.> enables Obs capture under wayland
+<.> prevents missing top bar issues under wayland <.> generic flag to enable
+native Wayland <.> enables Obs capture under wayland
 
 
 == Jetbrains Toolbox
@@ -241,7 +247,8 @@ paru –S jetbrains-toolbox
 == CUDA
 
 === Reference
-https://docs.nvidia.com/cuda/cuda-installation-guide-linux/index.html[nVidia CUDA on Linux installation guide]
+https://docs.nvidia.com/cuda/cuda-installation-guide-linux/index.html[nVidia
+CUDA on Linux installation guide]
 
 === Installation
 [source, shell]
@@ -253,12 +260,14 @@ paru –S cuda
 
 * Edit shell config
 * Add to `$PATH` : `/opt/cuda/bin`
-* Add to `fish.config` : `set -gx LD_LIBRARY_PATH LD_LIBRARY_PATH /opt/cuda/lib64`
+* Add to `fish.config` : `set -gx LD_LIBRARY_PATH LD_LIBRARY_PATH
+  /opt/cuda/lib64`
 
 === Install samples
 
 ==== Reference
-https://docs.nvidia.com/cuda/cuda-samples/index.html#getting-samples-on-linux[nVidia CUDA Sample guide - Getting samples on Linux]
+https://docs.nvidia.com/cuda/cuda-samples/index.html#getting-samples-on-linux[nVidia
+CUDA Sample guide - Getting samples on Linux]
 
 [source, shell]
 ----
@@ -268,7 +277,9 @@ cd cuda-samples/Samples/1_Utilities/deviceQuery/
 vim Makefile
 ----
 
-Edit the path by changing `CUDA_PATH=/opt/cuda/`. This is required because the path is hardcoded in the Makefiles, and this is not the path Arch installer uses.
+Edit the path by changing `CUDA_PATH=/opt/cuda/`.
+This is required because the path is hardcoded in the Makefiles, and this is
+not the path Arch installer uses.
 
 [source, shell]
 ----
@@ -329,7 +340,8 @@ Add Ruby gems to your path
 
 === Reference
 
-https://docs.manim.community/en/stable/installation/linux.html#required-dependencies[Manim CE install guide]
+https://docs.manim.community/en/stable/installation/linux.html#required-dependencies[Manim
+CE install guide]
 
 === Dependencies
 
@@ -353,4 +365,5 @@ poetry add pycairo
 poetry add manim
 ----
 
-Make sure to activate the virtualenv so that all those dependencies are usable.
+Make sure to activate the virtualenv so that all those dependencies are
+usable.

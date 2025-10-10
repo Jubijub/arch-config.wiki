@@ -8,13 +8,19 @@
 = Post-installation
 Julien Chappuis <jubijub@gmail.com>
 
-This part follows closely the https://wiki.archlinux.org/index.php/Installation_guide[Arch wiki Installation Guide], and covers the parts called _Post installation_ (i.e https://wiki.archlinux.org/index.php/General_recommendations[General recommendations]) in the wiki.
+This part follows closely the
+https://wiki.archlinux.org/index.php/Installation_guide[Arch wiki
+Installation Guide], and covers the parts called _Post installation_ (i.e
+https://wiki.archlinux.org/index.php/General_recommendations[General
+recommendations]) in the wiki.
 
-The goal is to reach a fully functional command line environment. Desktop environment installation will be covered in the next page.
+The goal is to reach a fully functional command line environment.
+Desktop environment installation will be covered in the next page.
 
 
 == Connect to the wifi (command line)
 image::laptop.png[]
+image::laptop-lenovo.png[]
 
 [source, bash]
 ----
@@ -26,12 +32,22 @@ ping -c 3 www.google.com <3>
 <2> replace <SSID> and <password>
 <3> this should succeed
 
-== Activate TRIM for SSDs
+== SSD care
+=== Activate TRIM for SSDs
 
 [source, bash]
 ----
 sudo systemctl enable fstrim.timer
 ----
+
+=== Activate discard for the swap partition
+
+[source, bash]
+----
+sudo nvim /etc/fstab
+----
+
+Add `,discard` after the `defaults` on the swap entry.
 
 
 == Fix /data ownership
@@ -44,12 +60,13 @@ sudo chown jubi /data
 
 == Install nvidia drivers
 image::workstation.png[]
+image::laptop-lenovo.png[]
 
 [source, bash]
 ----
 sudo pacman -S linux-headers
-sudo pacman -S nvidia libglvnd nvidia-utils opencl-nvidia nvidia-settings egl-wayland
-sudo vim /etc/mkinitcpio.conf
+sudo pacman -S nvidia-open-dkms libglvnd nvidia-utils opencl-nvidia nvidia-settings egl-wayland
+sudo nvim /etc/mkinitcpio.conf
 ----
 
 * Edit the MODULES line
@@ -61,7 +78,7 @@ MODULES=(nvidia nvidia_modeset nvidia_uvm nvidia_drm)
 
 [source, bash]
 ----
-sudo vim /boot/loader/entries/arch.conf
+sudo nvim /boot/loader/entries/arch.conf
 ----
 
 * Add to options line
@@ -84,13 +101,19 @@ sudo reboot
 [source, bash]
 ----
 sudo systemctl enable nvidia-persistenced.service
+sudo systemctl enable nvidia-suspend.service
+sudo systemctl enable nvidia-hibernate.service
+sudo systemctl enable nvidia-resume.service
 ----
 
 == Configure Linux LTS
 
-**Note** : only do this on dual boot systems if you have extended the size of Windows EFI partition. 2 kernels take ~116MiB, which won't fit on the standard 100MiB size.
+**Note** : only do this on dual boot systems if you have extended the size
+of Windows EFI partition.
+2 kernels take ~116MiB, which won't fit on the standard 100MiB size.
 
-The goal here is to have a backup kernel (using the LTS version) in case a kernel update creates any issues.
+The goal here is to have a backup kernel (using the LTS version) in case a
+kernel update creates any issues.
 
 [source, bash]
 ----
@@ -98,7 +121,7 @@ sudo pacman -S linux-lts linux-lts-headers
 cd /boot/loader/entries
 sudo cp arch.conf arch-lts.conf
 
-sudo vim arch-lts.conf
+sudo nvim arch-lts.conf
 ----
 
 * Modify the file as follows, paying attention to the "-lts" suffixes
@@ -115,7 +138,7 @@ options root=PARTUUID=xxxxxxxxxxxx rw nvidia-drm.modeset=1 nvidia-drm.fbdev=1   
 [source, bash]
 ----
 cd ..                       #(goes to /boot/loader)
-sudo vim loader.conf        #this option will provide options at boottime
+sudo nvim loader.conf        #this option will provide options at boottime
 ----
 
 * Modify the file as follows :
@@ -130,26 +153,11 @@ default arch
 
 [source, bash]
 ----
-mkinitcpio -P
+sudo mkinitcpio -P
 sudo bootctl update
 sudo bootctl status
 ----
 
-== nVidia (DKMS option for Wayland)
-*Reference*: https://wiki.hyprland.org/Nvidia/
-
-[source, bash]
-----
-sudo pacman -S nvidia-dkms <1>
-----
-<1> Works both for nvidia and nvidia-lts
-
-[source, bash]
-----
-sudo systemctl enable nvidia-suspend.service
-sudo systemctl enable nvidia-hibernate.service
-sudo systemctl enable nvidia-resume.service
-----
 
 == Install and configure Git
 
@@ -171,7 +179,8 @@ git config --global init.defaultBranch main
 
 == Install and configure Paru (AUR heper)
 
-I use paru as my AUR helper of choice as it is a maintained successor of Yaourt.
+I use paru as my AUR helper of choice as it is a maintained successor of
+Yaourt.
 
 === Paru
 
@@ -201,7 +210,7 @@ Make sure that CombinedUpgrade, UpgradeMenu, NewsOnUpgrade are activated.
 Add SkipReview
 [source, bash]
 ----
-sudo vim /etc/paru.conf
+sudo nvim /etc/paru.conf
 ----
 
 === Configure Pacman
@@ -209,7 +218,7 @@ sudo vim /etc/paru.conf
 This enables colored output and parallel download.
 [source, bash]
 ----
-sudo vim /etc/pacman.conf
+sudo nvim /etc/pacman.conf
 #Uncomment the line Color
 #Uncomment the line ParallelDownloads = 5
 ----
@@ -281,7 +290,7 @@ sudo systemctl start reflector.service
 ----
 
 
-**Manual launch :** 
+**Manual launch :**
 [source, bash]
 ----
 sudo reflector --country Switzerland --age 24 --protocol https --sort rate --verbose --save /etc/pacman.d/mirrorlist
@@ -308,7 +317,7 @@ sudo curl -L -O "https://raw.githubusercontent.com/Jubijub/arch-config/master/hy
 
 [source, bash]
 ----
-sudo vim /etc/pacman.d/hooks/mirrorupgrade.hook
+sudo nvim /etc/pacman.d/hooks/mirrorupgrade.hook
 ----
 
 * Edit the file so that it contains :
@@ -330,6 +339,8 @@ rm -f /etc/pacman.d/mirrorlist.pacnew"
 
 == Configure Cloudflare DNS
 
+*Reference*: https://developers.cloudflare.com/1.1.1.1/ip-addresses/
+
 [source, bash]
 ----
 paru -S openresolv dnsutils
@@ -347,7 +358,7 @@ sudo curl -L -O "https://raw.githubusercontent.com/Jubijub/arch-config/master/hy
 
 [source, bash]
 ----
-sudo vim /etc/resolvconf.conf
+sudo nvim /etc/resolvconf.conf
 ----
 
 * Edit name_servers line so that it contains
@@ -359,7 +370,7 @@ name_servers="1.1.1.1 1.0.0.1 2606:4700:4700::1111 2606:4700:4700::1001"
 
 [source, bash]
 ----
-sudo vim /etc/NetworkManager/conf.d/rc-manager.conf
+sudo nvim /etc/NetworkManager/conf.d/rc-manager.conf
 ----
 
 * Add to the file `/etc/NetworkManager/conf.d/rc-manager.conf`
@@ -397,6 +408,61 @@ dig -6 www.google.com
 #Verify which server is used (look for line :: SERVER 2606:4700:4700::1111 )
 ----
 
+== Lenovo Legion specific drivers
+image::laptop-lenovo.png[]
+
+=== Lenovo Legion Linux
+
+[source, bash]
+----
+paru -S lenovolegionlinux-dkms-git
+----
+
+=== supergfxd
+
+[source, bash]
+----
+paru -S supergfxctl
+sudo systemctl enable supergfxd.service
+sudo systemctl start supergfxd.service
+----
+
+== TLP / TLPUI
+[source, bash]
+----
+paru -S tlp tlpui
+sudo systemctl enable --now tlp.service
+----
+
+=== Configure TLP
+Edit /etc/tlp.conf
+
+Battery for Lenovo (non Thinkpad)
+*Reference* : https://linrunner.de/tlp/settings/bc-vendors.html#lenovo-non-thinkpad-series
+[source, bash]
+----
+START_CHARGE_THRESH_BAT0=0  # dummy value
+STOP_CHARGE_THRESH_BAT0=1
+----
+
+Restart the tlp.service `sudo systemctl restart tlp.service` , and `tlp-stats -b` to output something like
+
+[source, bash]
+----
+--- TLP 1.8.0 --------------------------------------------
+
++++ Battery Care
+Plugin: lenovo
+Supported features: charge threshold
+Driver usage:
+* vendor (ideapad_laptop) = active (charge threshold)
+Parameter value range:
+* STOP_CHARGE_THRESH_BAT0: 0(off), 1(on) -- battery conservation mode
+
+/sys/bus/platform/drivers/ideapad_acpi/VPC2004:00/conservation_mode = 1 (on) <.>
+----
+<.> Note the 1 (on)
+
 == Install fonts
 
 === Install base ttf fonts
@@ -414,11 +480,6 @@ See https://github.com/ryanoasis/nerd-fonts[Nerd fonts Github].
 Installing these fonts is the last thing required to have a fully functional
 Tide Fish prompt.
 
-WARNING: Make sure you use at least version 2.1 as it fixes a bug with
-monotype fonts
-
-Fonts are packaged individually, and usually follow the pattern ttf-<name of the nerd font>-nerd.
-
 [source, shell]
 ----
 paru -S ttf-jetbrains-mono-nerd
@@ -429,7 +490,8 @@ paru -S ttf-firacode-nerd
 
 == Install useful command line tools
 
-Since my `zsh` and `fish` config use those tools, installing them will fix the errors about those tools missing.
+Since my `zsh` and `fish` config use those tools, installing them will fix
+the errors about those tools missing.
 
 [source, shell]
 ----
@@ -471,22 +533,22 @@ export FZF_DEFAULT_OPTS="--height 20% --border --preview 'bat --style=numbers --
 === Configure Eza
 
 ==== Install completion files
-For Zsh : 
+For Zsh :
 
 [source, bash]
 ----
 mkdir ~/.zfunc
 cd ~/.zfunc
-curl -L "https://raw.githubusercontent.com/ogham/exa/master/completions/zsh/_exa" -O
+curl -L "https://raw.githubusercontent.com/eza-community/eza/refs/heads/main/completions/zsh/_eza" -O
 ----
 
-For Fish : 
+For Fish :
 
 [source, bash]
 ----
 mkdir -p ~/.config/fish/completions
 cd ~/.config/fish/completions
-curl -L "https://raw.githubusercontent.com/ogham/exa/master/completions/fish/exa.fish" -O
+curl -L "https://raw.githubusercontent.com/eza-community/eza/refs/heads/main/completions/fish/eza.fish" -O
 ----
 
 Verify `.zshrc`
@@ -524,7 +586,8 @@ alias fd="fd -HI" #<.>
 
 
 == Configure Fish
-I use Fish as my main shell for its amazing completions, and build in features (suggestions, etc...).
+I use Fish as my main shell for its amazing completions, and build in
+features (suggestions, etc...).
 
 === Install Fisher plugin manager
 
@@ -581,6 +644,13 @@ fish_indicator = '[󰈺](blue)' #Fish emoji
 zsh_indicator = '[󰬡󰬚](red)'
 ----
 
+=== Fish auto env
+*Reference:* https://github.com/aohorodnyk/fish-autovenv[Fish Python Auto-env]
+
+[source, shell]
+----
+fisher install aohorodnyk/fish-autovenv
+----
 
 === make fish the default shell
 [source, shell]
@@ -597,8 +667,9 @@ note : configuration is shown for information only.
 If you use my `.zshenv` and `.zshrc` files, all the plugins will be
 configured already.
 
-=== Catppuccin Machiato Theme
-*Reference:* https://github.com/catppuccin/zsh-syntax-highlighting[Github Catppuccin zsh]
+=== Catppuccin Mocha Theme
+*Reference:* https://github.com/catppuccin/zsh-syntax-highlighting[Github
+Catppuccin zsh]
 
 [source, shell]
 ----

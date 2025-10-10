@@ -1,0 +1,560 @@
+:source-highlighter: highlightjs
+:highlightjsdir: highlight
+:experimental:
+:toc: left
+:icons: font
+:table-stripes: even
+
+= Installation
+Julien Chappuis <jubijub@gmail.com>
+
+This part follows closely the
+https://wiki.archlinux.org/index.php/Installation_guide[Arch wiki
+Installation Guide], and covers the parts called _Installation_
+https://wiki.archlinux.org/index.php/Installation_guide#Installation[(link)]
+and _Configure the system_
+https://wiki.archlinux.org/index.php/Installation_guide#Configure_the_system[(link)]
+in the wiki.
+
+The goal is to reach a bare Archlinux install booting from the computer hard
+drive.
+
+== Update pacman mirror list
+
+My approach is to use the mirrorlist service to fetch a fresh list of
+mirrors, relevant for my location.
+Replace CH and FR by the country codes relevant to you.
+
+[source, bash]
+----
+cd /etc/pacman.d
+sudo curl -l "https://archlinux.org/mirrorlist/?country=CH&protocol=https&ip_version=6&use_mirror_status=on" -o mirrorlist
+----
+
+Edit the `mirrorlist` and uncomment the lines (remove the `#`) in front of a
+few mirrors.
+Don't worry, we will update the full list later.
+
+== Install the base packages
+
+[source, bash]
+----
+pacman -Sy archlinux-keyring #<.>
+pacstrap -K /mnt base base-devel dosfstools e2fsprogs pciutils usbutils linux linux-firmware neonvim terminus-font which zsh fish wget less
+----
+<.> in the case some keys were changed after the iso was published.
+
+* `dosfstools` : userspace utilities for managing vfat (for /boot)
+* `e2fsprogs` : userspace utilities for managing ext4
+* `pciutils` : provides `lspci`
+* `usbutils` : provides `lsusb`
+* `linux` : the standard kernel
+* `linux-firmware` : binary firmwares likely required by some of your
+  hardware to run (wifi, graphic cards)
+* `neonvim` : a text-editor.
+  I kid you not.
+* `terminus-font` : larger console fonts to use on large resolution monitors
+* `which` : executable path locator
+* `zsh` : the Zsh shell
+* `fish` : the Fish shell
+* `wget` : for the odd script that doesn' t use curl
+* `less` : to have pagination on long commands
+
+Why so many things ? In order to cater for container installs (that aim to
+be lightweight), Arch
+https://www.archlinux.org/news/base-group-replaced-by-mandatory-base-package-manual-intervention-required/[took
+the decision] to remove a lot of package from `base`.
+The above list of packages reflects the latest
+https://wiki.archlinux.org/index.php/Talk:Installation_guide[discussions and
+recommendations] on the Arch Wiki.
+I also added a few utilities that will be needed on this page.
+
+== Configure fstab for partition auto-mounting
+
+[source, bash]
+----
+genfstab -U -p /mnt >> /mnt/etc/fstab
+----
+
+Verify that the file contains `/`, `/home`, , `/projects`, `/boot` and
+`swap`
+
+== Enter the freshly installed Arch
+
+[source, bash]
+----
+arch-chroot /mnt
+----
+
+== Setup locales & keymaps
+
+Living in Switzerland (CH), I set my locale to fr_CH, except for display language
+where I take en_US.
+This is a die hard habit from the days where localisation was terrible in
+anything else than en_US, and also because English is a concise language for
+UIs.
+
+=== Generate locales
+
+[source, bash]
+----
+nvim /etc/locale.gen     #<.>
+locale-gen              #<.>
+----
+<.> uncomment en_US.UTF-8 UTF-8 and fr_CH.UTF-8 UTF-8.
+<.> Regenerates the locales
+
+=== Configure locales for various usage
+==== Option 1 - Via my dotfiles
+[source, bash]
+----
+cd /etc
+sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprland_config/etc/locale.conf" -O
+----
+
+
+==== Option 2 - Manual configuration
+Edit `/etc/locale.conf` with variables
+https://jlk.fjfi.cvut.cz/arch/manpages/man/locale.7.en
+
+[source, bash]
+----
+nvim /etc/locale.conf
+----
+
+Update the file as follows :
+
+.locale.conf
+[source, bash]
+----
+LANG=en_US.UTF-8 #<.>
+LC_ADDRESS=fr_CH.UTF-8
+LC_COLLATE=C
+LC_CTYPE=fr_CH.UTF-8
+LC_IDENTIFICATION=fr_CH.UTF-8
+LC_MONETARY=fr_CH.UTF-8
+LC_MESSAGES=en_US.UTF-8 #<.>
+LC_MEASUREMENT=fr_CH.UTF-8
+LC_NAME=fr_CH.UTF-8
+LC_NUMERIC=fr_CH.UTF-8
+LC_PAPER=fr_CH.UTF-8
+LC_TELEPHONE=fr_CH.UTF-8
+LC_TIME=fr_CH.UTF-8
+----
+<.> UIs will honour either LANG or LC_MESSAGES to determine which language
+to display.
+<.> Because I use a different locale for `LC_MESSAGES`, I cannot use
+`LC_ALL` as it is not possible to override a single LC_ variable when
+`LC_ALL` is being used.
+
+=== Configure keyboard layout
+
+Edit `/etc/vconsole.conf` as follows:
+
+[source, bash]
+----
+KEYMAP=us #<.>
+XKBLAYOUT=us
+XKBMODEL=us-acentos
+FONT=ter-122n #<.>
+----
+<.> The first 3 lines set the keyboard layout as US International with dead
+keys.
+<.> The last 2 lines set the font console to be ter-1 (good for iso-8859-15
+western europe languages) with a size 22, (n)ormal weight.
+
+== Set local time
+[source, bash]
+----
+#timedatectl list-timezones (if you need to list available zones)
+ln -sf /usr/share/zoneinfo/Europe/Zurich /etc/localtime
+hwclock --systohc
+----
+
+WARNING: Do not try to display the content of `/etc/localtime`, it will mess
+with your command line.
+If that happens, run nnvim and exit as a fix.
+
+== User management
+
+=== Set a root password
+
+[source, bash]
+----
+passwd
+----
+
+=== Configure a normal non-root user
+[source, bash]
+----
+useradd -m -g users -G wheel,storage,power,input -s /bin/zsh jubi
+passwd jubi
+EDITOR=nvim visudo
+----
+
+* uncomment the line `%wheel ALL=(ALL) ALL`.
+  Use kbd:[Esc] `/%wheel` kbd:[Enter] to find it.
+
+== Network configuration
+
+=== Discover network configuration
+
+[source, bash]
+----
+sudo pacman -S lshw
+sudo lshw -C network # <1>
+----
+<.> _Logical_ name gives you the network interface name.
+_Configuration_ > _Driver_ gives you the driver name
+
+=== Verify which network device is plugged
+
+[source, bash]
+----
+cat /sys/class/net/<device>/carrier  # <.>
+# outputs 1 if plugged, 0 otherwise
+----
+<.> replace <device> by your device name (eg : enp11s0f0 or eth0)
+
+=== (workstation) Network configuration 
+image::workstation.png[]
+
+==== Network interfaces
+image::workstation.png[]
+
+My Gigabyte X570 Aorus Master exposes 3 interfaces, and the Intel X550-T2
+also exposes 2 interfaces.
+
+[%header,cols=4*]
+.Network interfaces for the workstation
+|====
+|Type|Network interface|Kernel module|Logical name
+|Wifi
+|Intel Wi_fi 6 AX210
+|iwlwifi  
+|wlan0 (also wlp8s0)
+
+|Wired
+|Aquantia AQC113
+|atlantic  
+|eno2 
+
+|====  
+
+The name sometimes starts with enp10, enp11 or enp12.
+
+==== Set hostname
+image::workstation.png[]
+
+[source, bash]
+----
+echo blazinglyfast > /etc/hostname
+sudo nvim /etc/hosts      
+----
+
+./etc/hosts
+[source, bash]
+----
+127.0.0.1	localhost
+::1		    localhost
+127.0.0.1	blazinglyfast.localdomain	blazinglyfast 
+----
+
+==== Force 5gbps speed and disable autonegotiation
+image::workstation.png[]
+I have a 10Gbps NIC interface, and a 10Gbps router, but the wiring in between is not good enough to consistantly support 10Gbps. Autoneg will set the speed to 10Gbps, which results in an unstable connection. The procedure below forces 5Gbps speed, and disable auto negotiation.
+
+*Reference* : 
+
+* https://askubuntu.com/questions/100988/how-to-force-network-manager-to-set-auto-negotiation-to-false-off-for-a-particul[StackOverflow - Using Networkmanager dispatcher to run a custom ethtool script]
+* https://askubuntu.com/questions/1320515/how-to-debug-etc-networkmanager-dispatcher-d-scripts[StackOverflow - How to debug Networkmanager dispatcher.d scripts]
+
+Install ethtool
+[source, bash]
+----
+sudo pacman -S ethtool
+----
+
+Create the script `/etc/NetworkManager/dispatcher.d/set-5gbps`
+
+[source, bash]
+----
+#!/bin/sh
+
+IFACE=$1
+ACTION=$2
+
+case ${IFACE} in
+    eno*) #<.>
+        case ${ACTION} in
+            up)
+                echo "Disabling auto-negotation on $IFACE"
+                /usr/bin/ethtool -s $IFACE autoneg off speed 5000 duplex full
+                ;;
+        esac
+        ;;
+esac
+----
+<.> you can also use eth*|en* to cover more names variations
+
+Reboot NetworkManager service
+[source, bash]
+----
+sudo systectl restart NetworkManager.service
+----
+
+=== (T480S) Network configuration 
+image::laptop-lenovo.png[]
+
+==== Network interfaces
+image::laptop-lenovo.png[]
+[%header,cols=4*]
+.Network interfaces for the workstation
+|====
+|Type|Network interface|Kernel module|Logical name
+|Intel BE200 Wi-Fi 7 (802.11.be)
+|Wifi
+|iwlwifi
+|wlan0
+
+|Intel I226-V
+|Wired
+|igc
+|enp129s0
+
+|====
+
+==== Set hostname
+image::laptop-lenovo.png[]
+
+```shell
+echo LenovoLegion > /etc/hostname
+sudo nvim /etc/hosts             #edit with the lines below
+        127.0.0.1	localhost
+        ::1		    localhost
+        127.0.1.1	LenovoLegion.localdomain	LenovoLegion
+```
+
+=== (T480S) Network configuration 
+image::laptop.png[]
+
+==== Network interfaces
+image::laptop.png[]
+[%header,cols=4*]
+.Network interfaces for the workstation
+|====
+|Type|Network interface|Kernel module|Logical name
+|Intel 8265/8275 802.11AC
+|Wifi
+|iwlwifi
+|wlp61s0
+
+|Intel I219-LM Gigabit
+|Wired
+|e1000e
+|eno1
+
+|====
+
+==== Set hostname
+image::laptop.png[]
+
+```shell
+echo T480s > /etc/hostname
+sudo nvim /etc/hosts             #edit with the lines below
+        127.0.0.1	localhost
+        ::1		    localhost
+        127.0.1.1	T480s.localdomain	T480s
+```
+
+=== Enable DHCP
+
+This assumes you have a router that can provide an IP address for you. I chose NetworkManager as it integrates well with GNOME.
+
+[source, bash]
+----
+sudo pacman -Syy networkmanager
+sudo systemctl enable NetworkManager.service
+----
+
+== Bootloader configuration
+I chose `systemd-bootctl` as my bootloader as it is extremely simple to configure, and I don't need the power of GRUB or the ability to "rice" my boot menu.
+Bootctl offers a simple list menu in text mode to pick the OS/kernel, and that's enough for me.
+
+=== Install & configure systemd-bootctl
+==== (Workstation) Install & configure systemd-bootctl
+image::workstation.png[]
+
+===== Install AMD microcode
+
+[source, bash]
+----
+sudo pacman -S amd-ucode
+----
+
+===== Configure the bootloader (systemd-bootctl)
+[source, bash]
+----
+bootctl install
+
+sudo nvim /boot/loader/entries/arch.conf
+----
+
+./boot/loader/entries/arch.conf
+[source, bash]
+----
+title ArchLinux
+linux vmlinuz-linux
+initrd /amd-ucode.img
+initrd /initramfs-linux.img
+----
+
+[source, bash]
+----
+echo "options root=PARTUUID=$(blkid -s PARTUUID -o value /dev/nvme2n1p3) rw" >> /boot/loader/entries/arch.conf # <.>
+----
+<.> `/dev/nvme2n1p3`` is your `/`` partition
+
+Verify by typing `cat /boot/loader/entries/arch.conf` that a new line got added with a proper UUID similar to what blkid outputs (the UUID must match that of the root partition). You can check quickly using `lsblk -o name,fstype,parttype,mountpoint,label,size,partuuid` or `ls -l /dev/disk/by-partuuid`.
+
+==== (Laptop Lenovo Legion Pro 7) Install & configure systemd-bootctl
+image::laptop-lenovo.png[]
+
+===== Install Intel microcode
+[source, bash]
+----
+sudo pacman -S intel-ucode
+----
+
+===== Configure the bootloader (systemd-bootctl)
+[source, bash]
+----
+bootctl install
+
+sudo nvim /boot/loader/entries/arch.conf
+----
+
+./boot/loader/entries/arch.conf
+[source, bash]
+----
+title Arch Linux
+linux vmlinuz-linux
+initrd /intel-ucode.img
+initrd /initramfs-linux.img
+
+echo "options root=PARTUUID=$(blkid -s PARTUUID -o value /dev/nvme1n1p4) rw" >> /boot/loader/entries/arch.conf # <.>
+----
+<.> `/dev/nvme1n1p4`` is your `/` partition
+
+Verify by typing `cat /boot/loader/entries/arch.conf` that a new line got added with a proper UUID similar to what blkid outputs (the UUID must match that of the root partition). You can check quickly using `lsblk -o name,fstype,parttype,mountpoint,label,size,partuuid` or `ls -l /dev/disk/by-partuuid`.
+
+==== (Laptop T480S) Install & configure systemd-bootctl
+image::laptop.png[]
+
+===== Install Intel microcode
+[source, bash]
+----
+sudo pacman -S intel-ucode
+----
+
+===== Configure the bootloader (systemd-bootctl)
+[source, bash]
+----
+bootctl install
+
+sudo nvim /boot/loader/entries/arch.conf
+----
+
+./boot/loader/entries/arch.conf
+[source, bash]
+----
+title Arch Linux
+linux vmlinuz-linux
+initrd /intel-ucode.img
+initrd /initramfs-linux.img
+
+echo "options root=PARTUUID=$(blkid -s PARTUUID -o value /dev/nvme0n1p6) rw" >> /boot/loader/entries/arch.conf # <.>
+----
+<.> `/dev/nvme0n1p6`` is your `/` partition
+
+Verify by typing `cat /boot/loader/entries/arch.conf` that a new line got added with a proper UUID similar to what blkid outputs (the UUID must match that of the root partition). You can check quickly using `lsblk -o name,fstype,parttype,mountpoint,label,size,partuuid` or `ls -l /dev/disk/by-partuuid`.
+
+=== Enable enough time for kernel selection on the boot menu
+
+[source, bash]
+----
+sudo nvim /boot/loader/loader.conf
+----
+* Uncomment the timeout line, and set it to 5
+
+=== Test your bootloader setup
+[source, bash]
+----
+bootctl update
+bootctl status
+----
+
+Bootctl will report if the boot loader entry is misconfigured, and will usually give clear pointers. Check that all initrd paths start with a `/`, and that your root= PARTUUID points to your / partition.
+
+
+=== Create a hook to update the boot configuration upon `bootctl` updates
+
+==== Initiate hooks folder
+[source, bash]
+----
+sudo mkdir -p /etc/pacman.d/hooks
+cd /etc/pacman.d/hooks
+----
+
+==== Option 1 - Via my dotfiles
+
+[source, bash]
+----
+sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprland_config/etc/pacman.d/hooks/systemd-boot.hook" -O
+----
+
+==== Option 2 - Manual update
+[source, bash]
+----
+sudo nvim systemd-boot.hook
+----
+
+Update the file as follows:
+
+[source, ini]
+----
+[Trigger]
+Type = Package
+Operation = Upgrade
+Target = systemd
+
+[Action]
+Description = Updating systemd-boot
+When = PostTransaction
+Exec = /usr/bin/bootctl update
+----
+
+== Exit & reboot
+
+[source, bash]
+----
+exit #<.>
+umount -R /mnt            #<.>
+sudo reboot
+----
+<.> exits arch-chroot mode
+<.> there should be no error
+
+IMPORTANT: follow the steps below if you have an nvidia card, or the boot will fail:
+
+* When the Arch boot menu is loaded, type kbd:[e] to edit kernel parameters
+* Append `nomodeset` at the end of the line, don't edit the other paramters
+
+== What you got so far
+We now have a bare Archlinux install that can boot on its own.
+
+== Help, Archlinux doesn't boot on its own !
+* Boot again on the Archlinux USB key
+* Follow the _Mount the filesystem_ from 3.Pre-installation to remount the main partitions in `/mnt`.
+* `arch-chroot /mnt`
+* Check each of the steps of this page, verify that your files are similar (my most common culprit is careless setup of bootctl)
