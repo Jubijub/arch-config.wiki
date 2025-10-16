@@ -229,6 +229,92 @@ Ensure `~/.config/hypr/hyprland.conf` contains this line :
 exec-once = hyprpanel & nm-applet --indicator & hyprpaper
 ----
 
+Configure the panel:
+* open the panel and click on the cog icon
+  * Activate "Map workspaces to Application Icons"
+  * Locate "Workspace Icon & color mappings" and edit
+
+Add the following (Nerd font required):
+[source, javascript]
+----
+{
+  "1": "",
+  "2": "󰊠",
+  "3": "",
+  "4": "",
+  "5": "󰠟"
+}
+----
+
+or edit the full config : `~/.config/hyprpanel/config.json`:
+
+[source, javascript]
+----
+{
+  "bar.customModules.storage.paths": [
+    "/"
+  ],
+  "bar.workspaces.show_icons": false,
+  "bar.workspaces.showWsIcons": true,
+  "bar.workspaces.showApplicationIcons": false,
+  "bar.layouts": {
+    "0": {
+      "left": [
+        "dashboard",
+        "workspaces",
+        "windowtitle"
+      ],
+      "middle": [],
+      "right": [
+        "volume",
+        "network",
+        "bluetooth",
+        "battery",
+        "systray",
+        "clock",
+        "notifications"
+      ]
+    },
+    "1": {
+      "left": [
+        "dashboard",
+        "workspaces",
+        "windowtitle"
+      ],
+      "middle": [
+        "media"
+      ],
+      "right": [
+        "volume",
+        "clock",
+        "notifications"
+      ]
+    },
+    "2": {
+      "left": [
+        "dashboard",
+        "workspaces",
+        "windowtitle"
+      ],
+      "middle": [
+        "media"
+      ],
+      "right": [
+        "volume",
+        "clock",
+        "notifications"
+      ]
+    }
+  },
+  "bar.workspaces.workspaceIconMap": {
+    "1": "<U+F268>",
+    "2": "<U+F02A0>",
+    "3": "<U+E8DA>",
+    "4": "<U+E7BD>",
+    "5": "<U+F081F>"
+  }
+}
+----
 ==== Bluetooth
 Use nm-applet in the systray
 
@@ -340,14 +426,36 @@ gtk-application-prefer-dark-theme=1
 == Install optional apps
 [source, shell]
 ----
-paru -S baobab eog evince gnome-calculator gnome-characters gnome-disk-utility gnome-font-viewer gnome-logs flameshot 
+paru -S baobab eog evince gnome-calculator gnome-characters gnome-disk-utility gnome-font-viewer gnome-logs flameshot grim
 ----
 
 TODO: things to try
-* Swappy vs flameshot : https://github.com/jtheoof/swappy
 * Showmethekey : key logger ( https://github.com/AlynxZhou/showmethekey )
 
+=== Flameshot
+Flameshot requires `grim` and the `xdg-desktop-portal-hyprland` and `xdg-desktop-portal`
+Create `flameshot.ini`
+[source, shell]
+----
+mkdir -p ~/.config/flameshot
+nvim ~/.config/flameshot/flameshot.ini
+----
 
+Edit as follows:
+[source, ini]
+----
+[General]
+contrastOpacity=188
+disabledGrimWarning=true
+savePath=/home/jubi/Downloads
+useGrimAdapter=true
+----
+
+Add in `~/.config/hypr/hyprland.conf`
+[source, shell]
+----
+bind = $mainMod, S, exec, QT_QPA_PLATFORM=wayland flameshot gui
+----
 
 == Install windows 11 fonts
 Due to copyright issue, you will have to build your own Windows 11 font
