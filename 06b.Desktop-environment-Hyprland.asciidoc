@@ -580,6 +580,8 @@ pact set-card-profile 48 output:hdmi-stereo-extra1
 ----
 
 == Bluetooth
+Reference: https://wiki.archlinux.org/title/Bluetooth#Dual_boot_pairing
+
 === Install the stack
 [source, shell]
 ----
@@ -592,16 +594,12 @@ sudo systemctl enable bluetooth.service
 sudo systemctl start bluetooth.service
 ----
 
-=== Sync with Windows to prevent Windows and Linux stealing each other's Bluetooth pairings
-
-**Reference:** https://github.com/x2es/bt-dualboot
-
-* Start with Windows, and pair the device there (mine is a pair of Bose
-  QuietConnect headsets) : test that it works there
-* Go to Arch, and do the pairing as described below
-
 === Pair a device
 Reference: https://wiki.archlinux.org/title/Bluetooth
+
+WARNING: You must pair the device first on linux, then on windows, then come back to Linux to edit the configuration with the Windows data.
+
+==== Pair first on Linux
 
 [source]
 ----
@@ -657,21 +655,157 @@ Pairing successful
 [bluetooth]# exit
 ----
 
-Once paired, use `bt-dualboot`
+==== Then Pair on Windows
+Do the pairing on Windows.
+Optional: You can use https://k210.org/linux/how_to_pair_a_low_energy_le_bluetooth_device_in_dual_boot_with_windows_linux/[this procedure] to extract data from Regedit. We will actually read the data directly from Linux.
+
+=== Edit the Linux config to match the windows config
+Reference: https://wiki.archlinux.org/title/Bluetooth#Extracting_on_Linux
+
+==== Extract the Windows BT keys from Linux
 
 [source, shell]
 ----
-paru -S bt-dualboot
-sudo mount -t ntfs3 /dev/nvme0n1p3 /mnt/win11  <1>
-sudo bt-dualboot --list-win-mounts <2>
-sudo bt-dualboot -l <3>
-sudo bt-dualboot --sync-all -b /tmp/backup/dualboot <4>
+paru -S chntpw
+sudo -i <.>
+sudo ntfs-3g /dev/nvme0n1p3 /mnt/win11 <.>
+cd /mnt/win11/Windows/System32/config
+chntpw -e SYSTEM
 ----
-<1> Mount your C:\windows partition (as `bt-dualboot` needs to read from
-    windows registry)
-<2> Ensures `bt-dualboot` detects the windows partition mount
-<3> Lists all devices paired on both OS : your device must be listed there
-<4> Sync the pairing keys and backup the existing setup
+<.> become root (needed to navigate /var/lib/bluetooth)
+<.> mount windows directory, to read the data directly from the Windows registry
+
+**Inside `chntpw`:**
+
+[source, shell]
+----
+cd ControlSet001\Services\BTHPORT\Parameters\Keys <.>
+ls <.> 
+cd 28a4xxxxxxxx <.>
+ls <.>
+----
+<.> could also be `cd CurrentControlSet\Services\BTHPORT\Parameters\Keys`
+<.> should list the MAC address of your BT adapter
+<.> the adapter mac address
+<.> should list the MAC addresses of the BT devices paired to this adapter under windows.
+
+**Locate the right device**
+
+IMPORTANT: Read https://wiki.archlinux.org/title/Bluetooth#Extracting_on_Linux to understand how to navigate BT5.1 devices vs older devices.
+
+For my BT5.1 device, I use the subkey : 
+[source, shell]
+----
+Node has 1 subkeys and 2 values
+  key name
+  <d07xxxxxxx02> <.>
+  size     type              value name             [value if type DWORD]
+    16  3 REG_BINARY         <049xxxxxxxxx>
+    16  3 REG_BINARY         <CentralIRK>
+----
+<.> Use the keyname. 
+
+IMPORTANT: for my device, this value is incremented everytime a pairing happens. Note this value as you will need it below to rename the Linux config folder.
+
+[source, shell]
+----
+cd d07xxxxxxxxx
+----
+
+IMPORTANT: If you have BT5.1 device, read https://wiki.archlinux.org/title/Bluetooth#Preparing_Bluetooth_5.1_Keys to understand exactly how to process the values you will read.
+
+**For my Logitech Anywhere 3S (BT5.5.1):**
+
+[source, shell]
+----
+hex IRK
+----
+
+Copy the value after `:00000` and before `.!\0` (so just the pair of letters) to a text file, and strip the white spaces : 
+
+[source, shell]
+----
+Value <IRK> of type REG_BINARY (3), data length 16 [0x10]
+:00000  CF 21 5C 4F C9 95 C1 7E C3 1D 20 14 57 30 DB 4E .!\O...~.. .W0.N
+----
+In the example above, the IRK should become `CF215C4FC995C17EC31D20145730DB4E`.
+
+Repeat this process for `LTK`
+[source, shell]
+----
+hex LTK
+----
+
+[source, shell]
+----
+Value <LTK> of type REG_BINARY (3), data length 16 [0x10]
+:00000  26 0C 47 08 2D 63 00 CD C8 FE 63 DE C9 B5 A4 CD &.G.-c....c.....
+----
+In the example above, the LTK should become `260C47082D6300CDC8FE63DEC9B5A4CD`.
+
+Exit `chntpw` with kbd:[CTRL+C].
+
+==== Modify Linux configuration to match Windows
+Still as root: 
+
+[source, shell]
+----
+cd /var/lib/bluetooth/28\:A4\:xx\:xx\:xx\:xx/ <.>
+ls <.>
+----
+<.> This is the MAC address of your BT controler.
+<.> This will list all the BT devices already paired with Linux. You should find one with the same, or very similar MAC address as the device you paired on windows
+
+[source, shell]
+----
+D0:xx:xx:xx:xx:01  attributes  cache  settings <.>
+----
+<.> In this case the MAC address is almmost the same, but it ends up with `01` instead of `02` under Windows
+
+**Rename the folder to match Windows MAC address**
+[source, shell]
+----
+mv D0\:xx\:xx\:xx\:xx\:01/ D0\:xx\:xx\:xx\:xx\:02/ <.>
+cd D0\:xx\:xx\:xx\:xx\:02/
+ls <.>
+nvim info
+----
+<.> This address must be the same as retrieved from Windows.
+<.> You should see 2 files, `attributes` and `info`
+
+Edit the info as follows : 
+
+[source, ini]
+----
+...
+[IdentityResolvingKey]
+Key=<use the IRK with no space as found above, in my case, CF215C4FC995C17EC31D20145730DB4E>
+
+[PeripheralLongTermKey]
+Key=<use the LTK with no space as found above, in my case, 260C47082D6300CDC8FE63DEC9B5A4CD>
+Authenticated=2
+EncSize=16
+EDiv=0
+Rand=0
+
+[SlaveLongTermKey]
+Key=<also use the LTK with no space as found above, in my case, 260C47082D6300CDC8FE63DEC9B5A4CD>
+Authenticated=2
+EncSize=16
+EDiv=0
+Rand=0
+
+...
+----
+
+**Reboot the bluetooth service**
+[source, shell]
+----
+systemctl restart bluetooth.service
+su <your user>
+----
+A few seconds after restarting, your device should work.
+
 
 == Finishing touches
 
