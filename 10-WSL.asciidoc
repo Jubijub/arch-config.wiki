@@ -96,7 +96,7 @@ BUSID  VID:PID    DEVICE                                                        
 16-5   1532:00b7  USB Input Device, Razer DeathAdder V3 Pro                     Not shared
 16-8   2188:0035  Billboard Interface, Vendor Interface                         Not shared
 ----
-In my case the device is 1050:0407, on bus 2-10.
+In my case the device is `1050:0407`, on bus `2-10`.
 
 ===== Bind the device to WSL
 As administrator:
@@ -173,7 +173,7 @@ Edit the task as follows :
 * Triggers
 ** Edit the existing trigger, and add 
 *** Delay task for: `5 seconds`
-** Add a new triger `At logon`
+** Add a new trigger `At logon`
 *** Specific user: <the current user>
 *** Delay task for: `5 seconds`
 * Settings
