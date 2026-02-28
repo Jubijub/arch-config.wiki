@@ -46,7 +46,7 @@ passwd
 ----
 useradd -m -g users -G wheel,storage,power,input -s /bin/zsh jubi
 passwd jubi
-EDITOR=nnvim visudo
+EDITOR=nvim visudo
 ----
 
 Uncomment the line %wheel ALL=(ALL) ALL. Use Esc /%wheel Enter to find it.
