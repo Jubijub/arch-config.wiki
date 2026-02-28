@@ -87,7 +87,7 @@ mv id_ed25519_sk_rk.pub id_ed25519_sk-XXX.pub <3>
 ==== Edit the public key comment
 [source, bash]
 ----
-nvim ~/.ssh/id_ed25519-XXX_sk
+nvim ~/.ssh/id_ed25519_sk-XXX.pub
 ----
 After the `=` sign, use the `<key form factor + last 3 digit serial
 number>`, eg: `USB-C 123`.
