@@ -5,7 +5,7 @@
 :icons: font
 :table-stripes: even
 
-= Post-installation
+= WSL installation
 Julien Chappuis <jubijub@gmail.com>
 
 
@@ -29,7 +29,7 @@ You will end up with a minimal Archlinux, logged as root.
 [source, shell]
 .In Archlinux
 ----
-pacman -S sudo neovim fish zsh sudo
+pacman -S sudo neovim fish zsh
 ----
 
 === User management
@@ -64,10 +64,54 @@ NOTE: from recent WSL version onwards (tested with WSL 2.5.9.0 with kernel  6.6.
 
 === On windows
 
+==== Install USBIPD
+[source, powershell]
+----
+winget install usbipd
+----
+
+===== Find the bus ID / VID:PID of the device
+As administrator:
+[source, powershell]
+----
+usbipd list
+----
+
+You will get a result like
+
+[source, powershell]
+----
+Connected:
+BUSID  VID:PID    DEVICE                                                        STATE
+1-11   0489:e11c  Qualcomm FastConnect 7800 Dual Bluetooth Adapter              Not shared
+1-12   0b05:19af  AURA LED Controller, USB Input Device                         Not shared
+2-10   1050:0407  USB Input Device, Microsoft Usbccid Smartcard Reader (WUDF)   Not shared
+9-4    0b05:1b2b  ROG Gaming Display Aura Device, USB Input Device              Not shared
+9-6    0bda:1100  USB Input Device                                              Not shared
+11-3   046d:c52b  Logitech USB Input Device, USB Input Device                   Not shared
+11-4   041e:3287  USB Input Device, Creative Pebble Pro                         Not shared
+12-1   2a39:3fd3  Analog (1+2) (RME ADI-2 DAC), SPDIF (RME ADI-2 DAC), RME ...  Not shared
+12-4   00de:7572  USB Input Device                                              Not shared
+12-8   2188:0035  Billboard Interface, Vendor Interface                         Not shared
+16-5   1532:00b7  USB Input Device, Razer DeathAdder V3 Pro                     Not shared
+16-8   2188:0035  Billboard Interface, Vendor Interface                         Not shared
+----
+In my case the device is 1050:0407, on bus 2-10.
+
+===== Bind the device to WSL
+As administrator:
+[source, powershell]
+----
+usbipd bind --busid 2-10
+----
+
+If you relaunch `usbipd list`, you will now see the device as "Attached".
+
 ==== Create the USBIPD detection script
 This script runs USBIPD, detect which USB device is the Yubikey, and "attaches" it to ArchLinux in WSL.
 
 Create the script `G:\My Drive\Documents\PowerShell\YubiKeyAttachToWSL.ps1` (whichever path works, this one is on my Google drive).
+Replace `xxxx:xxxx` by the correct VID:PID noted above.
 
 [source, powershell]
 ----
@@ -80,6 +124,32 @@ if ($yubiKeyBusId) {
     Write-Host "YubiKey not found."
 }
 ----
+
+Copy 
+
+==== Sign the script
+===== Create a local certificate
+[source, powershell]
+----
+$params = @{
+    Subject = 'CN=PowerShell Code Signing Cert'
+    Type = 'CodeSigning'
+    CertStoreLocation = 'Cert:\CurrentUser\My'
+    HashAlgorithm = 'sha256'
+}
+$cert = New-SelfSignedCertificate @params
+----
+
+(you can retrieve that certificate with `$cert = Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert | Select-Object -First 1` )
+
+Then run
+
+[source, powershell]
+----
+cd G:\My Drive\Documents\PowerShell\
+Set-AuthenticodeSignature -FilePath ./YubiKeyAttachToWSL.ps1 -Certificate $cert
+----
+
 
 ==== Trigger the script at login / on key insertion
 ===== Create the task
@@ -99,6 +169,7 @@ if ($yubiKeyBusId) {
 ** Click on `Open the property file dialog for this task when finished`
 
 Edit the task as follows : 
+
 * Triggers
 ** Edit the existing trigger, and add 
 *** Delay task for: `5 seconds`
@@ -107,7 +178,7 @@ Edit the task as follows :
 *** Delay task for: `5 seconds`
 * Settings
 ** Enable the following settings
-*** ALlow task to be run on demand
+*** Allow task to be run on demand
 *** Run task as soon as possible after a scheduled start is missed
 *** Stop the task if it runs longer than `30 seconds`
 *** If the running task does not end when requested, force it to stop
@@ -115,6 +186,10 @@ Edit the task as follows :
 Still on Windows, Open the `Task scheduler` : 
 * Open menu:Task Scheduler(local)[Task Scheduler Library > Event Viewer Tasks]
 * You should see your newly created task there
+
+===== Enable logging for Task Scheduled
+* Open the Event viewer → Applications and Services Logs > Microsoft > Windows > TaskScheduler > Operational
+* Right-click Operational → Enable Log
 
 ===== Test the task manually
 * You can run it manually first:
