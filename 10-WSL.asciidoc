@@ -184,14 +184,17 @@ Edit the task as follows :
 *** If the running task does not end when requested, force it to stop
 
 Still on Windows, Open the `Task scheduler` : 
+
 * Open menu:Task Scheduler(local)[Task Scheduler Library > Event Viewer Tasks]
 * You should see your newly created task there
 
 ===== Enable logging for Task Scheduled
+
 * Open the Event viewer → Applications and Services Logs > Microsoft > Windows > TaskScheduler > Operational
 * Right-click Operational → Enable Log
 
 ===== Test the task manually
+
 * You can run it manually first:
 ** After 5sec, You should see a shell window popping briefly
 ** On the history of the task in the Task manager, you should see a `Task completed` event following a event  `110 - Task triggered by user`
