@@ -1,0 +1,76 @@
+:source-highlighter: highlightjs
+:highlightjsdir: highlight
+:experimental:
+:toc: left
+:icons: font
+:table-stripes: even
+
+= Windows 11 installation
+Julien Chappuis <jubijub@gmail.com>
+
+
+This section contains my Windows 11 configuration.
+
+
+== Install Windows
+
+== Configure Powershell
+=== Initialize $PROFILE
+
+[source, powershell]
+----
+if (!(Test-Path -Path $PROFILE)) { New-Item -Path $PROFILE -ItemType File -Force }
+----
+
+=== PSFzf and fzf
+
+==== Install fzf
+
+[source, powershell]
+----
+Install-Module -Name PSFzf
+winget install fzf
+----
+
+==== Configure fzf
+Add to $PROFILE
+
+[source, powershell]
+----
+Set-PsFzfOption -PSReadlineChordProvider 'Ctrl+t' -PSReadlineChordReverseHistory 'Ctrl+r'
+----
+
+=== Starship
+==== Install Starship.rs
+
+[source, powershell]
+----
+winget install Starship.Starship
+----
+
+==== Enable Starship.rs
+Add to $PROFILE as first and last lines:
+
+[source, powershell]
+----
+$ENV:STARSHIP_CONFIG = "$HOME\.config\starship\starship.toml"
+#the rest of the $PROFILE
+Invoke-Expression (&starship init powershell)
+----
+
+==== Configure the shell'
+The icon is a windows icon
+
+[source, toml]
+----
+[shell]
+disabled = false
+powershell_indicator = "󰨡"
+style = "red"
+----
+
+
+
+
+
+
