@@ -47,7 +47,8 @@ passwd jubi
 EDITOR=nvim visudo
 ----
 
-Uncomment the line %wheel ALL=(ALL) ALL. Use Esc /%wheel Enter to find it.
+Uncomment the line %wheel ALL=(ALL) ALL.
+Use Esc /%wheel Enter to find it.
 
 [source, powershell]
 .In Powershell
@@ -56,9 +57,12 @@ wsl --manage archlinux --set-default-user <username>
 ----
 
 == GPG / SSH with Yubikey
-**Reference**: https://gist.github.com/buswedg/270e7594a68ff99f2af659a97661eb5e
+**Reference**:
+https://gist.github.com/buswedg/270e7594a68ff99f2af659a97661eb5e
 
-NOTE: from recent WSL version onwards (tested with WSL 2.5.9.0 with kernel  6.6.87.2-1), there is no need to compile a custom kernel as the base kernel contains `HID` and `HIDRAW` modules.
+NOTE: from recent WSL version onwards (tested with WSL 2.5.9.0 with kernel 
+6.6.87.2-1), there is no need to compile a custom kernel as the base kernel
+contains `HID` and `HIDRAW` modules.
 
 === On windows
 
@@ -106,9 +110,12 @@ usbipd bind --busid 2-10
 If you relaunch `usbipd list`, you will now see the device as "Attached".
 
 ==== Create the USBIPD detection script
-This script runs USBIPD, detect which USB device is the Yubikey, and "attaches" it to ArchLinux in WSL. *WSL has to run for this to work !*.
+This script runs USBIPD, detect which USB device is the Yubikey, and
+"attaches" it to ArchLinux in WSL.
+*WSL has to run for this to work !*.
 
-Create the script `G:\My Drive\Documents\PowerShell\YubiKeyAttachToWSL.ps1` (whichever path works, this one is on my Google drive).
+Create the script `G:\My Drive\Documents\PowerShell\YubiKeyAttachToWSL.ps1`
+(whichever path works, this one is on my Google drive).
 Replace `xxxx:xxxx` by the correct VID:PID noted above.
 
 [source, powershell]
@@ -123,7 +130,7 @@ if ($yubiKeyBusId) {
 }
 ----
 
-Copy 
+Copy
 
 ==== Sign the script
 ===== Create a local certificate
@@ -150,13 +157,15 @@ Set-AuthenticodeSignature -FilePath ./YubiKeyAttachToWSL.ps1 -Certificate $cert
 
 
 ==== Trigger the script at on key insertion
-NOTE: Launching the script at logon 
+NOTE: Launching the script at logon
 
 ===== Create the task
 
 * Unplug / replug the YubiKey
 * Open the Event Viewer in Windows
-* In menu:Event Viewer (Local)[Windows Logs > System], you should see Information level logs for `WudfUsbccidDrv` with an event ID 104 (also 105).
+* In menu:Event Viewer (Local)[Windows Logs > System], you should see
+  Information level logs for `WudfUsbccidDrv` with an event ID 104 (also
+  105).
 * Create a task via menu:Right click[Attach Task To This Event...].
 ** Name: Any name you want
 ** When an Event is Logged : keep default values
@@ -165,15 +174,18 @@ NOTE: Launching the script at logon
 *** Event ID: 104
 ** Action: Start a program
 *** Program/script: `powershell.exe`
-*** Add arguments (optional) :  -ExecutionPolicy Bypass -File "G:\My Drive\Documents\PowerShell\YubiKeyAttachToWSL.ps1"
+*** Add arguments (optional) :  -ExecutionPolicy Bypass -File "G:\My
+    Drive\Documents\PowerShell\YubiKeyAttachToWSL.ps1"
 ** Click on `Open the property file dialog for this task when finished`
 
-Edit the task as follows : 
+Edit the task as follows :
 
-WARNING: The at logon trigger doesn't work for me on my current install, investigating why. But the "on an event" trigger works like a charm.
+WARNING: The at logon trigger doesn't work for me on my current install,
+investigating why.
+But the "on an event" trigger works like a charm.
 
 * Triggers
-** Edit the existing trigger, and add 
+** Edit the existing trigger, and add
 *** Delay task for: `5 seconds`
 ** Add a new trigger `At logon`
 *** Specific user: <the current user>
@@ -185,26 +197,30 @@ WARNING: The at logon trigger doesn't work for me on my current install, investi
 *** Stop the task if it runs longer than `30 seconds`
 *** If the running task does not end when requested, force it to stop
 
-Still on Windows, Open the `Task scheduler` : 
+Still on Windows, Open the `Task scheduler` :
 
-* Open menu:Task Scheduler(local)[Task Scheduler Library > Event Viewer Tasks]
+* Open menu:Task Scheduler(local)[Task Scheduler Library > Event Viewer
+  Tasks]
 * You should see your newly created task there
 
 ===== Enable logging for Task Scheduled
 
-* Open the Event viewer → Applications and Services Logs > Microsoft > Windows > TaskScheduler > Operational
+* Open the Event viewer → Applications and Services Logs > Microsoft >
+  Windows > TaskScheduler > Operational
 * Right-click Operational → Enable Log
 
 ===== Test the task manually
 
 * You can run it manually first:
 ** After 5sec, You should see a shell window popping briefly
-** On the history of the task in the Task manager, you should see a `Task completed` event following a event  `110 - Task triggered by user`
+** On the history of the task in the Task manager, you should see a `Task
+   completed` event following a event  `110 - Task triggered by user`
 
 ===== Test the task automatically
 * Unplug the key and reinsert it
 ** After 5sec, You should see a shell window popping briefly
-** On the history of the task in the Task manager, you should see a `Task completed` event following a event  `108 - Task triggered on event`
+** On the history of the task in the Task manager, you should see a `Task
+   completed` event following a event  `108 - Task triggered on event`
 
 === In WSL
 
@@ -229,19 +245,22 @@ Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
 ==== Create UDEV rule
 ===== Rule for authorizing access for non-root users
 
-WARNING: the 'non-root' rule has to have a name that comes before `73-seat-late.rules.in`.
+WARNING: the 'non-root' rule has to have a name that comes before
+`73-seat-late.rules.in`.
 
 [source, shell]
 .Create /etc/udev/rules.d/72-yubikey-non-root.rules
 ----
 KERNEL=="hidraw*", SUBSYSTEM=="hidraw", MODE="0666", TAG+="uaccess", ATTRS{idVendor}=="1050", ATTRS{idProduct}=="0407" #<.>
 ----
-<.> The rule should NOT add the device to the group `plugdev`, it uses correctly the `udev` `uaccess` tag instead, alongside the right mode.
+<.> The rule should NOT add the device to the group `plugdev`, it uses
+correctly the `udev` `uaccess` tag instead, alongside the right mode.
 
 ===== Debugging the rules
 * Start by unpluging and replugging the key, then wait 10 sec.
 * Confirm that the key is visible as a USB device with `lsusb`
-* launch `ykman info`: if all worked it should output information about the Yubikey
+* launch `ykman info`: if all worked it should output information about the
+  Yubikey
 
 If you get `ERROR: No YubiKey detected!`, something is wrong
 
@@ -267,9 +286,12 @@ fido_hid_unix_open: open /dev/hidraw1: Permission denied
 
 
 ====== Common issues
-`Jun 21 16:40:20 BlazinglyFast (udev-worker)[1130]: 1-1: Process '/home/jubi/scripts/yubikey.sh' failed with exit code 1.` : the script is not executable.
+`Jun 21 16:40:20 BlazinglyFast (udev-worker)[1130]: 1-1: Process
+'/home/jubi/scripts/yubikey.sh' failed with exit code 1.` : the script is
+not executable.
 
-NOTE: From this point you can follow the `08.SSH-FIDO2` doc on how to use the FIDO keys themselves.
+NOTE: From this point you can follow the `08.SSH-FIDO2` doc on how to use
+the FIDO keys themselves.
 
 
 == Webcam support (for OpenCV)
@@ -397,8 +419,10 @@ uname -r -v
 ----
 
 * Open `C:\Users\<your_user>\.wslconfig`
-* Comment the line starting with `kernel=<path to custom kernel>` if there is one
-** If there was one, restart WSL, restart Arch and repeat `uname -r -v` to see which standard kernel version your WSL is using.
+* Comment the line starting with `kernel=<path to custom kernel>` if there
+  is one
+** If there was one, restart WSL, restart Arch and repeat `uname -r -v` to
+   see which standard kernel version your WSL is using.
 
 
 ==== Windows: Update and shutdown WSL

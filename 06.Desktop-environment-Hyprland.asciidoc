@@ -34,7 +34,9 @@ yay -S hyprland hyprcursor libva libva-nvidia-driver wayland-protocols xdg-deskt
 
 At this point you can launch hyprland via `start-hyprland`
 
-Start it once, quit it (SUPER+M) and reboot. You may get an error in the tutorial saying xdg-desktop is not working, this will be fixed when pipewire is configured, and after a reboot.
+Start it once, quit it (SUPER+M) and reboot.
+You may get an error in the tutorial saying xdg-desktop is not working, this
+will be fixed when pipewire is configured, and after a reboot.
 
 === Configure Hyprland
 
@@ -399,8 +401,8 @@ TODO: things to try
 * Showmethekey : key logger ( https://github.com/AlynxZhou/showmethekey )
 
 === Flameshot
-Flameshot requires `grim` and the `xdg-desktop-portal-hyprland` and `xdg-desktop-portal`
-Create `flameshot.ini`
+Flameshot requires `grim` and the `xdg-desktop-portal-hyprland` and
+`xdg-desktop-portal` Create `flameshot.ini`
 [source, shell]
 ----
 mkdir -p ~/.config/flameshot
@@ -604,7 +606,8 @@ sudo systemctl start bluetooth.service
 === Pair a device
 Reference: https://wiki.archlinux.org/title/Bluetooth
 
-WARNING: You must pair the device first on linux, then on windows, then come back to Linux to edit the configuration with the Windows data.
+WARNING: You must pair the device first on linux, then on windows, then come
+back to Linux to edit the configuration with the Windows data.
 
 ==== Pair first on Linux
 
@@ -664,7 +667,10 @@ Pairing successful
 
 ==== Then Pair on Windows
 Do the pairing on Windows.
-Optional: You can use https://k210.org/linux/how_to_pair_a_low_energy_le_bluetooth_device_in_dual_boot_with_windows_linux/[this procedure] to extract data from Regedit. We will actually read the data directly from Linux.
+Optional: You can use
+https://k210.org/linux/how_to_pair_a_low_energy_le_bluetooth_device_in_dual_boot_with_windows_linux/[this
+procedure] to extract data from Regedit.
+We will actually read the data directly from Linux.
 
 === Edit the Linux config to match the windows config
 Reference: https://wiki.archlinux.org/title/Bluetooth#Extracting_on_Linux
@@ -679,8 +685,8 @@ sudo ntfs-3g /dev/nvme0n1p3 /mnt/win11 <.>
 cd /mnt/win11/Windows/System32/config
 chntpw -e SYSTEM
 ----
-<.> become root (needed to navigate /var/lib/bluetooth)
-<.> mount windows directory, to read the data directly from the Windows registry
+<.> become root (needed to navigate /var/lib/bluetooth) <.> mount windows
+directory, to read the data directly from the Windows registry
 
 **Inside `chntpw`:**
 
@@ -692,15 +698,17 @@ cd 28a4xxxxxxxx <.>
 ls <.>
 ----
 <.> could also be `cd CurrentControlSet\Services\BTHPORT\Parameters\Keys`
-<.> should list the MAC address of your BT adapter
-<.> the adapter mac address
-<.> should list the MAC addresses of the BT devices paired to this adapter under windows.
+<.> should list the MAC address of your BT adapter <.> the adapter mac
+address <.> should list the MAC addresses of the BT devices paired to this
+adapter under windows.
 
 **Locate the right device**
 
-IMPORTANT: Read https://wiki.archlinux.org/title/Bluetooth#Extracting_on_Linux to understand how to navigate BT5.1 devices vs older devices.
+IMPORTANT: Read
+https://wiki.archlinux.org/title/Bluetooth#Extracting_on_Linux to understand
+how to navigate BT5.1 devices vs older devices.
 
-For my BT5.1 device, I use the subkey : 
+For my BT5.1 device, I use the subkey :
 [source, shell]
 ----
 Node has 1 subkeys and 2 values
@@ -710,16 +718,20 @@ Node has 1 subkeys and 2 values
     16  3 REG_BINARY         <049xxxxxxxxx>
     16  3 REG_BINARY         <CentralIRK>
 ----
-<.> Use the keyname. 
+<.> Use the keyname.
 
-IMPORTANT: for my device, this value is incremented everytime a pairing happens. Note this value as you will need it below to rename the Linux config folder.
+IMPORTANT: for my device, this value is incremented everytime a pairing
+happens.
+Note this value as you will need it below to rename the Linux config folder.
 
 [source, shell]
 ----
 cd d07xxxxxxxxx
 ----
 
-IMPORTANT: If you have BT5.1 device, read https://wiki.archlinux.org/title/Bluetooth#Preparing_Bluetooth_5.1_Keys to understand exactly how to process the values you will read.
+IMPORTANT: If you have BT5.1 device, read
+https://wiki.archlinux.org/title/Bluetooth#Preparing_Bluetooth_5.1_Keys to
+understand exactly how to process the values you will read.
 
 **For my Logitech Anywhere 3S (BT5.5.1):**
 
@@ -728,14 +740,16 @@ IMPORTANT: If you have BT5.1 device, read https://wiki.archlinux.org/title/Bluet
 hex IRK
 ----
 
-Copy the value after `:00000` and before `.!\0` (so just the pair of letters) to a text file, and strip the white spaces : 
+Copy the value after `:00000` and before `.!\0` (so just the pair of
+letters) to a text file, and strip the white spaces :
 
 [source, shell]
 ----
 Value <IRK> of type REG_BINARY (3), data length 16 [0x10]
 :00000  CF 21 5C 4F C9 95 C1 7E C3 1D 20 14 57 30 DB 4E .!\O...~.. .W0.N
 ----
-In the example above, the IRK should become `CF215C4FC995C17EC31D20145730DB4E`.
+In the example above, the IRK should become
+`CF215C4FC995C17EC31D20145730DB4E`.
 
 Repeat this process for `LTK`
 [source, shell]
@@ -748,12 +762,13 @@ hex LTK
 Value <LTK> of type REG_BINARY (3), data length 16 [0x10]
 :00000  26 0C 47 08 2D 63 00 CD C8 FE 63 DE C9 B5 A4 CD &.G.-c....c.....
 ----
-In the example above, the LTK should become `260C47082D6300CDC8FE63DEC9B5A4CD`.
+In the example above, the LTK should become
+`260C47082D6300CDC8FE63DEC9B5A4CD`.
 
 Exit `chntpw` with kbd:[CTRL+C].
 
 ==== Modify Linux configuration to match Windows
-Still as root: 
+Still as root:
 
 [source, shell]
 ----
@@ -761,13 +776,16 @@ cd /var/lib/bluetooth/28\:A4\:xx\:xx\:xx\:xx/ <.>
 ls <.>
 ----
 <.> This is the MAC address of your BT controler.
-<.> This will list all the BT devices already paired with Linux. You should find one with the same, or very similar MAC address as the device you paired on windows
+<.> This will list all the BT devices already paired with Linux.
+You should find one with the same, or very similar MAC address as the device
+you paired on windows
 
 [source, shell]
 ----
 D0:xx:xx:xx:xx:01  attributes  cache  settings <.>
 ----
-<.> In this case the MAC address is almmost the same, but it ends up with `01` instead of `02` under Windows
+<.> In this case the MAC address is almmost the same, but it ends up with
+`01` instead of `02` under Windows
 
 **Rename the folder to match Windows MAC address**
 [source, shell]
@@ -780,7 +798,7 @@ nvim info
 <.> This address must be the same as retrieved from Windows.
 <.> You should see 2 files, `attributes` and `info`
 
-Edit the info as follows : 
+Edit the info as follows :
 
 [source, ini]
 ----

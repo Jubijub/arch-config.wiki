@@ -42,15 +42,24 @@ ykman fido access change-pin
 [IMPORTANT] 
 .Each key has its own private/public key pair
 ==== 
-* the tutorial below will advise to save each key as `id_ed25519_sk-<last 3 digits of the serial number>`
-* while git supports multiple `allowed_signers`, we can only configure one `user.signingkey` at a time.
-* we will thus use a udev script to listen to Yubikey insertions, and copy the relevant `id_ed25519_sk-XXX` into `id_ed25519_sk`, and git will be configured to always look for `id_ed25519_sk`.
-* Target situation for n yubikeys : 
-** Your `~/.ssh/` folder contains n pairs of private/public keys, with the last 3 digits of the serial number as a suffix.
-** Your `~/.ssh/allowed_signers` contains n lines, with each line containing the <email><public key>.
-** Git is configured as if there was only one key named `~/.ssh/id_ed25519_sk`
-** A udev script in the background monitors which key is inserted, and copies the right keys into `~/.ssh/id_ed25519_sk`.
-** All n keys have been added to Github as signing and SSH keys, and to the other services.
+* the tutorial below will advise to save each key as `id_ed25519_sk-<last 3
+  digits of the serial number>`
+* while git supports multiple `allowed_signers`, we can only configure one
+  `user.signingkey` at a time.
+* we will thus use a udev script to listen to Yubikey insertions, and copy
+  the relevant `id_ed25519_sk-XXX` into `id_ed25519_sk`, and git will be
+  configured to always look for `id_ed25519_sk`.
+* Target situation for n yubikeys :
+** Your `~/.ssh/` folder contains n pairs of private/public keys, with the
+   last 3 digits of the serial number as a suffix.
+** Your `~/.ssh/allowed_signers` contains n lines, with each line containing
+   the <email><public key>.
+** Git is configured as if there was only one key named
+   `~/.ssh/id_ed25519_sk`
+** A udev script in the background monitors which key is inserted, and
+   copies the right keys into `~/.ssh/id_ed25519_sk`.
+** All n keys have been added to Github as signing and SSH keys, and to the
+   other services.
 
 ====
 
@@ -61,7 +70,8 @@ ykman info <1>
 ssh-keygen -t ed25519-sk -O resident -O verify-required -C “<key form factor + last 3 digit serial number>” <2>
 ----
 <1> note the last 3 digits of the serial number.
-<2> when prompted, directly specify the proper name : `~/.ssh/id_ed25519_sk-XXX`
+<2> when prompted, directly specify the proper name :
+    `~/.ssh/id_ed25519_sk-XXX`
 
 You can add the `-O application=ssh:YourText` if you need more than one SSH
 key per YubiKey.
@@ -81,7 +91,9 @@ mv id_ed25519_sk_rk.pub id_ed25519_sk-XXX.pub <3>
 ----
 <1> note the last 3 digits of the serial number.
 <2> important as the -K command downloads the key in the current directory.
-<3> where XXX are the last 3 digits of the serial number. Do note that the copied key will be called `*_sk_rk`, you need to remove that `_rk`
+<3> where XXX are the last 3 digits of the serial number.
+    Do note that the copied key will be called `*_sk_rk`, you need to remove
+    that `_rk`
 
 
 ==== Edit the public key comment
@@ -109,11 +121,14 @@ The format is
 <email> <the public key>
 ----
 
-At the end, this file should contain one entry per Yubikey in your possession.
+At the end, this file should contain one entry per Yubikey in your
+possession.
 
 == Configure services to use the new keys
 === udev script to ensure multiple keys can be used
-IMPORTANT: see the explanation above, as git can only use one `user.signingkey` at a time, we will use a script to dynamically copy the right key into the `~/.ssh/id_ed25519_sk`
+IMPORTANT: see the explanation above, as git can only use one
+`user.signingkey` at a time, we will use a script to dynamically copy the
+right key into the `~/.ssh/id_ed25519_sk`
 
 ==== Create a udev rule
 Create the file `/etc/udev/rules.d/99-yubikey-renaming.rules`
@@ -178,7 +193,8 @@ git config --global commit.gpgsign true
 git config --global gpg.ssh.allowedSignersFile ~/.ssh/allowed_signers
 ----
 <1> enables SSH key signing instead of GPG.
-<2> we will use `id_ed25519_sk` no matter what. The script will ensure that it contains the right key.
+<2> we will use `id_ed25519_sk` no matter what.
+    The script will ensure that it contains the right key.
 
 === GitHub
 

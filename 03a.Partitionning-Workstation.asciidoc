@@ -31,7 +31,7 @@ NOTE: It is always assumed that Windows has been installed before Linux.
 == Workstation - dual drive dual EFI
 image::workstation.png[]
 
-In this setup, the OS selection is done at boot time via the EFI bios : 
+In this setup, the OS selection is done at boot time via the EFI bios :
 kbd:[F8] during startup, and selecting the right disk.
 This is thus a dual bootloader dual boot.
 This setup prevents any OS from messing up with the other one (I am looking

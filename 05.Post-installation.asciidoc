@@ -85,7 +85,8 @@ sudo nvim /boot/loader/entries/arch.conf
 ----
 nvidia-drm.modeset=1
 ----
-(optional since 560.35 drivers, also set `fbdev`. I keep it to be 100% sure)
+(optional since 560.35 drivers, also set `fbdev`.
+I keep it to be 100% sure)
 
 [source, bash]
 ----
@@ -189,7 +190,8 @@ Yaourt.
 
 === Yay
 
-NOTE: I originally favoured `paru`, but there has been no new binary in a year, and some completion bugs are left unfixed.
+NOTE: I originally favoured `paru`, but there has been no new binary in a
+year, and some completion bugs are left unfixed.
 
 ==== Install Rust
 [source, bash]
@@ -446,15 +448,16 @@ sudo systemctl enable --now tlp.service
 ==== Configure TLP
 Edit /etc/tlp.conf
 
-Battery for Lenovo (non Thinkpad)
-*Reference* : https://linrunner.de/tlp/settings/bc-vendors.html#lenovo-non-thinkpad-series
+Battery for Lenovo (non Thinkpad) *Reference* :
+https://linrunner.de/tlp/settings/bc-vendors.html#lenovo-non-thinkpad-series
 [source, bash]
 ----
 START_CHARGE_THRESH_BAT0=0  # dummy value
 STOP_CHARGE_THRESH_BAT0=1
 ----
 
-Restart the tlp.service `sudo systemctl restart tlp.service` , and `tlp-stats -b` to output something like
+Restart the tlp.service `sudo systemctl restart tlp.service` , and
+`tlp-stats -b` to output something like
 
 [source, bash]
 ----
@@ -482,8 +485,10 @@ the errors about those tools missing.
 yay -S bat eza fd fzf ripgrep btop
 ----
 
-* `bat` is a replacement of `cat` with syntax higlighting, line numbers, etc...
-* `eza` is a replacement of `ls` with better coloring, Git support, etc... (eza is a fork of exa which is no longer supported)
+* `bat` is a replacement of `cat` with syntax higlighting, line numbers,
+  etc...
+* `eza` is a replacement of `ls` with better coloring, Git support, etc...
+  (eza is a fork of exa which is no longer supported)
 * `fd` is an enhanced `find` with a simpler syntax.
 * `fzf` is a fuzzy search tool, to search with partial names.
 * `ripgrep` is a `grep` replacement.
@@ -611,7 +616,8 @@ set -Ux FZF_DEFAULT_OPTS "\
 ----
 
 === Fish auto env
-*Reference:* https://github.com/aohorodnyk/fish-autovenv[Fish Python Auto-env]
+*Reference:* https://github.com/aohorodnyk/fish-autovenv[Fish Python
+Auto-env]
 
 [source, shell]
 ----
@@ -625,7 +631,8 @@ chsh -s /bin/fish
 ----
 
 === Fish auto env
-*Reference:* https://github.com/aohorodnyk/fish-autovenv[Fish Python Auto-env]
+*Reference:* https://github.com/aohorodnyk/fish-autovenv[Fish Python
+Auto-env]
 
 [source, shell]
 ----

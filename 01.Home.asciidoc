@@ -8,27 +8,41 @@
 = Arch linux installation
 Julien Chappuis <jubijub@gmail.com>
 
-This document contains my detailed install procedure for Arch Linux, covering my 3 use cases : 
+This document contains my detailed install procedure for Arch Linux,
+covering my 3 use cases :
 
-* Dual install EFI Arch Linux / Windows 11 on 2 different SSD on my workstation, with the motherboard EFI bios as the OS swticher (no dual boot)
-* Dual install EFI Arch Linux / Windows 11 on 2 different SSD on my new laptop, with the motherboard EFI bios as the OS swticher (no dual boot)
-* (old laptop with one SSD) Dual boot EFI Arch Linux / Windows 11 on the same SSD on my laptop, with `systemd-bootctl` as the OS switcher
+* Dual install EFI Arch Linux / Windows 11 on 2 different SSD on my
+  workstation, with the motherboard EFI bios as the OS swticher (no dual
+  boot)
+* Dual install EFI Arch Linux / Windows 11 on 2 different SSD on my new
+  laptop, with the motherboard EFI bios as the OS swticher (no dual boot)
+* (old laptop with one SSD) Dual boot EFI Arch Linux / Windows 11 on the
+  same SSD on my laptop, with `systemd-bootctl` as the OS switcher
 
-As 90% of the steps are the same, assume a step is common to both types of install unless flagged otherwise using image:laptop.png[Laptop], image:laptop-lenovo.png[Laptop] or image:workstation.png[Workstation]. The partitionning setp (3) is split in 3 distinct files, one for each case.
+As 90% of the steps are the same, assume a step is common to both types of
+install unless flagged otherwise using image:laptop.png[Laptop],
+image:laptop-lenovo.png[Laptop] or image:workstation.png[Workstation].
+The partitionning setp (3) is split in 3 distinct files, one for each case.
 
-IMPORTANT: Windows is assumed to have been installed first (Windows installer can do messy things if it detects a Linux boot partition, such as overwriting the boot loader). This procedure will cover how to configure Windows to ensure peaceful cohabitation with Arch linux.
+IMPORTANT: Windows is assumed to have been installed first (Windows
+installer can do messy things if it detects a Linux boot partition, such as
+overwriting the boot loader).
+This procedure will cover how to configure Windows to ensure peaceful
+cohabitation with Arch linux.
 
 == Overview
 * Base install of Arch Linux
 ** disk partitionning
 ** Bootloader : `systemd-bootctl`
-** Network config through `NetworkManager`, using Intel ethernet cards + Google DNS
-* Desktop environment : 
+** Network config through `NetworkManager`, using Intel ethernet cards +
+   Google DNS
+* Desktop environment :
 ** `Wayland`
 ** `Hyprland`
-* Advanced console environment : 
+* Advanced console environment :
 ** Terminal emulator : `Ghostty`
-** Shell : `Fish` + customisations (`Fisher`, `Starship`, `fzf.fish`, etc...) + Nerd fonts with ligatures + Cattpuccin theme
+** Shell : `Fish` + customisations (`Fisher`, `Starship`, `fzf.fish`,
+   etc...) + Nerd fonts with ligatures + Cattpuccin theme
 * Dev environment
 ** `Java`, `Python`, `rust`
 ** `VS code` as the default code editor
@@ -44,8 +58,11 @@ IMPORTANT: Windows is assumed to have been installed first (Windows installer ca
 * CUDA
 
 == Conventions
-image:laptop.png[Laptop] denotes instructions valid only for the laptop (Lenovo T480s) installation
+image:laptop.png[Laptop] denotes instructions valid only for the laptop
+(Lenovo T480s) installation
 
-image:laptop-lenovo.png[Laptop] denotes instructions valid only for the new laptop (Lenovo Legion Pro 7i Gen 10)
+image:laptop-lenovo.png[Laptop] denotes instructions valid only for the new
+laptop (Lenovo Legion Pro 7i Gen 10)
 
-image:workstation.png[Workstation] denotes instructions valid only for the workstation (currently Asus Creator X870e + 9950X3D + RTX 5090)
+image:workstation.png[Workstation] denotes instructions valid only for the
+workstation (currently Asus Creator X870e + 9950X3D + RTX 5090)

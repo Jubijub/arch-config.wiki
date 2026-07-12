@@ -31,7 +31,7 @@ NOTE: It is always assumed that Windows has been installed before Linux.
 == Lenovo Laptop - dual drive dual EFI
 image::laptop-lenovo.png[]
 
-In this setup, the OS selection is done at boot time via the EFI bios : 
+In this setup, the OS selection is done at boot time via the EFI bios :
 kbd:[F12] during startup, and selecting the right disk.
 This is thus a dual bootloader dual boot.
 This setup prevents any OS from messing up with the other one (I am looking
@@ -163,7 +163,7 @@ Stay in `cgdisk`
 
 This follows exactly the partition structure given in the tables above.
 
-Still in `cgdisk`: 
+Still in `cgdisk`:
 
 * Create boot partition (`/dev/nvme1n1p2`)
 ** Select free space, choose menu:new[]  option

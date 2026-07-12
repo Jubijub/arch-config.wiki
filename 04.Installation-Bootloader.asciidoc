@@ -88,8 +88,8 @@ arch-chroot -S /mnt
 
 == Setup locales & keymaps
 
-Living in Switzerland (CH), I set my locale to fr_CH, except for display language
-where I take en_US.
+Living in Switzerland (CH), I set my locale to fr_CH, except for display
+language where I take en_US.
 This is a die hard habit from the days where localisation was terrible in
 anything else than en_US, and also because English is a concise language for
 UIs.
