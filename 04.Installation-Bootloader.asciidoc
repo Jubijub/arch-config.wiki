@@ -83,7 +83,7 @@ Verify that the file contains `/`, `/home`, , `/projects`, `/boot` and
 
 [source, bash]
 ----
-arch-chroot /mnt
+arch-chroot -S /mnt
 ----
 
 == Setup locales & keymaps
@@ -109,7 +109,7 @@ locale-gen              #<.>
 [source, bash]
 ----
 cd /etc
-sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprland_config/etc/locale.conf" -O
+sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/refs/heads/master/dotfiles/etc/locale.conf" -O
 ----
 
 
@@ -222,33 +222,41 @@ image::workstation.png[]
 ==== Network interfaces
 image::workstation.png[]
 
-My Gigabyte X570 Aorus Master exposes 3 interfaces, and the Intel X550-T2
-also exposes 2 interfaces.
-
 [%header,cols=4*]
 .Network interfaces for the workstation
 |====
 |Type|Network interface|Kernel module|Logical name
 |Wifi
-|Intel Wi_fi 6 AX210
-|iwlwifi  
-|wlan0 (also wlp8s0)
+|Qualcomm WCN785x Wifi-7
+|ath12k_wifi7_pci  
+|wlp9s0
+|Wired
+|Intel E810-XXV #1
+|ice  
+|enp8s0f0np0 
 
 |Wired
-|Aquantia AQC113
-|atlantic  
-|eno2 
+|Intel E810-XXV #2
+|ice  
+|enp8s0f1np1 
 
 |====  
 
 The name sometimes starts with enp10, enp11 or enp12.
+
+==== Install the firmware for the Qualcomm WCN7850 
+
+[source, bash]
+----
+sudo pacman -S linux-firmware-atheros
+----
 
 ==== Set hostname
 image::workstation.png[]
 
 [source, bash]
 ----
-echo blazinglyfast > /etc/hostname
+echo takemyheataway > /etc/hostname
 sudo nvim /etc/hosts      
 ----
 
@@ -257,7 +265,7 @@ sudo nvim /etc/hosts
 ----
 127.0.0.1	localhost
 ::1		    localhost
-127.0.0.1	blazinglyfast.localdomain	blazinglyfast 
+127.0.0.1	takemyheataway.localdomain	takemyheataway 
 ----
 
 ==== Force 5gbps speed and disable autonegotiation
@@ -303,7 +311,7 @@ Reboot NetworkManager service
 sudo systectl restart NetworkManager.service
 ----
 
-=== (T480S) Network configuration 
+=== (Lenovo Legion) Network configuration 
 image::laptop-lenovo.png[]
 
 ==== Network interfaces
@@ -510,7 +518,7 @@ cd /etc/pacman.d/hooks
 
 [source, bash]
 ----
-sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprland_config/etc/pacman.d/hooks/systemd-boot.hook" -O
+sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/refs/heads/master/dotfiles/etc/pacman.d/hooks/systemd-boot.hook" -O
 ----
 
 ==== Option 2 - Manual update

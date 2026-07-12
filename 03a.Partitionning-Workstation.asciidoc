@@ -46,40 +46,27 @@ the Linux boot partition if it exists.
 |====
 |Capacity|Model|Name|Device path|OS|Usage
 
-|931.51 GiB    
-|Crucial SSD MX200 1TiB SATA           
-|Disk 0
-|/dev/sda     
-|Windows   
-|Data
-
-|931.51 GiB    
-|Samsung SSD 860 EVO 1TiB SATA         
+|3.64 TiB  
+|Samsung SSD 9100 Pro 4TB        
 |Disk 1 
-|/dev/sdb     
+|/dev/nvme0n1     
 |Windows
-|/Videos2
-
-|1863 GiB    
-|Samsung SSD 980 Pro 2Tib M2.2280 NVME
-|Disk 2
-|/dev/nvme0n1 
-|Windows
-|Videos
-
-|931.50 GiB    
-|Samsung SSD 990 Pro 2Tib M2.2280 NVME
-|Disk 3
-|/dev/nvme1n1 
-|Windows     
 |OS
 
-|931.50 GiB    
+|1863 GiB    
 |Samsung SSD 990 Pro 2Tib M2.2280 NVME
-|Disk 4
+|Disk 2
+|/dev/nvme1n1 
+|Windows
+|Data
+
+|931.50 GiB    
+|Samsung SSD 9100 Pro 4TB 
+|Disk 3
 |/dev/nvme2n1 
 |Linux     
 |OS
+
 |====
 
 
@@ -114,7 +101,7 @@ This is probably overkill :smiley:
 |/home
 
 |/dev/nvme2n1p5
-|(~1.1Tio)
+|(~3Tio)
 |Linux Filesystem - 8300
 |/projects
 

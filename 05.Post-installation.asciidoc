@@ -47,14 +47,13 @@ sudo systemctl enable fstrim.timer
 sudo nvim /etc/fstab
 ----
 
-Add `,discard` after the `defaults` on the swap entry.
+Add `,discard=once` after the `defaults` on the swap entry.
 
 
 == Fix /data ownership
 [source, bash]
 ----
 sudo chown jubi /projects
-sudo chown jubi /data
 ----
 
 
@@ -70,7 +69,6 @@ sudo nvim /etc/mkinitcpio.conf
 ----
 
 * Edit the MODULES line
-
 [source, bash]
 ----
 MODULES=(nvidia nvidia_modeset nvidia_uvm nvidia_drm)
@@ -85,8 +83,9 @@ sudo nvim /boot/loader/entries/arch.conf
 
 [source, bash]
 ----
-nvidia-drm.modeset=1 nvidia-drm.fbdev=1
+nvidia-drm.modeset=1
 ----
+(optional since 560.35 drivers, also set `fbdev`. I keep it to be 100% sure)
 
 [source, bash]
 ----
@@ -106,6 +105,12 @@ sudo systemctl enable nvidia-hibernate.service
 sudo systemctl enable nvidia-resume.service
 ----
 
+Create a module option to preserve video memory allocation
+[source, bash]
+----
+sudo printf 'options nvidia NVreg_PreserveVideoMemoryAllocations=1\n' | sudo tee /etc/modprobe.d/nvidia.conf
+----
+
 == Configure Linux LTS
 
 **Note** : only do this on dual boot systems if you have extended the size
@@ -117,7 +122,7 @@ kernel update creates any issues.
 
 [source, bash]
 ----
-sudo pacman -S linux-lts linux-lts-headers
+sudo pacman -S linux-lts linux-lts-headers nvidia-open-lts
 cd /boot/loader/entries
 sudo cp arch.conf arch-lts.conf
 
@@ -177,12 +182,14 @@ git config --global user.email "<email>"    #put your <email>
 git config --global init.defaultBranch main
 ----
 
-== Install and configure Paru (AUR heper)
+== Install and configure yay (AUR heper)
 
-I use paru as my AUR helper of choice as it is a maintained successor of
+I use yay as my AUR helper of choice as it is a maintained successor of
 Yaourt.
 
-=== Paru
+=== Yay
+
+NOTE: I originally favoured `paru`, but there has been no new binary in a year, and some completion bugs are left unfixed.
 
 ==== Install Rust
 [source, bash]
@@ -192,26 +199,25 @@ rustup default stable #<.>
 ----
 <.> Installs the stable rust toolchain
 
-==== Install Paru
+==== Install yay
 [source, bash]
 ----
 cd ~
 mkdir Downloads
 cd Downloads
-git clone https://aur.archlinux.org/paru.git
-cd paru
+git clone https://aur.archlinux.org/yay.git
+cd yay
 less PKGBUILD <1>
 makepkg –si
 ----
 <1> Check that everything is OK
 
-=== Configure Paru
-Make sure that CombinedUpgrade, UpgradeMenu, NewsOnUpgrade are activated.
-Add SkipReview
+=== Configure yay
 [source, bash]
 ----
-sudo nvim /etc/paru.conf
+yay --combinedupgrade --save
 ----
+This will create `~/.config/yay/config.json`.
 
 === Configure Pacman
 
@@ -220,7 +226,7 @@ This enables colored output and parallel download.
 ----
 sudo nvim /etc/pacman.conf
 #Uncomment the line Color
-#Uncomment the line ParallelDownloads = 5
+#Uncomment the line ParallelDownloads = 5 and set to 10
 ----
 
 === Configure paccache
@@ -229,7 +235,7 @@ This enables automatic cleaning of pacman cache (weekly)
 
 [source, bash]
 ----
-paru -S pacman-contrib
+yay -S pacman-contrib
 sudo systemctl enable paccache.timer
 ----
 
@@ -243,7 +249,7 @@ sudo systemctl enable paccache.timer
 
 [source, bash]
 ----
-paru -S reflector
+yay -S reflector
 ----
 
 ==== Configure reflector (run once)
@@ -253,7 +259,7 @@ paru -S reflector
 ----
 cd /etc/xdg/reflector
 sudo rm reflector.conf
-sudo curl -L -O "https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprland_config/etc/xdg/reflector/reflector.conf"
+sudo curl -L -O "https://raw.githubusercontent.com/Jubijub/arch-config/refs/heads/master/dotfiles/etc/xdg/reflector/reflector.conf"
 sudo systemctl start reflector.service
 ----
 
@@ -310,7 +316,7 @@ sudo systemctl enable reflector.timer
 [source, bash]
 ----
 cd /etc/pacman.d/hooks
-sudo curl -L -O "https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprland_config/etc/pacman.d/hooks/mirrorupgrade.hook"
+sudo curl -L -O "https://raw.githubusercontent.com/Jubijub/arch-config/refs/heads/master/dotfiles/etc/pacman.d/hooks/mirrorupgrade.hook"
 ----
 
 ===== Manual edit of mirrorupgrade.hook
@@ -333,8 +339,7 @@ Target = pacman-mirrorlist
 Description = Updating pacman-mirrorlist with reflector and removing pacnew...
 When = PostTransaction
 Depends = reflector
-Exec = /bin/sh -c "reflector --country Switzerland --age 24 --protocol https --sort rate --verbose --save /etc/pacman.d/mirrorlist;  
-rm -f /etc/pacman.d/mirrorlist.pacnew"
+Exec=/bin/sh -c "systemctl start reflector.service; rm -f /etc/pacman.d/mirrorlist.pacnew"
 ----
 
 == Configure Cloudflare DNS
@@ -343,18 +348,20 @@ rm -f /etc/pacman.d/mirrorlist.pacnew"
 
 [source, bash]
 ----
-paru -S openresolv dnsutils
+yay -S openresolv dnsutils
 ----
 
-=== Fetch resolvconf.conf
+=== Edit resolvconf.conf
+
+==== From my config files
 
 [source, bash]
 ----
 cd /etc
-sudo curl -L -O "https://raw.githubusercontent.com/Jubijub/arch-config/master/hyprland_config/etc/resolvconf.conf"
+sudo curl -L -O "https://raw.githubusercontent.com/Jubijub/arch-config/refs/heads/master/dotfiles/etc/resolvconf.conf"
 ----
 
-=== Manually edit `resolvconf.conf`
+==== Manually edit `resolvconf.conf`
 
 [source, bash]
 ----
@@ -367,6 +374,8 @@ sudo nvim /etc/resolvconf.conf
 ----
 name_servers="1.1.1.1 1.0.0.1 2606:4700:4700::1111 2606:4700:4700::1001"
 ----
+
+=== Make NetworkManager user resolvconf
 
 [source, bash]
 ----
@@ -415,26 +424,26 @@ image::laptop-lenovo.png[]
 
 [source, bash]
 ----
-paru -S lenovolegionlinux-dkms-git
+yay -S lenovolegionlinux-dkms-git
 ----
 
 === supergfxd
 
 [source, bash]
 ----
-paru -S supergfxctl
+yay -S supergfxctl
 sudo systemctl enable supergfxd.service
 sudo systemctl start supergfxd.service
 ----
 
-== TLP / TLPUI
+=== TLP / TLPUI
 [source, bash]
 ----
-paru -S tlp tlpui
+yay -S tlp tlpui
 sudo systemctl enable --now tlp.service
 ----
 
-=== Configure TLP
+==== Configure TLP
 Edit /etc/tlp.conf
 
 Battery for Lenovo (non Thinkpad)
@@ -463,31 +472,6 @@ Parameter value range:
 ----
 <.> Note the 1 (on)
 
-== Install fonts
-
-=== Install base ttf fonts
-
-[source, shell]
-----
-paru -S ttf-dejavu noto-fonts
-----
-
-=== Install Nerd fonts (for console and coding)
-
-Nerd fonts are well known monospace coding & terminal fonts (JetBrains Mono,
-FiraCode, Inconsolatas, Droid Mono, etc...) patched with extra glyphs.
-See https://github.com/ryanoasis/nerd-fonts[Nerd fonts Github].
-Installing these fonts is the last thing required to have a fully functional
-Tide Fish prompt.
-
-[source, shell]
-----
-paru -S ttf-jetbrains-mono-nerd
-paru -S ttf-cascadia-code-nerd
-paru -S ttf-hack-nerd
-paru -S ttf-firacode-nerd  
-----
-
 == Install useful command line tools
 
 Since my `zsh` and `fish` config use those tools, installing them will fix
@@ -495,7 +479,7 @@ the errors about those tools missing.
 
 [source, shell]
 ----
-pacman -S bat eza fd fzf ripgrep btop
+yay -S bat eza fd fzf ripgrep btop
 ----
 
 * `bat` is a replacement of `cat` with syntax higlighting, line numbers, etc...
@@ -537,8 +521,8 @@ For Zsh :
 
 [source, bash]
 ----
-mkdir ~/.zfunc
-cd ~/.zfunc
+mkdir /usr/local/share/zsh/site-functions
+cd /usr/local/share/zsh/site-functions
 curl -L "https://raw.githubusercontent.com/eza-community/eza/refs/heads/main/completions/zsh/_eza" -O
 ----
 
@@ -593,8 +577,10 @@ features (suggestions, etc...).
 
 [source, shell]
 ----
+fish <.>
 curl -sL https://git.io/fisher | source && fisher install jorgebucaran/fisher
 ----
+<.> you have to be under fish for fisher to work
 
 === Catppuccin Mocha Theme
 *Reference:* https://github.com/catppuccin/fish[Github Catppuccin Fish]
@@ -621,27 +607,7 @@ Verify `~/.config/fish/config.fish`
 set -Ux FZF_DEFAULT_OPTS "\
 --height 20% --border \
 --preview 'bat --style=numbers --color=always --line-range :500 {}' \
---color=bg+:#363a4f,bg:#24273a,spinner:#f4dbd6,hl:#ed8796 \
---color=fg:#cad3f5,header:#ed8796,info:#c6a0f6,pointer:#f4dbd6 \
---color=marker:#f4dbd6,fg+:#cad3f5,prompt:#c6a0f6,hl+:#ed8796"
-----
-
-=== Configure Starship.rs theme
-
-[source, shell]
-----
-paru -S starship
-starship preset nerd-font-symbols -o ~/.config/starship.toml
-----
-
-Edit `~/.config/starship.toml` to add a shell marker
-
-[source, toml]
-----
-[shell]
-disabled = false
-fish_indicator = '[󰈺](blue)' #Fish emoji
-zsh_indicator = '[󰬡󰬚](red)'
+--color=bg+:
 ----
 
 === Fish auto env
@@ -650,6 +616,20 @@ zsh_indicator = '[󰬡󰬚](red)'
 [source, shell]
 ----
 fisher install aohorodnyk/fish-autovenv
+----
+
+=== make fish the default shell
+[source, shell]
+----
+chsh -s /bin/fish
+----
+
+=== Fish auto env
+*Reference:* https://github.com/aohorodnyk/fish-autovenv[Fish Python Auto-env]
+
+[source, shell]
+----
+fisher install SpaceShaman/autopy.fish
 ----
 
 === make fish the default shell
@@ -687,7 +667,7 @@ source ~/.zsh/catppuccin_mocha-zsh-syntax-highlighting.zsh
 === Install Zsh extensions
 [source, shell]
 ----
-paru -S zsh-completions zsh-autosuggestions zsh-fast-syntax-highlighting
+yay -S zsh-completions zsh-autosuggestions zsh-fast-syntax-highlighting
 ----
 
 === Configure Syntax highlighting
