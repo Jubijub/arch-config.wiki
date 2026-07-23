@@ -5,7 +5,7 @@
 :icons: font
 :table-stripes: even
 
-= Pre-installation - disk partitioning - Lenovo Legion 7i (dual drive / dual EFI partitions)
+= Pre-installation - disk partitioning - Lenovo Legion Pro 7i (dual drive / dual EFI partitions)
 Julien Chappuis <jubijub@gmail.com>
 
 This part follows closely the
@@ -43,7 +43,7 @@ the Linux boot partition if it exists.
 === List of drives on my laptop
 
 [%header,cols=6*, grid=rows]
-.Table List of drives
+.List of drives
 |====
 |Capacity|Model|Name|Device path|OS|Usage
 |1907 GiB    
@@ -69,8 +69,9 @@ the Linux boot partition if it exists.
 My laptop has 64GiB of ram, so I am using 64GiB of swap size.
 This is probably overkill :smiley:
 
-The linux drive also hosts a 2Gb partition used by Windows for Data storage,
-so we will partition the last 2Gb on this drive.
+The Linux drive also hosts a 1.7TiB partition used by Windows for Data
+storage (`D:`), which must be left untouched.
+We will partition the remaining ~2TiB of that drive for Linux.
 
 [%header,cols=4*]
 .Partition table for the main Arch drive
@@ -92,17 +93,17 @@ so we will partition the last 2Gb on this drive.
 |swap
 
 |/dev/nvme1n1p4
-|(128Gio)
+|128GiB
 |Linux Filesystem - 8300
 |/
 
 |/dev/nvme1n1p5
-|(500Gio)
+|500GiB
 |Linux Filesystem - 8300
 |/home
 
 |/dev/nvme1n1p6
-|(~1.3TiB)
+|all remaining space (~1.2TiB)
 |Linux Filesystem - 8300
 |/projects
 
@@ -119,16 +120,16 @@ so we will partition the last 2Gb on this drive.
 
 |/dev/nvme0n1p2
 |16MiB
-|???
-|??
+|Microsoft Reserved - 0c01
+|MSR (reserved by Windows)
 
 |/dev/nvme0n1p3
-|1.9TiB
+|1.86TiB
 |NTFS
 |C:
 
 |/dev/nvme0n1p4
-|648MiB
+|805MiB
 |NTFS
 |Recovery
 
@@ -142,8 +143,9 @@ lsblk # <.>
 lsblk -o name,size,type,mountpoints,vendor,model,label,partuuid    <.>
 fdisk -l # <.>
 ----
-<.> shows an overview as a tree <.> no spaces after the commas <.> shows a
-high level partition table for each disk
+<.> shows an overview as a tree
+<.> no spaces after the commas
+<.> shows a high level partition table for each disk
 
 == Create the partitions for the main Arch drive
 
@@ -203,15 +205,19 @@ Still in `cgdisk`:
 
 [source, bash]
 ----
-mkfs.fat -F32 /dev/nvme1n1p2 # <.>               
+mkfs.fat -F32 /dev/nvme1n1p2 -n BOOT # <.>
 mkfs.ext4 /dev/nvme1n1p4 -L ArchLinux # <.>
 mkfs.ext4 /dev/nvme1n1p5 -L Home # <.>
 mkfs.ext4 /dev/nvme1n1p6 -L Projects # <.>          
 mkswap /dev/nvme1n1p3 -L Swap # <.>
 swapon /dev/nvme1n1p3 # <.>                       
 ----
-<.> formats /boot <.> formats / <.> formats /home <.> formats /projects <.>
-declares /swap <.> enables swapping
+<.> formats /boot
+<.> formats /
+<.> formats /home
+<.> formats /projects
+<.> formats the swap partition
+<.> enables swapping
 
 === Verify that the partitions are OK
 Reference:
@@ -244,9 +250,31 @@ mount /dev/nvme1n1p5 /mnt/home
 mkdir /mnt/projects # <.>
 mount /dev/nvme1n1p6 /mnt/projects
 ----
-<.> Mount / <.> creates the `boot` mounting point and mounts /boot <.>
-creates the `data` mounting point and mounts /home <.> creates the `data`
-mounting point and mounts /projects
+<.> mounts /
+<.> creates the `boot` mounting point and mounts /boot
+<.> creates the `home` mounting point and mounts /home
+<.> creates the `projects` mounting point and mounts /projects
+
+=== Verify that everything is mounted
+
+Do this before moving on: a wrong mount here is only discovered much later,
+once `pacstrap` has already written to the wrong disk.
+
+[source, bash]
+----
+lsblk -o name,size,fstype,label,mountpoints # <.>
+swapon --show # <.>
+----
+<.> `/mnt`, `/mnt/boot`, `/mnt/home` and `/mnt/projects` must all appear in
+    the `mountpoints` column, and all of them must be on `/dev/nvme1n1`.
+<.> must list `/dev/nvme1n1p3` with type `partition`.
+    An empty output means swap is not enabled.
+
+WARNING: check that `/mnt/boot` sits on `/dev/nvme1n1p2`, and *not* on
+`/dev/nvme0n1p1`, which is the Windows EFI partition.
+Installing the bootloader onto the Windows ESP is the classic way to break
+the Windows boot entry.
+Nothing on `/dev/nvme0n1` should be mounted at all.
 
 NOTE: You can proceed to the next section.
 

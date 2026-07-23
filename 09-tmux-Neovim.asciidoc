@@ -16,7 +16,7 @@ primarily for Python / Rust usage.
 
 [source, shell]
 ----
-$ paru -S tmux tmux-plugin-manager
+$ yay -S tmux tmux-plugin-manager
 ----
 
 === Base config
@@ -100,7 +100,7 @@ Type kbd:[CTRL + SPACE] then kbd:[I] to install the plugins.
 
 [source, shell]
 ----
-$ paru -S zellij
+$ yay -S zellij
 ----
 
 === Base config
@@ -133,7 +133,7 @@ LSP Neovim tutorial]
 
 [source, shell]
 ----
-$ paru -S neovim xclip npm ripgrep
+$ yay -S neovim xclip npm ripgrep
 mkdir -p ~/.config/nvim
 mkdir -p ~/.config/nvim/lua/jubi/plugins
 mkdir -p ~/.config/nvim/lua/jubi/config

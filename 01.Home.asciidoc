@@ -9,20 +9,18 @@
 Julien Chappuis <jubijub@gmail.com>
 
 This document contains my detailed install procedure for Arch Linux,
-covering my 3 use cases :
+covering my 2 use cases :
 
 * Dual install EFI Arch Linux / Windows 11 on 2 different SSD on my
-  workstation, with the motherboard EFI bios as the OS swticher (no dual
+  workstation, with the motherboard EFI bios as the OS switcher (no dual
   boot)
-* Dual install EFI Arch Linux / Windows 11 on 2 different SSD on my new
-  laptop, with the motherboard EFI bios as the OS swticher (no dual boot)
-* (old laptop with one SSD) Dual boot EFI Arch Linux / Windows 11 on the
-  same SSD on my laptop, with `systemd-bootctl` as the OS switcher
+* Dual install EFI Arch Linux / Windows 11 on 2 different SSD on my laptop,
+  with the motherboard EFI bios as the OS switcher (no dual boot)
 
-As 90% of the steps are the same, assume a step is common to both types of
-install unless flagged otherwise using image:laptop.png[Laptop],
-image:laptop-lenovo.png[Laptop] or image:workstation.png[Workstation].
-The partitionning setp (3) is split in 3 distinct files, one for each case.
+As 90% of the steps are the same, assume a step is common to both installs
+unless flagged otherwise using image:laptop-lenovo.png[Legion] or
+image:workstation.png[Workstation].
+The partitioning step (3) is split in 2 distinct files, one for each case.
 
 IMPORTANT: Windows is assumed to have been installed first (Windows
 installer can do messy things if it detects a Linux boot partition, such as
@@ -32,8 +30,8 @@ cohabitation with Arch linux.
 
 == Overview
 * Base install of Arch Linux
-** disk partitionning
-** Bootloader : `systemd-bootctl`
+** disk partitioning
+** Bootloader : `systemd-boot` (installed and managed with `bootctl`)
 ** Network config through `NetworkManager`, using Intel ethernet cards +
    Google DNS
 * Desktop environment :
@@ -42,15 +40,18 @@ cohabitation with Arch linux.
 * Advanced console environment :
 ** Terminal emulator : `Ghostty`
 ** Shell : `Fish` + customisations (`Fisher`, `Starship`, `fzf.fish`,
-   etc...) + Nerd fonts with ligatures + Cattpuccin theme
+   etc...) + Nerd fonts with ligatures + Catppuccin theme
 * Dev environment
 ** `Java`, `Python`, `rust`
 ** `VS code` as the default code editor
 ** Git with Yubikeys in FIDO2 mode
 
-=== Laptop specific
+=== Laptop overview
 * Intel CPU configuration
 * usage of Intel wifi card with NetworkManager
+* use of Intel i915 GPU for graphic sessions
+* GPU : nvidia RTX 5080 Max-Q, drivers installed and configured, but not
+  used to drive the Wayland session
 
 === Workstation overview
 * AMD CPU configuration
@@ -58,10 +59,7 @@ cohabitation with Arch linux.
 * CUDA
 
 == Conventions
-image:laptop.png[Laptop] denotes instructions valid only for the laptop
-(Lenovo T480s) installation
-
-image:laptop-lenovo.png[Laptop] denotes instructions valid only for the new
+image:laptop-lenovo.png[Legion] denotes instructions valid only for the
 laptop (Lenovo Legion Pro 7i Gen 10)
 
 image:workstation.png[Workstation] denotes instructions valid only for the

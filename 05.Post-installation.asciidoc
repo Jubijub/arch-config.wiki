@@ -19,20 +19,19 @@ Desktop environment installation will be covered in the next page.
 
 
 == Connect to the wifi (command line)
-image::laptop.png[]
 image::laptop-lenovo.png[]
 
 [source, bash]
 ----
 ping -c 3 www.google.com <1>
-nmcli dev wifi connect <SSID> password “<password>” <2>
+nmcli dev wifi connect <SSID> password "<password>" <2>
 ping -c 3 www.google.com <3>
 ----
 <1> this should fail as the wifi is off
 <2> replace <SSID> and <password>
 <3> this should succeed
 
-== SSD care
+== SSD
 === Activate TRIM for SSDs
 
 [source, bash]
@@ -50,23 +49,30 @@ sudo nvim /etc/fstab
 Add `,discard=once` after the `defaults` on the swap entry.
 
 
-== Fix /data ownership
+== Fix /projects ownership
 [source, bash]
 ----
 sudo chown jubi /projects
 ----
 
 
-== Install nvidia drivers
+== nvidia drivers and CUDA
 image::workstation.png[]
 image::laptop-lenovo.png[]
 
 [source, bash]
 ----
-sudo pacman -S linux-headers
-sudo pacman -S nvidia-open-dkms libglvnd nvidia-utils opencl-nvidia nvidia-settings egl-wayland
+sudo pacman -S nvidia-open-dkms opencl-nvidia nvidia-settings linux-headers
 sudo nvim /etc/mkinitcpio.conf
 ----
+
+NOTE: use the DKMS variant, not the prebuilt `nvidia-open`.
+The prebuilt module is tied to one exact kernel *package release*, and the
+repos routinely drift for a day or two after a kernel bump, leaving you
+with no module at all.
+DKMS rebuilds locally against every installed kernel, which also covers the
+LTS kernel below.
+It requires the matching `-headers` package for each kernel.
 
 * Edit the MODULES line
 [source, bash]
@@ -74,19 +80,23 @@ sudo nvim /etc/mkinitcpio.conf
 MODULES=(nvidia nvidia_modeset nvidia_uvm nvidia_drm)
 ----
 
+NOTE: this is early module loading, and it is optional : `modeset` and
+`fbdev` are enabled by default since `nvidia-utils` 560.35.03-5.
+It is kept because it loads the modules before the display manager, which
+avoids startup glitches.
+It is however incompatible with hibernation (see the sleep section below),
+which is not a problem here as neither machine hibernates.
+
+No kernel parameter is needed in `arch.conf` : `nvidia-drm.modeset=1` and
+`nvidia-drm.fbdev=1` are the defaults.
+Verify with:
+
 [source, bash]
 ----
-sudo nvim /boot/loader/entries/arch.conf
+sudo cat /sys/module/nvidia_drm/parameters/modeset # <.>
+sudo cat /sys/module/nvidia_drm/parameters/fbdev
 ----
-
-* Add to options line
-
-[source, bash]
-----
-nvidia-drm.modeset=1
-----
-(optional since 560.35 drivers, also set `fbdev`.
-I keep it to be 100% sure)
+<.> both must return `Y`
 
 [source, bash]
 ----
@@ -96,34 +106,63 @@ sudo reboot
 
 * After reboot, launch `nvidia-smi` to test if all cards are detected
 
-=== Enabling persistence daemon for CUDA
+=== nvidia services
+
+==== Sleep handling
+
+Both machines suspend (closing the lid, or idle) but never hibernate : they
+are shut down or halted instead.
+The two services below save and restore the video memory around suspend,
+and only work together with the `NVreg_PreserveVideoMemoryAllocations`
+module option, so enable both or neither.
+
+[source, bash]
+----
+sudo systemctl enable nvidia-suspend.service
+sudo systemctl enable nvidia-resume.service
+printf 'options nvidia NVreg_PreserveVideoMemoryAllocations=1\n' | sudo tee /etc/modprobe.d/nvidia.conf
+----
+
+NOTE: `nvidia-hibernate.service` is deliberately not enabled.
+Hibernation would also require a `resume` hook in `/etc/mkinitcpio.conf`
+and a `resume=` kernel parameter, and it conflicts with the early module
+loading configured above.
+
+==== (Workstation) Persistence daemon
+image::workstation.png[]
+
+Keeps the driver loaded when no client is attached, which matters for long
+running CUDA jobs.
 
 [source, bash]
 ----
 sudo systemctl enable nvidia-persistenced.service
-sudo systemctl enable nvidia-suspend.service
-sudo systemctl enable nvidia-hibernate.service
-sudo systemctl enable nvidia-resume.service
 ----
 
-Create a module option to preserve video memory allocation
+==== (Legion) Dynamic Boost
+image::laptop-lenovo.png[]
+
+`nvidia-powerd` shares the power budget between the CPU and the GPU.
+This is a laptop feature and does not apply to the workstation.
+
 [source, bash]
 ----
-sudo printf 'options nvidia NVreg_PreserveVideoMemoryAllocations=1\n' | sudo tee /etc/modprobe.d/nvidia.conf
+sudo systemctl enable nvidia-powerd.service
 ----
 
 == Configure Linux LTS
 
-**Note** : only do this on dual boot systems if you have extended the size
-of Windows EFI partition.
-2 kernels take ~116MiB, which won't fit on the standard 100MiB size.
-
 The goal here is to have a backup kernel (using the LTS version) in case a
 kernel update creates any issues.
 
+No separate nvidia package is needed : `nvidia-open-dkms` rebuilds itself
+for every installed kernel, which is why `linux-lts-headers` is required
+here.
+Installing the kernel automatically generates its initramfs.
+
 [source, bash]
 ----
-sudo pacman -S linux-lts linux-lts-headers nvidia-open-lts
+sudo pacman -S linux-lts linux-lts-headers
 cd /boot/loader/entries
 sudo cp arch.conf arch-lts.conf
 
@@ -134,11 +173,10 @@ sudo nvim arch-lts.conf
 
 [source, bash]
 ----
-title Archlinux LTS
+title Arch Linux LTS
 linux vmlinuz-linux-lts
-initrd /intel-ucode.img
 initrd /initramfs-linux-lts.img
-options root=PARTUUID=xxxxxxxxxxxx rw nvidia-drm.modeset=1 nvidia-drm.fbdev=1    #this line is the same for both kernels. Don't modify the xxxxxxxx part
+options root=PARTUUID=xxxxxxxxxxxx rw    #this line is the same for both kernels. Don't modify the xxxxxxxx part
 ----
 
 [source, bash]
@@ -159,9 +197,9 @@ default arch
 
 [source, bash]
 ----
-sudo mkinitcpio -P
 sudo bootctl update
 sudo bootctl status
+sudo bootctl list
 ----
 
 
@@ -193,14 +231,6 @@ Yaourt.
 NOTE: I originally favoured `paru`, but there has been no new binary in a
 year, and some completion bugs are left unfixed.
 
-==== Install Rust
-[source, bash]
-----
-pacman -S rustup
-rustup default stable #<.>
-----
-<.> Installs the stable rust toolchain
-
 ==== Install yay
 [source, bash]
 ----
@@ -210,16 +240,9 @@ cd Downloads
 git clone https://aur.archlinux.org/yay.git
 cd yay
 less PKGBUILD <1>
-makepkg –si
+makepkg -si
 ----
 <1> Check that everything is OK
-
-=== Configure yay
-[source, bash]
-----
-yay --combinedupgrade --save
-----
-This will create `~/.config/yay/config.json`.
 
 === Configure Pacman
 
@@ -231,6 +254,16 @@ sudo nvim /etc/pacman.conf
 #Uncomment the line ParallelDownloads = 5 and set to 10
 ----
 
+=== Configure makepkg for parallel builds
+
+By default `MAKEFLAGS` is commented out in `/etc/makepkg.conf`, so every AUR
+package is compiled single threaded.
+
+[source, bash]
+----
+sudo sed -i 's/^#MAKEFLAGS=.*/MAKEFLAGS="-j$(nproc)"/' /etc/makepkg.conf
+----
+
 === Configure paccache
 
 This enables automatic cleaning of pacman cache (weekly)
@@ -240,6 +273,58 @@ This enables automatic cleaning of pacman cache (weekly)
 yay -S pacman-contrib
 sudo systemctl enable paccache.timer
 ----
+
+== Deploy dotfiles with chezmoi
+
+All my per-user configuration (everything under `~/`) and a handful of verbatim
+system files (drop-ins under `/etc`) are managed with https://www.chezmoi.io[chezmoi]
+from the https://github.com/Jubijub/arch-config[arch-config] repo. chezmoi replaces
+the per-file `curl` steps this guide used to list: once it is set up, a single
+`chezmoi apply` deploys the shell configs, Hyprland, Noctalia, ghostty, nvim, the
+wallpapers, etc., and installs the `/etc` drop-ins.
+
+NOTE: chezmoi only manages files under `$HOME`. The verbatim `/etc` files
+(`locale.conf`, `resolvconf.conf`, `reflector.conf`, the pacman hooks, and the
+Legion-only `90-hypr-gpu.rules`) are installed by a chezmoi *run-script* that copies
+them into place with `sudo` on every `apply`. In-place edits of files that a
+package creates (e.g. `greetd/config.toml`, `mkinitcpio.conf`, `pacman.conf`, the
+`localectl`-generated `00-keyboard.conf`) are NOT managed by chezmoi and stay
+documented as manual steps in this wiki. Where such a file also has a verbatim copy
+in the repo, the wiki still documents that the owning package must be installed --
+chezmoi only lays the file down, it does not pull in the package or enable the
+service.
+
+=== Install chezmoi
+
+[source, bash]
+----
+yay -S chezmoi
+----
+
+=== Point chezmoi at the repo and apply
+
+The repo is cloned to `/projects/config/arch-config`, and its `dotfiles/` subdir is
+the chezmoi source. `chezmoi init` reads `.chezmoi.toml.tmpl`, asks *once* which
+machine this is (`workstation` / `laptop`), and stores the answer in the generated
+`~/.config/chezmoi/chezmoi.toml`. Machine-specific templates (`hyprland.lua`,
+`noctalia/config.toml`) branch on that role -- no hostnames are hardcoded, so
+renaming a host changes nothing.
+
+[source, bash]
+----
+chezmoi init --source=/projects/config/arch-config/dotfiles <.>
+chezmoi diff   <.>
+chezmoi apply  <.>
+----
+<.> prompts once for the machine role, then writes `~/.config/chezmoi/chezmoi.toml`
+<.> always preview what would change before applying
+<.> deploys `~/` and runs the `/etc` install script (prompts for `sudo`)
+
+TIP: On a *fresh* machine, clone the repo first (`git clone
+https://github.com/Jubijub/arch-config /projects/config/arch-config`), then run the
+commands above. A read-only HTTPS clone needs no key; to push your own changes back,
+set up the FIDO2 SSH key from <<08.SSH-FIDO2.adoc#,SSH FIDO2>> first -- chezmoi uses
+the repo's normal git remote, so that key is picked up automatically.
 
 == Install `reflector` to manage `/etc/pacmand.d/mirrorlist` automatically
 
@@ -257,11 +342,11 @@ yay -S reflector
 ==== Configure reflector (run once)
 
 **As a service :**
+`reflector.conf` is deployed by `chezmoi apply` (see
+<<Deploy dotfiles with chezmoi>>). Once it is in place, start the service:
+
 [source, bash]
 ----
-cd /etc/xdg/reflector
-sudo rm reflector.conf
-sudo curl -L -O "https://raw.githubusercontent.com/Jubijub/arch-config/refs/heads/master/dotfiles/etc/xdg/reflector/reflector.conf"
 sudo systemctl start reflector.service
 ----
 
@@ -315,11 +400,8 @@ sudo systemctl enable reflector.timer
 
 ===== After every update of pacman-mirrorlist Using my mirrorupgrade.hook
 
-[source, bash]
-----
-cd /etc/pacman.d/hooks
-sudo curl -L -O "https://raw.githubusercontent.com/Jubijub/arch-config/refs/heads/master/dotfiles/etc/pacman.d/hooks/mirrorupgrade.hook"
-----
+`mirrorupgrade.hook` is deployed by `chezmoi apply` (see
+<<Deploy dotfiles with chezmoi>>).
 
 ===== Manual edit of mirrorupgrade.hook
 
@@ -350,18 +432,16 @@ Exec=/bin/sh -c "systemctl start reflector.service; rm -f /etc/pacman.d/mirrorli
 
 [source, bash]
 ----
-yay -S openresolv dnsutils
+yay -S openresolv bind
 ----
 
 === Edit resolvconf.conf
 
 ==== From my config files
 
-[source, bash]
-----
-cd /etc
-sudo curl -L -O "https://raw.githubusercontent.com/Jubijub/arch-config/refs/heads/master/dotfiles/etc/resolvconf.conf"
-----
+`resolvconf.conf` is deployed by `chezmoi apply` (see
+<<Deploy dotfiles with chezmoi>>). The `openresolv` package installed just above
+must be present first -- chezmoi only lays the file down.
 
 ==== Manually edit `resolvconf.conf`
 
@@ -422,13 +502,6 @@ dig -6 www.google.com
 == Lenovo Legion specific drivers
 image::laptop-lenovo.png[]
 
-=== Lenovo Legion Linux
-
-[source, bash]
-----
-yay -S lenovolegionlinux-dkms-git
-----
-
 === supergfxd
 
 [source, bash]
@@ -457,12 +530,11 @@ STOP_CHARGE_THRESH_BAT0=1
 ----
 
 Restart the tlp.service `sudo systemctl restart tlp.service` , and
-`tlp-stats -b` to output something like
+`tlp-stat -b` to output something like
 
 [source, bash]
 ----
---- TLP 1.8.0 --------------------------------------------
-
+ TLP 1.8.0 
 +++ Battery Care
 Plugin: lenovo
 Supported features: charge threshold
@@ -477,12 +549,9 @@ Parameter value range:
 
 == Install useful command line tools
 
-Since my `zsh` and `fish` config use those tools, installing them will fix
-the errors about those tools missing.
-
 [source, shell]
 ----
-yay -S bat eza fd fzf ripgrep btop
+yay -S bat eza fd fzf ripgrep btop starship vivid
 ----
 
 * `bat` is a replacement of `cat` with syntax higlighting, line numbers,
@@ -493,92 +562,60 @@ yay -S bat eza fd fzf ripgrep btop
 * `fzf` is a fuzzy search tool, to search with partial names.
 * `ripgrep` is a `grep` replacement.
 * `btop` is a `top` replacement.
+* `starship` is the prompt, used by both fish and zsh.
+* `vivid` generates a themed `LS_COLORS`.
 
-=== Configure Bat
+=== Catppuccin Mocha theming
 
-==== Configure Bat theme
+Everything is themed Catppuccin Mocha.
+Most tools inherit the palette from the terminal (Ghostty, see the Desktop
+environment page), the ones below need their own theme file.
+
+==== bat
+
 [source, shell]
 ----
 mkdir -p "$(bat --config-dir)/themes"
 wget -P "$(bat --config-dir)/themes" https://github.com/catppuccin/bat/raw/main/themes/Catppuccin%20Mocha.tmTheme
 bat cache --build
-bat --list-themes
 ----
 
-Create `~/.config/bat/config`
-[source, bash]
+`~/.config/bat/config` (which sets `--theme="Catppuccin Mocha"`) is deployed by
+`chezmoi apply` (see <<Deploy dotfiles with chezmoi>>). The theme itself is not in
+the repo -- the `bat cache --build` above is what registers it.
+
+==== btop
+
+`~/.config/btop/btop.conf` and its Catppuccin Mocha theme
+(`~/.config/btop/themes/catppuccin_mocha.theme`) are both deployed by
+`chezmoi apply` (see <<Deploy dotfiles with chezmoi>>). The relevant settings are:
+
+[source, ini]
 ----
---theme="Catppuccin Mocha"
+color_theme = "catppuccin_mocha"
+theme_background = false
 ----
 
-==== Set bat as the fzf previewer
-Edit `.zshenv`
+==== LS_COLORS, for eza, fd and ls
 
-[source, bash]
-----
-export FZF_DEFAULT_OPTS="--height 20% --border --preview 'bat --style=numbers --color=always --line-range :500 {}'"
-----
+`vivid` generates a `LS_COLORS` value from a theme.
+It is set in the shell configuration files below, so nothing to do here
+beyond installing the package.
 
-=== Configure Eza
+==== fzf and fish
 
-==== Install completion files
-For Zsh :
+Themed directly by the shell configuration files fetched below.
 
-[source, bash]
-----
-mkdir /usr/local/share/zsh/site-functions
-cd /usr/local/share/zsh/site-functions
-curl -L "https://raw.githubusercontent.com/eza-community/eza/refs/heads/main/completions/zsh/_eza" -O
-----
-
-For Fish :
-
-[source, bash]
-----
-mkdir -p ~/.config/fish/completions
-cd ~/.config/fish/completions
-curl -L "https://raw.githubusercontent.com/eza-community/eza/refs/heads/main/completions/fish/eza.fish" -O
-----
-
-Verify `.zshrc`
-[source, bash]
-----
-alias exa"exa --color --time-style=long-iso"
-alias ls="exa"
-alias la="ls --long --header --icons"
-alias lg="ls --long --header --icons --git"
-----
-
-Verify `config.fish`
-[source, bash]
-----
-alias exa"exa --color --time-style=long-iso"
-alias ls="exa"
-alias la="ls --long --header --icons"
-alias lg="ls --long --header --icons --git"
-----
-
-=== Configure fd
-Verify `.zshrc`
-[source, bash]
-----
-alias fd="fd -HI" #<.>
-----
-<.> Ensures fd doesn't filter hidden directories or files
-
-Verify `config.fish`
-[source, bash]
-----
-alias fd="fd -HI" #<.>
-----
-<.> Ensures fd doesn't filter hidden directories or files
-
+Starship is installed here because the shell configs call `starship init`,
+but its theme is configured in the Desktop environment page, once a Nerd
+Font is available.
 
 == Configure Fish
-I use Fish as my main shell for its amazing completions, and build in
+
+I use Fish as my main shell for its amazing completions and built in
 features (suggestions, etc...).
 
-=== Install Fisher plugin manager
+=== Install the Fisher plugin manager
 
 [source, shell]
 ----
@@ -587,133 +624,48 @@ curl -sL https://git.io/fisher | source && fisher install jorgebucaran/fisher
 ----
 <.> you have to be under fish for fisher to work
 
-=== Catppuccin Mocha Theme
-*Reference:* https://github.com/catppuccin/fish[Github Catppuccin Fish]
+=== Install the plugins
 
 [source, shell]
 ----
-fisher install catppuccin/fish
-fish_config theme save "Catppuccin Mocha"
+fisher install catppuccin/fish <.>
+fisher install PatrickF1/fzf.fish <.>
+fisher install SpaceShaman/autopy.fish <.>
 ----
+<.> Catppuccin theme for fish itself.
+    Activate it with `fish_config theme save "Catppuccin Mocha"`.
+<.> fzf integration.
+    Its bindings are mnemonic (Ctrl+R history, Ctrl+Alt+L git log, ...) and
+    my config rebinds directory search to Ctrl+T.
+// @claude found an issue here, how to make the search show hidden directory / files ?
+<.> automatic activation of Python virtualenvs.
 
-=== Configure fzf
+=== Fetch my configuration
 
-[source, shell]
-----
-fisher install PatrickF1/fzf.fish
-----
+`config.fish` is deployed by `chezmoi apply` (see
+<<Deploy dotfiles with chezmoi>>).
 
-==== Configure fzf to use bat
-Verify `~/.config/fish/config.fish`
+It sets the XDG directories, `EDITOR`, the `eza`/`fd` aliases, the fzf
+theme, the Ctrl+T binding and starts starship.
 
-[source, bash]
-----
-# fzf
-set -Ux FZF_DEFAULT_OPTS "\
---height 20% --border \
---preview 'bat --style=numbers --color=always --line-range :500 {}' \
---color=bg+:
-----
+=== Make fish the default shell
 
-=== Fish auto env
-*Reference:* https://github.com/aohorodnyk/fish-autovenv[Fish Python
-Auto-env]
-
-[source, shell]
-----
-fisher install aohorodnyk/fish-autovenv
-----
-
-=== make fish the default shell
-[source, shell]
-----
-chsh -s /bin/fish
-----
-
-=== Fish auto env
-*Reference:* https://github.com/aohorodnyk/fish-autovenv[Fish Python
-Auto-env]
-
-[source, shell]
-----
-fisher install SpaceShaman/autopy.fish
-----
-
-=== make fish the default shell
 [source, shell]
 ----
 chsh -s /bin/fish
 ----
 
 == Configure Zsh
-I use Zsh when a POSIX-compliant alternative is required, or when I use
-something that doesn't support Fish well, due to its amazing completion
-capabilities.
 
-note : configuration is shown for information only.
-If you use my `.zshenv` and `.zshrc` files, all the plugins will be
-configured already.
+Zsh is only kept as a POSIX-ish fallback for the rare cases where fish does
+not fit.
+It is deliberately plugin-free.
 
-=== Catppuccin Mocha Theme
-*Reference:* https://github.com/catppuccin/zsh-syntax-highlighting[Github
-Catppuccin zsh]
+=== Fetch my configuration
 
-[source, shell]
-----
-mkdir ~/.zsh
-cd ~/.zsh
-curl -L "https://raw.githubusercontent.com/catppuccin/zsh-syntax-highlighting/refs/heads/main/themes/catppuccin_mocha-zsh-syntax-highlighting.zsh" -O
-----
+`.zshenv` and `.zshrc` are deployed by `chezmoi apply` (see
+<<Deploy dotfiles with chezmoi>>).
 
-Edit `.zshrc`
-[source, bash]
-----
-source ~/.zsh/catppuccin_mocha-zsh-syntax-highlighting.zsh
-----
-
-=== Install Zsh extensions
-[source, shell]
-----
-yay -S zsh-completions zsh-autosuggestions zsh-fast-syntax-highlighting
-----
-
-=== Configure Syntax highlighting
-Add to `.zshrc`
-
-[source, bash]
-----
-source /usr/share/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
-fast-theme free
-----
-
-=== Configure Fish-like auto-suggestions
-Add to `.zshrc`
-
-[source, bash]
-----
-source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh
-----
-
-=== Configure fzf
-Add to `.zshrc`
-
-[source, bash]
-----
-#fzf
-source /usr/share/fzf/key-bindings.zsh
-source /usr/share/fzf/completion.zsh
-----
-
-Add to `.zshenv`
-
-[source, bash]
-----
-#Catpuccin Mocha theme
-export FZF_DEFAULT_OPTS="--height 20% --border \
-     --preview 'bat --style=numbers --color=always --line-range :500 {}' \
-     --color=bg+:#363a4f,bg:#24273a,spinner:#f4dbd6,hl:#ed8796 \
-     --color=fg:#cad3f5,header:#ed8796,info:#c6a0f6,pointer:#f4dbd6 \
-     --color=marker:#f4dbd6,fg+:#cad3f5,prompt:#c6a0f6,hl+:#ed8796"
-
-export MANPAGER="sh -c 'col -bx | bat -l man -p'"
-----
+`.zshenv` holds the environment (XDG directories, `EDITOR`, PATH), `.zshrc`
+the interactive part (history, completion, key bindings, tool aliases, fzf
+theme, starship).

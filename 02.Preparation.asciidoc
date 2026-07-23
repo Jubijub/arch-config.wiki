@@ -49,40 +49,42 @@ in the wiki.
 The goal is to setup the Arch install environment with the right locale, and
 enable internet.
 
-=== Botting on the USB key
+=== Booting on the USB key
 
-IMPORTANT: follow the steps below if you have an nvidia card, or the boot
-will fail:
+IMPORTANT: follow the steps below, or the boot will fail.
+Both the workstation and the Legion have an nvidia card, so this applies to
+every install covered here:
 
 * When the Arch boot menu is loaded, type kbd:[e] to edit kernel parameters
-* Append `nomodeset` at the end of the line, don't edit the other paramters
+* Append `nomodeset` at the end of the line, don't edit the other parameters
 
 === Keyboard
 
 [source, bash]
 ----
 ls /usr/share/kbd/keymaps/**/*.map.gz  # <1>
-loadkeys us-acentos.map.gz # <2>   
+loadkeys us # <2>
 ----
 <1> lists all possible keymap values
-<2> I configure all my QWERTY keyboards as US-International with dead keys
-    to enable easy en/fr typing
+<2> plain US QWERTY is enough during the install: no French typing is needed
+    here, so no dead keys.
+    The layout of the installed system is configured later, in the
+    Installation page.
 
 === Verify that the PC booted in EFI mode
 [source, bash]
 ----
 efivar -l # <1>
-cat /sys/firmware/efi/fw_platform_size # <2>
 ----
-<1> should output a lot of EFI variables
-<2> should return 64 if the system booted in UEFI mode and has 64-bits UEFI
+<1> should output a lot of EFI variables.
+    If it errors out instead, the system did not boot in UEFI mode.
 
-=== (Laptop) Connect to the wireless network
-image::laptop.png[]
+=== (Legion) Connect to the wireless network
+image::laptop-lenovo.png[]
 
 [source, bash]
 ----
-iwdctl
+iwctl
 ----
 
 Then type the following commands:
@@ -130,14 +132,10 @@ timedatectl status
 
 == Next
 Move to disk partitioning.
-I've split this section in 3 sub-entries as it was getting crowded.
-I have one workstation and 2 laptops, and the steps are specific to each :
+Both the workstation and the Lenovo Legion Pro 7i use the same scheme:
+multi-drive multi-boot, where Linux and Windows each have their own drive
+with their own EFI partition, using the motherboard UEFI boot selector to
+pick the right disk at startup.
 
-* Workstation: multi-drive multi-boot, where both Linunx and Windows have
-  their own drive with their own EFI partition, using the motherboard UEFI
-  boot selector to pick the right disk at startup.
-* T480s laptop: (legacy) Single drive dual boot, where the EFI partition is
-  shared between Windows and Linux
-* Lenovo Legion Pro 7iL dual drive multi-boot, where both Linunx and Windows
-  have their own drive with their own EFI partition, using the motherboard
-  UEFI boot selector to pick the right disk at startup.
+The steps only differ by device paths and partition sizes, so they are split
+in 2 sub-entries, one per machine.

@@ -228,7 +228,7 @@ Still on Windows, Open the `Task scheduler` :
 
 [source, shell]
 ----
-paru -S usbutils <1>
+yay -S usbutils <1>
 lsusb
 ----
 <1> provides `lsusb`
@@ -391,7 +391,7 @@ wsl --shutdown
 
 [source, shell]
 ----
-paru -S v4l-utils guvcview xorg-xeyes
+yay -S v4l-utils guvcview xorg-xeyes
 ----
 
 [source, shell]
@@ -437,7 +437,7 @@ Restart WSL.
 ==== WSL: install the kernel building pre-requisites
 [source, shell]
 ----
-paru -S base-devel pahole
+yay -S base-devel pahole
 ----
 
 ==== WSL: Configure the kernel before compilation

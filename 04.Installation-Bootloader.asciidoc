@@ -28,7 +28,7 @@ Replace CH and FR by the country codes relevant to you.
 [source, bash]
 ----
 cd /etc/pacman.d
-sudo curl -l "https://archlinux.org/mirrorlist/?country=CH&protocol=https&ip_version=6&use_mirror_status=on" -o mirrorlist
+sudo curl -L "https://archlinux.org/mirrorlist/?country=CH&protocol=https&ip_version=6&use_mirror_status=on" -o mirrorlist
 ----
 
 Edit the `mirrorlist` and uncomment the lines (remove the `#`) in front of a
@@ -40,7 +40,7 @@ Don't worry, we will update the full list later.
 [source, bash]
 ----
 pacman -Sy archlinux-keyring #<.>
-pacstrap -K /mnt base base-devel dosfstools e2fsprogs pciutils usbutils linux linux-firmware neonvim terminus-font which zsh fish wget less
+pacstrap -K /mnt base base-devel dosfstools e2fsprogs pciutils usbutils linux linux-firmware neovim terminus-font which zsh fish wget less
 ----
 <.> in the case some keys were changed after the iso was published.
 
@@ -51,12 +51,13 @@ pacstrap -K /mnt base base-devel dosfstools e2fsprogs pciutils usbutils linux li
 * `linux` : the standard kernel
 * `linux-firmware` : binary firmwares likely required by some of your
   hardware to run (wifi, graphic cards)
-* `neonvim` : a text-editor.
+* `neovim` : a text-editor.
   I kid you not.
 * `terminus-font` : larger console fonts to use on large resolution monitors
 * `which` : executable path locator
-* `zsh` : the Zsh shell
-* `fish` : the Fish shell
+* `zsh` : a bare Zsh, kept only for the rare cases where a POSIX-ish shell
+  is needed. No plugins, no configuration.
+* `fish` : the Fish shell, used as the actual login shell
 * `wget` : for the odd script that doesn' t use curl
 * `less` : to have pagination on long commands
 
@@ -76,7 +77,7 @@ I also added a few utilities that will be needed on this page.
 genfstab -U -p /mnt >> /mnt/etc/fstab
 ----
 
-Verify that the file contains `/`, `/home`, , `/projects`, `/boot` and
+Verify that the file contains `/`, `/home`, `/projects`, `/boot` and
 `swap`
 
 == Enter the freshly installed Arch
@@ -109,7 +110,7 @@ locale-gen              #<.>
 [source, bash]
 ----
 cd /etc
-sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/refs/heads/master/dotfiles/etc/locale.conf" -O
+sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/refs/heads/master/dotfiles/system/etc/locale.conf" -O
 ----
 
 
@@ -155,13 +156,25 @@ Edit `/etc/vconsole.conf` as follows:
 ----
 KEYMAP=us #<.>
 XKBLAYOUT=us
-XKBMODEL=us-acentos
+XKBMODEL=pc105 #<.>
+XKBVARIANT=altgr-intl #<.>
 FONT=ter-122n #<.>
 ----
-<.> The first 3 lines set the keyboard layout as US International with dead
-keys.
-<.> The last 2 lines set the font console to be ter-1 (good for iso-8859-15
-western europe languages) with a size 22, (n)ormal weight.
+<.> console keymap: plain US QWERTY.
+<.> keyboard *model* (physical key geometry), not a layout.
+    `pc105` is the ISO 105-key geometry, `pc104` the ANSI 104-key one.
+<.> the variant is what gives US International behaviour: AltGr+e produces
+    é, AltGr+c produces ç, without dead keys getting in the way.
+<.> sets the console font to ter-1 (good for iso-8859-15 western europe
+    languages) with a size 22, (n)ormal weight.
+
+NOTE: at this stage you are in a `chroot` with no running systemd, so
+`localectl` cannot be used and this file has to be written by hand.
+Once the system is installed and booted, keymap changes are better made
+with `localectl set-x11-keymap --no-convert us pc105 altgr-intl`, which
+also writes `/etc/X11/xorg.conf.d/00-keyboard.conf`.
+`localectl` has no command to set the console font, so `FONT=` always stays
+a manual edit here.
 
 == Set local time
 [source, bash]
@@ -173,7 +186,7 @@ hwclock --systohc
 
 WARNING: Do not try to display the content of `/etc/localtime`, it will mess
 with your command line.
-If that happens, run nnvim and exit as a fix.
+If that happens, run nvim and exit as a fix.
 
 == User management
 
@@ -187,7 +200,7 @@ passwd
 === Configure a normal non-root user
 [source, bash]
 ----
-useradd -m -g users -G wheel,storage,power,input -s /bin/zsh jubi
+useradd -m -g users -G wheel,storage,power,input -s /bin/fish jubi
 passwd jubi
 EDITOR=nvim visudo
 ----
@@ -308,7 +321,7 @@ esac
 Reboot NetworkManager service
 [source, bash]
 ----
-sudo systectl restart NetworkManager.service
+sudo systemctl restart NetworkManager.service
 ----
 
 === (Lenovo Legion) Network configuration 
@@ -317,16 +330,16 @@ image::laptop-lenovo.png[]
 ==== Network interfaces
 image::laptop-lenovo.png[]
 [%header,cols=4*]
-.Network interfaces for the workstation
+.Network interfaces for the Lenovo Legion
 |====
 |Type|Network interface|Kernel module|Logical name
-|Intel BE200 Wi-Fi 7 (802.11.be)
 |Wifi
+|Intel BE200 Wi-Fi 7 (802.11.be)
 |iwlwifi
-|wlan0
+|wlp130s0f0
 
-|Intel I226-V
 |Wired
+|Intel I226-V
 |igc
 |enp129s0
 
@@ -335,49 +348,25 @@ image::laptop-lenovo.png[]
 ==== Set hostname
 image::laptop-lenovo.png[]
 
-```shell
+[source, bash]
+----
 echo LenovoLegion > /etc/hostname
-sudo nvim /etc/hosts             #edit with the lines below
-        127.0.0.1	localhost
-        ::1		    localhost
-        127.0.1.1	LenovoLegion.localdomain	LenovoLegion
-```
+sudo nvim /etc/hosts
+----
 
-=== (T480S) Network configuration 
-image::laptop.png[]
-
-==== Network interfaces
-image::laptop.png[]
-[%header,cols=4*]
-.Network interfaces for the workstation
-|====
-|Type|Network interface|Kernel module|Logical name
-|Intel 8265/8275 802.11AC
-|Wifi
-|iwlwifi
-|wlp61s0
-
-|Intel I219-LM Gigabit
-|Wired
-|e1000e
-|eno1
-
-|====
-
-==== Set hostname
-image::laptop.png[]
-
-```shell
-echo T480s > /etc/hostname
-sudo nvim /etc/hosts             #edit with the lines below
-        127.0.0.1	localhost
-        ::1		    localhost
-        127.0.1.1	T480s.localdomain	T480s
-```
+./etc/hosts
+[source, bash]
+----
+127.0.0.1	localhost
+::1		    localhost
+127.0.0.1	LenovoLegion.localdomain	LenovoLegion
+----
 
 === Enable DHCP
 
-This assumes you have a router that can provide an IP address for you. I chose NetworkManager as it integrates well with GNOME.
+This assumes you have a router that can provide an IP address for you.
+I chose NetworkManager because it works with every desktop environment
+(Noctalia, for instance, also assumes NetworkManager for wifi).
 
 [source, bash]
 ----
@@ -386,11 +375,12 @@ sudo systemctl enable NetworkManager.service
 ----
 
 == Bootloader configuration
-I chose `systemd-bootctl` as my bootloader as it is extremely simple to configure, and I don't need the power of GRUB or the ability to "rice" my boot menu.
-Bootctl offers a simple list menu in text mode to pick the OS/kernel, and that's enough for me.
+I chose `systemd-boot` as my bootloader as it is extremely simple to configure, and I don't need the power of GRUB or the ability to "rice" my boot menu.
+It offers a simple list menu in text mode to pick the OS/kernel, and that's enough for me.
+It is installed and managed with the `bootctl` command.
 
-=== Install & configure systemd-bootctl
-==== (Workstation) Install & configure systemd-bootctl
+=== Install & configure systemd-boot
+==== (Workstation) Install & configure systemd-boot
 image::workstation.png[]
 
 ===== Install AMD microcode
@@ -400,7 +390,7 @@ image::workstation.png[]
 sudo pacman -S amd-ucode
 ----
 
-===== Configure the bootloader (systemd-bootctl)
+===== Configure the bootloader (systemd-boot)
 [source, bash]
 ----
 bootctl install
@@ -413,19 +403,42 @@ sudo nvim /boot/loader/entries/arch.conf
 ----
 title ArchLinux
 linux vmlinuz-linux
-initrd /amd-ucode.img
 initrd /initramfs-linux.img
 ----
 
+NOTE: there is deliberately no `initrd /amd-ucode.img` line here.
+See _Microcode loading_ below.
+
+IMPORTANT: check that `blkid` actually returns a PARTUUID *before* appending
+it, otherwise you silently write `options root=PARTUUID= rw` and the entry
+is broken:
+
 [source, bash]
 ----
-echo "options root=PARTUUID=$(blkid -s PARTUUID -o value /dev/nvme2n1p3) rw" >> /boot/loader/entries/arch.conf # <.>
+blkid -s PARTUUID -o value /dev/nvme2n1p3 # <.>
 ----
-<.> `/dev/nvme2n1p3`` is your `/`` partition
+<.> `/dev/nvme2n1p3` is your `/` partition.
+    This must print a UUID.
+    If it prints nothing, the device path is wrong: re-check it with
+    `lsblk` before going any further.
+
+Then execute the following to append the `options` line:
+
+[source, bash]
+----
+echo "options root=PARTUUID=$(blkid -s PARTUUID -o value /dev/nvme2n1p3) rw" >> /boot/loader/entries/arch.conf
+----
 
 Verify by typing `cat /boot/loader/entries/arch.conf` that a new line got added with a proper UUID similar to what blkid outputs (the UUID must match that of the root partition). You can check quickly using `lsblk -o name,fstype,parttype,mountpoint,label,size,partuuid` or `ls -l /dev/disk/by-partuuid`.
 
-==== (Laptop Lenovo Legion Pro 7) Install & configure systemd-bootctl
+WARNING: there must be exactly *one* `options` line in the file.
+If you ran the `echo` command twice, or ran it once with an empty PARTUUID,
+you end up with two `options` lines.
+systemd-boot concatenates them into a single kernel command line, so the
+system may still boot off the last valid `root=` while carrying a broken
+one — delete any extra line by hand.
+
+==== (Laptop Lenovo Legion Pro 7i) Install & configure systemd-boot
 image::laptop-lenovo.png[]
 
 ===== Install Intel microcode
@@ -434,7 +447,7 @@ image::laptop-lenovo.png[]
 sudo pacman -S intel-ucode
 ----
 
-===== Configure the bootloader (systemd-bootctl)
+===== Configure the bootloader (systemd-boot)
 [source, bash]
 ----
 bootctl install
@@ -447,45 +460,67 @@ sudo nvim /boot/loader/entries/arch.conf
 ----
 title Arch Linux
 linux vmlinuz-linux
-initrd /intel-ucode.img
 initrd /initramfs-linux.img
-
-echo "options root=PARTUUID=$(blkid -s PARTUUID -o value /dev/nvme1n1p4) rw" >> /boot/loader/entries/arch.conf # <.>
 ----
-<.> `/dev/nvme1n1p4`` is your `/` partition
+
+NOTE: there is deliberately no `initrd /intel-ucode.img` line here.
+See _Microcode loading_ below.
+
+IMPORTANT: check that `blkid` actually returns a PARTUUID *before* appending
+it, otherwise you silently write `options root=PARTUUID= rw` and the entry
+is broken:
+
+[source, bash]
+----
+blkid -s PARTUUID -o value /dev/nvme1n1p4 # <.>
+----
+<.> `/dev/nvme1n1p4` is your `/` partition.
+    This must print a UUID.
+    If it prints nothing, the device path is wrong: re-check it with
+    `lsblk` before going any further.
+
+Then execute the following to append the `options` line:
+
+[source, bash]
+----
+echo "options root=PARTUUID=$(blkid -s PARTUUID -o value /dev/nvme1n1p4) rw" >> /boot/loader/entries/arch.conf
+----
 
 Verify by typing `cat /boot/loader/entries/arch.conf` that a new line got added with a proper UUID similar to what blkid outputs (the UUID must match that of the root partition). You can check quickly using `lsblk -o name,fstype,parttype,mountpoint,label,size,partuuid` or `ls -l /dev/disk/by-partuuid`.
 
-==== (Laptop T480S) Install & configure systemd-bootctl
-image::laptop.png[]
+WARNING: there must be exactly *one* `options` line in the file.
+If you ran the `echo` command twice, or ran it once with an empty PARTUUID,
+you end up with two `options` lines.
+systemd-boot concatenates them into a single kernel command line, so the
+system may still boot off the last valid `root=` while carrying a broken
+one — delete any extra line by hand.
 
-===== Install Intel microcode
+=== Microcode loading
+
+`mkinitcpio` prepends the microcode to the main initramfs, so no
+`initrd /*-ucode.img` line is needed in the boot entries.
+All it requires is the `microcode` hook in `/etc/mkinitcpio.conf`, which is
+part of the shipped defaults:
+
+.excerpt of /etc/mkinitcpio.conf
+[source, ini]
+----
+HOOKS=(base udev autodetect microcode modconf kms keyboard keymap consolefont block filesystems fsck)
+----
+
+NOTE: `autodetect` before `microcode` includes only the microcode of the
+CPU building the image, which is what we want.
+Putting `microcode` first would include every CPU's microcode instead.
+
+Verify:
+
 [source, bash]
 ----
-sudo pacman -S intel-ucode
+sudo lsinitcpio --early /boot/initramfs-linux.img | grep microcode # <.>
 ----
-
-===== Configure the bootloader (systemd-bootctl)
-[source, bash]
-----
-bootctl install
-
-sudo nvim /boot/loader/entries/arch.conf
-----
-
-./boot/loader/entries/arch.conf
-[source, bash]
-----
-title Arch Linux
-linux vmlinuz-linux
-initrd /intel-ucode.img
-initrd /initramfs-linux.img
-
-echo "options root=PARTUUID=$(blkid -s PARTUUID -o value /dev/nvme0n1p6) rw" >> /boot/loader/entries/arch.conf # <.>
-----
-<.> `/dev/nvme0n1p6`` is your `/` partition
-
-Verify by typing `cat /boot/loader/entries/arch.conf` that a new line got added with a proper UUID similar to what blkid outputs (the UUID must match that of the root partition). You can check quickly using `lsblk -o name,fstype,parttype,mountpoint,label,size,partuuid` or `ls -l /dev/disk/by-partuuid`.
+<.> the `--early` flag matters: the microcode is in the prepended archive,
+    not the main image.
+    Expect `GenuineIntel.bin` (Legion) or `AuthenticAMD.bin` (workstation).
 
 === Enable enough time for kernel selection on the boot menu
 
@@ -499,8 +534,16 @@ sudo nvim /boot/loader/loader.conf
 [source, bash]
 ----
 bootctl update
-bootctl status
+bootctl status # <.>
+bootctl list # <.>
 ----
+<.> state of the installed boot loader : firmware, Secure Boot, which
+    entry is the default.
+<.> lists every boot entry as systemd-boot actually parsed it : title,
+    kernel, initrd and options.
+    This is the quickest way to spot a typo, a missing file or an empty
+    `PARTUUID`, because a broken value shows up as parsed rather than as
+    what you think you typed.
 
 Bootctl will report if the boot loader entry is misconfigured, and will usually give clear pointers. Check that all initrd paths start with a `/`, and that your root= PARTUUID points to your / partition.
 
@@ -518,7 +561,7 @@ cd /etc/pacman.d/hooks
 
 [source, bash]
 ----
-sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/refs/heads/master/dotfiles/etc/pacman.d/hooks/systemd-boot.hook" -O
+sudo curl -L "https://raw.githubusercontent.com/Jubijub/arch-config/refs/heads/master/dotfiles/system/etc/pacman.d/hooks/systemd-boot.hook" -O
 ----
 
 ==== Option 2 - Manual update
@@ -563,6 +606,9 @@ We now have a bare Archlinux install that can boot on its own.
 
 == Help, Archlinux doesn't boot on its own !
 * Boot again on the Archlinux USB key
-* Follow the _Mount the filesystem_ from 3.Pre-installation to remount the main partitions in `/mnt`.
+* Follow the _Mount the filesystem_ section of the partitioning page for
+  your machine (_03a.Partitionning-Workstation_ or
+  _03b.Partitionning-Laptop-Lenovo_) to remount the main partitions in
+  `/mnt`.
 * `arch-chroot /mnt`
 * Check each of the steps of this page, verify that your files are similar (my most common culprit is careless setup of bootctl)

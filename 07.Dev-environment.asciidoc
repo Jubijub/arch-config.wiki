@@ -20,7 +20,7 @@ to get the package name for the latest version of openjdk JDK.
 === Install
 [source, shell]
 ----
-paru -S jdk-openjdk
+yay -S jdk-openjdk
 ----
 
 == Python
@@ -38,7 +38,7 @@ paru -S jdk-openjdk
 === Base python
 [source, shell]
 ----
-paru -S python python-pip
+yay -S python python-pip
 ----
 
 === uv
@@ -46,7 +46,7 @@ paru -S python python-pip
 ==== Install uv
 [source, shell]
 ----
-paru -S uv
+yay -S uv
 ----
 
 ==== Configure Zsh
@@ -79,7 +79,7 @@ Linux install guide]
 Install the pre-requisites :
 [source, shell]
 ----
-paru -Sy libxau libxi libxss libxtst libxcursor libxcomposite libxdamage libxfixes libxrandr libxrender mesa-libgl  alsa-lib libglvnd
+yay -Sy libxau libxi libxss libxtst libxcursor libxcomposite libxdamage libxfixes libxrandr libxrender mesa-libgl  alsa-lib libglvnd
 ----
 
 Download anaconda from the site https://www.anaconda.com/products/individual
@@ -103,7 +103,7 @@ bash ~/Downloads/Anaconda3-2020.02-Linux-x86_64.sh
 === Install
 [source, shell]
 ----
-paru -S rustup
+yay -S rustup
 rustup component add rust-src rust-analyzer clippy rustfmt
 ----
 
@@ -129,7 +129,7 @@ rustup completions zsh > ~/.zfunc/_rustup
 
 [source, shell]
 ----
-paru -S visual-studio-code-bin
+yay -S visual-studio-code-bin
 ----
 
 [%header,cols="1,2,4,2"]
@@ -241,7 +241,7 @@ native Wayland <.> enables Obs capture under wayland
 == Jetbrains Toolbox
 [source, shell]
 ----
-paru –S jetbrains-toolbox 
+yay -S jetbrains-toolbox 
 ----
 
 == CUDA
@@ -253,7 +253,7 @@ CUDA on Linux installation guide]
 === Installation
 [source, shell]
 ----
-paru –S cuda
+yay -S cuda
 ----
 
 === Configure CUDA
@@ -302,7 +302,7 @@ rm -rf cuda-samples
 
 [source, shell]
 ----
-paru –S docker
+yay -S docker
 sudo systemctl enable docker.service
 sudo systemctl enable containerd.service
 ----
@@ -328,7 +328,7 @@ curl -L https://raw.githubusercontent.com/docker/cli/master/contrib/completion/f
 
 [source, shell]
 ----
-$ paru -S ruby ruby-bundler
+$ yay -S ruby ruby-bundler
 ----
 Add Ruby gems to your path
 [source, shell]
@@ -347,7 +347,7 @@ CE install guide]
 
 [source, shell]
 ----
-paru -S cairo pango ffmpeg texlive-most texlive-fontsextra
+yay -S cairo pango ffmpeg texlive-most texlive-fontsextra
 ----
 
 === Create project folder / virtualenv
