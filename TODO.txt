@@ -1,97 +1,18 @@
 =================================================================
-TODO — follow-ups after the 2026-07-23 chezmoi migration
+TODO — arch-config / wiki follow-ups
 =================================================================
 
-Run these manually (commit + push both repos, FIDO2 touch each):
-# arch-config: move wallpapers to ~/Pictures/Wallpapers
-cd /projects/config/arch-config
-git commit -F /tmp/claude-1000/-projects-config-arch-config-wiki/dafe7516-5cf4-48c1-96d3-dc257a7ebef8/scratchpad/archconfig-wallpaper-msg.txt
-git push origin master
+The 2026-07-23 chezmoi migration and the Neovim 0.12 rewrite are done and pushed.
+Only these remain:
 
-# wiki: Rust env var (07) + TODO / wallpaper-path updates
-cd /projects/config/arch-config.wiki
-git commit -F /tmp/claude-1000/-projects-config-arch-config-wiki/dafe7516-5cf4-48c1-96d3-dc257a7ebef8/scratchpad/wiki-rust-msg.txt
-git push origin master
-
-The dotfiles now live in arch-config under chezmoi (workstation / laptop roles,
-chosen once at `chezmoi init`). Both repos are pushed. Remaining work:
-
---- chezmoi / dotfiles ---------------------------------------------------------
-
-[ ] Run `chezmoi apply` on this laptop to actually deploy what is in the repo but
-    not yet live:
-      - refactors live hyprland.lua to the mainMonitor variable (functional no-op)
-      - deploys nvim, starship.toml, pipewire, and the wallpapers
-        (~/Pictures/Wallpapers/)
-      - sudo-installs the /etc drop-ins (locale, resolvconf, reflector, pacman
-        hooks, 90-hypr-gpu.rules)
-    Preview with `chezmoi diff` first.
-
-[~] Wallpaper:
-      - Hyprland's default (anime) wallpaper is now disabled in hyprland.lua
-        (force_default_wallpaper=0, disable_hyprland_logo=true).
-      - Noctalia config.toml seeds [wallpaper.default] -> beyond_the_clouds_v01.png.
-      - Files deploy to ~/Pictures/Wallpapers/ (cattpuccin_wallpaper.png,
-        beyond_the_clouds_v01.png).
-      - REMAINING: the GUI-managed ~/.local/state/noctalia/settings.toml wins on
-        an existing machine, so after `chezmoi apply` pick the wallpaper via the
-        Noctalia GUI (or clear the [wallpaper.*] entries in settings.toml).
-
-[ ] Fill the WORKSTATION template branches (currently TODO stubs) when chezmoi is
-    first run on takemyheataway:
+[ ] Fill the WORKSTATION template branches when chezmoi first runs on
+    takemyheataway (they are commented TODO stubs today):
       - dot_config/hypr/hyprland.lua.tmpl : monitors, mainMonitor, GPU env (RTX
         5090, no Intel iGPU), no laptop backlight/brightness keys
       - dot_config/noctalia/config.toml.tmpl : end-lane widgets already drop
         brightness/battery on workstation; adjust if needed
 
-[x] nvim: migrated to Neovim 0.12 (2026-07-24) -- vim.pack (no Lazy), blink.cmp +
-    colorful-menu (no nvim-cmp), flat lua/{options,keymaps,plugins/*} layout (no
-    jubi namespace), dropped vim-commentary (built-in gc), vim-illuminate
-    (built-in doc highlight), devicons -> mini.icons. Tested OK (blink + ty
-    completion). Needs `sudo pacman -S tree-sitter-cli`.
-    [x] Mason is now CONDITIONAL (lua/platform.lua): Arch uses pacman/uv servers
-        and installs no Mason plugins; other systems (Windows, Debian) install
-        mason + mason-tool-installer and auto-install lua_ls + ruff (ty stays uv).
-    [x] Wiki 09 rewritten: tmux inline config removed (chezmoi-managed), Neovim
-        walkthrough replaced by a concise package list + the Mason-elsewhere note.
-    REMAINING:
-      [ ] Still deferred: broader multi-machine config split (per-host nvim bits
-          if any ever arise); the OS/Mason split above already covers Win/Debian.
-      [ ] Watch first-run on a fresh non-Arch box (untested Mason path).
-
-[x] pipewire.conf: dropped the stale full copy (it had diverged badly from the
-    packaged default). The allowed-rates tweak is now a drop-in
-    dot_config/pipewire/pipewire.conf.d/10-clock-rates.conf; switch-on-connect was
-    already a drop-in. Wiki 06 notes both are chezmoi-deployed.
-
-[ ] bat Catppuccin theme (the .tmTheme) is NOT tracked by chezmoi; it is registered
-    by `bat cache --build` (documented in wiki 05). Fine, just noting it.
-
---- wiki -----------------------------------------------------------------------
-
-[x] 07 (Dev-environment): documented JAVA_HOME/JDK_HOME (Java section) and tidied
-    the CUDA PATH/LD_LIBRARY_PATH block, both flagged machine-specific (they go in
-    per-machine shell edits, not the shared config.fish). uv completions were
-    already documented. pyenv stays gone.
-    Residuals resolved:
-      [x] npm: dropped. The ~/.npm-packages global-prefix setup is unused (no npm
-          in a long time); no Node section added. NOTE: 09 still installs `npm` as
-          a Neovim/Mason dependency (npm-based LSP servers) — left in place; remove
-          it from 09 too if you don't want mason's npm LSPs.
-      [x] ~/.zfunc: resolved by dropping the zsh rustup-completion line from 07
-          (fpath+=~/.zfunc was intentionally removed; zsh is a fallback). Re-add
-          fpath to .zshrc if you ever want zsh completions back.
-      [x] Rust: documented ~/.cargo/bin on PATH (fish_add_path) in 07.
-
-[x] 08 (SSH FIDO2): verified consistent. The page is entirely FIDO2 / SSH-signing
-    (gpg.format ssh); no stale gpg-agent SSH_AUTH_SOCK / GPG_TTY / gpg-connect-agent
-    content, matching the .zshenv/.zshrc cleanup. Nothing to change.
-
-[x] 10/11 (WSL / Windows): decided to KEEP both pages in this wiki (they already
-    got the paru -> yay fix).
-
---- repo tidy ------------------------------------------------------------------
-
-[x] Deleted the four unreferenced doc screenshots from arch-config/dotfiles/
-    (overview.png, bar-wallpaper.png, bat_btm_neofetch.png, vscode-git-chrome.png);
-    trimmed .chezmoiignore accordingly (~20 MB freed).
+[ ] nvim on other machines:
+      - the Mason fallback path (Windows / Debian, gated by lua/platform.lua) is
+        untested -- exercise it on a fresh non-Arch box.
+      - a broader per-host nvim split if any machine-specific bits ever arise.

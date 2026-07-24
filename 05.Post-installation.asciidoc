@@ -576,7 +576,8 @@ environment page), the ones below need their own theme file.
 [source, shell]
 ----
 mkdir -p "$(bat --config-dir)/themes"
-wget -P "$(bat --config-dir)/themes" https://github.com/catppuccin/bat/raw/main/themes/Catppuccin%20Mocha.tmTheme
+curl -L "https://github.com/catppuccin/bat/raw/main/themes/Catppuccin%20Mocha.tmTheme" \
+  -o "$(bat --config-dir)/themes/Catppuccin Mocha.tmTheme"
 bat cache --build
 ----
 
