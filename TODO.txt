@@ -44,7 +44,17 @@ chosen once at `chezmoi init`). Both repos are pushed. Remaining work:
       - dot_config/noctalia/config.toml.tmpl : end-lane widgets already drop
         brightness/battery on workstation; adjust if needed
 
-[ ] nvim: make it multi-machine / multi-OS aware (deferred).
+[~] nvim: migrated to Neovim 0.12 (2026-07-24) -- vim.pack (no Lazy), blink.cmp +
+    colorful-menu (no nvim-cmp), flat lua/{options,keymaps,plugins/*} layout (no
+    jubi namespace), no Mason (LSP servers from the system), dropped
+    vim-commentary (built-in gc), vim-illuminate (built-in doc highlight),
+    devicons -> mini.icons. Needs `sudo pacman -S tree-sitter-cli`.
+    REMAINING:
+      [ ] Test end-to-end and fix first-run issues (treesitter main API,
+          textobjects select API, ty LSP cmd, blink + colorful-menu draw).
+      [ ] Rewrite the wiki 09 Neovim section (Lazy/Mason/nvim-cmp subsections are
+          stale; only the install + structure blocks were updated).
+      [ ] Still deferred: make the nvim config multi-machine / multi-OS aware.
 
 [x] pipewire.conf: dropped the stale full copy (it had diverged badly from the
     packaged default). The allowed-rates tweak is now a drop-in

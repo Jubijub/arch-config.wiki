@@ -126,26 +126,54 @@ $ curl -O https://raw.githubusercontent.com/catppuccin/zellij/refs/heads/main/ca
 
 
 == Neovim
+
+WARNING: As of 2026-07-24 the config was migrated to Neovim 0.12 and much of the
+detailed walkthrough below is now stale. The current config uses the built-in
+`vim.pack` (no Lazy), `blink.cmp` + `colorful-menu.nvim` (no nvim-cmp), a flat
+`lua/{options,keymaps,plugins/*}` layout (no `jubi/` namespace), and LSP servers
+installed from the system (no Mason). It is chezmoi-managed
+(`dotfiles/dot_config/nvim/`) and deploys with `chezmoi apply`. A full rewrite of
+the sections below is pending -- see TODO.txt. The install steps and structure
+here are current; the Lazy / Mason / nvim-cmp subsections are not.
+
 === Base Install
 
-*Reference* : https://www.youtube.com/watch?v=w7i4amO_zaE[ThePrimeagen 0 to
-LSP Neovim tutorial]
+The config itself is deployed by `chezmoi apply`; you only need the runtime tools:
 
 [source, shell]
 ----
-$ yay -S neovim xclip npm ripgrep
-mkdir -p ~/.config/nvim
-mkdir -p ~/.config/nvim/lua/jubi/plugins
-mkdir -p ~/.config/nvim/lua/jubi/config
-cd ~/.config/nvim
+# editor + core tools
+yay -S neovim xclip ripgrep tree-sitter-cli base-devel
+
+# LSP servers (no Mason -- install them on the system)
+yay -S lua-language-server ruff
+uv tool install ty            # Astral's Python type checker
+
+# JS formatting via conform (prettierd/prettier) needs npm
+yay -S npm
 ----
 
-=== Initialize the "jubi" package
+* `tree-sitter-cli` is REQUIRED: nvim-treesitter's `main` branch compiles parsers
+  with it. Without it, nvim errors on launch
+  (`Error during "tree-sitter build" ... ENOENT ... 'tree-sitter'`).
+* `base-devel` provides `make` / `cc` to build `telescope-fzf-native`.
+* `uv tool install ty` installs https://github.com/astral-sh/ty[ty] (Astral's
+  Python type checker) as a standalone, uv-managed CLI in `~/.local/bin` -- keep
+  that directory on `$PATH` so nvim can start it. It is deliberately NOT a project
+  dependency; upgrade it with `uv tool upgrade ty`. The nvim LSP launches it with
+  `ty server` (see `lua/plugins/lsp.lua`). `lua-language-server` and `ruff` come
+  straight from the Arch repos instead.
+* On first launch `vim.pack` clones every plugin and `blink.cmp` downloads its
+  prebuilt fuzzy-matcher binary, so the first start needs network access.
+
+=== Structure
+
+The entry point `~/.config/nvim/init.lua` loads three modules:
 [source, lua]
 ----
-require("jubi.remap")
-require("jubi.set")
-require("jubi.config.lazy")
+require("options")   -- lua/options.lua  (was set.lua)
+require("keymaps")   -- lua/keymaps.lua  (was remap.lua)
+require("plugins")   -- lua/plugins/init.lua declares vim.pack plugins + config
 ----
 
 === Custom remaps
