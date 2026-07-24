@@ -2,15 +2,15 @@
 TODO — follow-ups after the 2026-07-23 chezmoi migration
 =================================================================
 
-Run these manually : 
-# arch-config: starship refresh + drop vendored hyprctl completion
+Run these manually (commit + push both repos, FIDO2 touch each):
+# arch-config: pipewire drop-in, wallpaper config, drop screenshots
 cd /projects/config/arch-config
-git commit -F /tmp/claude-1000/-projects-config-arch-config-wiki/dafe7516-5cf4-48c1-96d3-dc257a7ebef8/scratchpad/archconfig-followup-msg.txt
+git commit -F /tmp/claude-1000/-projects-config-arch-config-wiki/dafe7516-5cf4-48c1-96d3-dc257a7ebef8/scratchpad/archconfig-todo-msg.txt
 git push origin master
 
-# wiki: hyprctl fetch doc + TODO.txt
+# wiki: dev env vars (07), pipewire drop-ins (06), TODO progress
 cd /projects/config/arch-config.wiki
-git commit -F /tmp/claude-1000/-projects-config-arch-config-wiki/dafe7516-5cf4-48c1-96d3-dc257a7ebef8/scratchpad/wiki-followup-msg.txt
+git commit -F /tmp/claude-1000/-projects-config-arch-config-wiki/dafe7516-5cf4-48c1-96d3-dc257a7ebef8/scratchpad/wiki-todo-msg.txt
 git push origin master
 
 The dotfiles now live in arch-config under chezmoi (workstation / laptop roles,
@@ -27,9 +27,15 @@ chosen once at `chezmoi init`). Both repos are pushed. Remaining work:
         hooks, 90-hypr-gpu.rules)
     Preview with `chezmoi diff` first.
 
-[ ] Point Noctalia at a wallpaper now that both live in ~/.local/share/wallpapers/
-    (cattpuccin_wallpaper.png, beyond_the_clouds_v01.png). Was deferred pending
-    the Noctalia mechanism.
+[~] Wallpaper:
+      - Hyprland's default (anime) wallpaper is now disabled in hyprland.lua
+        (force_default_wallpaper=0, disable_hyprland_logo=true).
+      - Noctalia config.toml seeds [wallpaper.default] -> beyond_the_clouds_v01.png.
+      - Files deploy to ~/.local/share/wallpapers/ (cattpuccin_wallpaper.png,
+        beyond_the_clouds_v01.png).
+      - REMAINING: the GUI-managed ~/.local/state/noctalia/settings.toml wins on
+        an existing machine, so after `chezmoi apply` pick the wallpaper via the
+        Noctalia GUI (or clear the [wallpaper.*] entries in settings.toml).
 
 [ ] Fill the WORKSTATION template branches (currently TODO stubs) when chezmoi is
     first run on takemyheataway:
@@ -40,27 +46,38 @@ chosen once at `chezmoi init`). Both repos are pushed. Remaining work:
 
 [ ] nvim: make it multi-machine / multi-OS aware (deferred).
 
-[ ] pipewire.conf carried over is a full copy of the system default + one
-    allowed-rates tweak — fragile across pipewire versions. Consider converting the
-    tweak to a ~/.config/pipewire/pipewire.conf.d/ drop-in and dropping the full copy.
+[x] pipewire.conf: dropped the stale full copy (it had diverged badly from the
+    packaged default). The allowed-rates tweak is now a drop-in
+    dot_config/pipewire/pipewire.conf.d/10-clock-rates.conf; switch-on-connect was
+    already a drop-in. Wiki 06 notes both are chezmoi-deployed.
 
 [ ] bat Catppuccin theme (the .tmTheme) is NOT tracked by chezmoi; it is registered
     by `bat cache --build` (documented in wiki 05). Fine, just noting it.
 
 --- wiki -----------------------------------------------------------------------
 
-[ ] 07 (Dev-environment): re-home the dev env vars that were stripped from .zshenv
-    during the shell cleanup — JAVA_HOME, JDK_HOME, LD_LIBRARY_PATH (cuda), PATH
-    entries for cuda and ~/.npm-packages, the uv shell completions, and
-    fpath+=~/.zfunc. NOTE: pyenv is gone (uv replaced it) — do NOT reinstate it.
+[x] 07 (Dev-environment): documented JAVA_HOME/JDK_HOME (Java section) and tidied
+    the CUDA PATH/LD_LIBRARY_PATH block, both flagged machine-specific (they go in
+    per-machine shell edits, not the shared config.fish). uv completions were
+    already documented. pyenv stays gone.
+    Residuals still open:
+      [ ] ~/.npm-packages/bin PATH: no Node/npm section exists in 07 and it's
+          unclear the global-npm-prefix setup is still used — add a Node section or
+          drop the PATH entry.
+      [ ] fpath+=~/.zfunc was removed from .zshrc in the cleanup, so the zsh
+          completions the Rust section writes to ~/.zfunc/_rustup won't load. Either
+          re-add fpath to .zshrc or drop the zsh-completion lines (zsh is a
+          fallback now).
 
-[ ] 08 (SSH FIDO2): confirm the page matches the .zshenv change where the
-    gpg-agent SSH_AUTH_SOCK / GPG_TTY setup was removed (everything moved to FIDO2).
+[x] 08 (SSH FIDO2): verified consistent. The page is entirely FIDO2 / SSH-signing
+    (gpg.format ssh); no stale gpg-agent SSH_AUTH_SOCK / GPG_TTY / gpg-connect-agent
+    content, matching the .zshenv/.zshrc cleanup. Nothing to change.
 
-[ ] 10/11 (WSL / Windows): decide whether these pages stay in this wiki.
+[x] 10/11 (WSL / Windows): decided to KEEP both pages in this wiki (they already
+    got the paru -> yay fix).
 
 --- repo tidy ------------------------------------------------------------------
 
-[ ] Unreferenced doc screenshots in arch-config/dotfiles/ (overview.png,
-    bar-wallpaper.png, bat_btm_neofetch.png, vscode-git-chrome.png) — the rewritten
-    README no longer uses them. Keep or delete.
+[x] Deleted the four unreferenced doc screenshots from arch-config/dotfiles/
+    (overview.png, bar-wallpaper.png, bat_btm_neofetch.png, vscode-git-chrome.png);
+    trimmed .chezmoiignore accordingly (~20 MB freed).

@@ -23,6 +23,18 @@ to get the package name for the latest version of openjdk JDK.
 yay -S jdk-openjdk
 ----
 
+=== Configure
+Point `JAVA_HOME` / `JDK_HOME` at the default JVM. These are dev/machine-specific,
+so add them to your shell config manually rather than to the chezmoi-managed
+`config.fish` -- keep that shared file minimal (see the CUDA note below for the
+same principle):
+
+[source, fish]
+----
+set -gx JAVA_HOME /usr/lib/jvm/default
+set -gx JDK_HOME  /usr/lib/jvm/default
+----
+
 == Python
 
 [TIP] 
@@ -257,11 +269,19 @@ yay -S cuda
 ----
 
 === Configure CUDA
+Add CUDA to the shell environment (fish shown; use the `export` equivalents for
+zsh):
 
-* Edit shell config
-* Add to `$PATH` : `/opt/cuda/bin`
-* Add to `fish.config` : `set -gx LD_LIBRARY_PATH LD_LIBRARY_PATH
-  /opt/cuda/lib64`
+[source, fish]
+----
+fish_add_path /opt/cuda/bin
+set -gx LD_LIBRARY_PATH $LD_LIBRARY_PATH /opt/cuda/lib64
+----
+
+NOTE: these are machine-specific -- only add them on a machine that actually has
+CUDA. The chezmoi-managed `config.fish` is kept minimal and shared across
+machines, so dev-tool env vars like this (and `JAVA_HOME` above) live in your
+per-machine shell edits, not in the tracked config.
 
 === Install samples
 

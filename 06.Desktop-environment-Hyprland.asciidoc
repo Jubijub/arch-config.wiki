@@ -531,13 +531,10 @@ version, so upstream changes silently stop reaching you across upgrades — a
 classic source of "audio broke after an update". Use drop-in fragments instead;
 they are merged on top of the packaged defaults.
 
-[source, shell]
-----
-mkdir -p ~/.config/pipewire/pipewire.conf.d/
-nvim ~/.config/pipewire/pipewire.conf.d/10-clock-rates.conf
-----
-
-The setting must be nested inside `context.properties`:
+This drop-in is deployed by `chezmoi apply`
+(`dot_config/pipewire/pipewire.conf.d/10-clock-rates.conf`, see the chezmoi
+section in <<05.Post-installation.adoc#,Post-installation>>). It nests the setting
+inside `context.properties`:
 
 [source, javascript]
 ----
@@ -567,11 +564,9 @@ anywhere" cases immediately.
 *Reference*:
 https://wiki.archlinux.org/title/PipeWire#Sound_does_not_automatically_switch_when_connecting_a_new_device
 
-[source, shell]
-----
-mkdir -p ~/.config/pipewire/pipewire-pulse.conf.d/
-nvim ~/.config/pipewire/pipewire-pulse.conf.d/switch-on-connect.conf
-----
+This drop-in is deployed by `chezmoi apply`
+(`dot_config/pipewire/pipewire-pulse.conf.d/switch-on-connect.conf`, see the
+chezmoi section in <<05.Post-installation.adoc#,Post-installation>>):
 
 [source, javascript]
 ----
