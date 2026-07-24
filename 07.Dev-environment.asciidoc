@@ -128,12 +128,25 @@ rustup toolchain install stable
 rustup default stable
 ----
 
+==== Environment
+Add cargo's bin directory to `$PATH` so the rustup toolchain shims and anything
+installed with `cargo install` are found. Machine-specific, so add it to your shell
+config (like the CUDA / Java vars above), not the shared `config.fish`:
+
+[source, fish]
+----
+fish_add_path ~/.cargo/bin
+----
+
 ==== Shell completions
 [source, shell]
 ----
 rustup completions fish > ~/.config/fish/completions/rustup.fish
-rustup completions zsh > ~/.zfunc/_rustup
 ----
+
+NOTE: the zsh completion (`rustup completions zsh > ~/.zfunc/_rustup`) was dropped:
+`fpath+=~/.zfunc` was removed from `.zshrc` in the shell cleanup and zsh is now only
+a plugin-free fallback. Re-add the fpath line to `.zshrc` if you want it back.
 
 == Visual Studio Code (code)
 
