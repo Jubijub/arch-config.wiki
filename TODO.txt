@@ -44,17 +44,20 @@ chosen once at `chezmoi init`). Both repos are pushed. Remaining work:
       - dot_config/noctalia/config.toml.tmpl : end-lane widgets already drop
         brightness/battery on workstation; adjust if needed
 
-[~] nvim: migrated to Neovim 0.12 (2026-07-24) -- vim.pack (no Lazy), blink.cmp +
+[x] nvim: migrated to Neovim 0.12 (2026-07-24) -- vim.pack (no Lazy), blink.cmp +
     colorful-menu (no nvim-cmp), flat lua/{options,keymaps,plugins/*} layout (no
-    jubi namespace), no Mason (LSP servers from the system), dropped
-    vim-commentary (built-in gc), vim-illuminate (built-in doc highlight),
-    devicons -> mini.icons. Needs `sudo pacman -S tree-sitter-cli`.
+    jubi namespace), dropped vim-commentary (built-in gc), vim-illuminate
+    (built-in doc highlight), devicons -> mini.icons. Tested OK (blink + ty
+    completion). Needs `sudo pacman -S tree-sitter-cli`.
+    [x] Mason is now CONDITIONAL (lua/platform.lua): Arch uses pacman/uv servers
+        and installs no Mason plugins; other systems (Windows, Debian) install
+        mason + mason-tool-installer and auto-install lua_ls + ruff (ty stays uv).
+    [x] Wiki 09 rewritten: tmux inline config removed (chezmoi-managed), Neovim
+        walkthrough replaced by a concise package list + the Mason-elsewhere note.
     REMAINING:
-      [ ] Test end-to-end and fix first-run issues (treesitter main API,
-          textobjects select API, ty LSP cmd, blink + colorful-menu draw).
-      [ ] Rewrite the wiki 09 Neovim section (Lazy/Mason/nvim-cmp subsections are
-          stale; only the install + structure blocks were updated).
-      [ ] Still deferred: make the nvim config multi-machine / multi-OS aware.
+      [ ] Still deferred: broader multi-machine config split (per-host nvim bits
+          if any ever arise); the OS/Mason split above already covers Win/Debian.
+      [ ] Watch first-run on a fresh non-Arch box (untested Mason path).
 
 [x] pipewire.conf: dropped the stale full copy (it had diverged badly from the
     packaged default). The allowed-rates tweak is now a drop-in
