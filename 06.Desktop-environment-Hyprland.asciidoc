@@ -32,6 +32,16 @@ yay -S hyprland hyprcursor libva libva-nvidia-driver wayland-protocols xdg-deskt
 * `xdg-desktop-portal-gtk` as it's the fallback for the filepicker
 * `ghostty`: my favourite terminal
 
+The `hyprctl` fish completion is not shipped by the package. It is maintained
+upstream, so rather than vendoring it in the dotfiles, fetch it straight from the
+Hyprland source into fish's completions directory:
+
+[source, bash]
+----
+curl -L "https://raw.githubusercontent.com/hyprwm/Hyprland/refs/heads/main/hyprctl/hyprctl.fish" \
+  -o ~/.config/fish/completions/hyprctl.fish
+----
+
 At this point you can launch hyprland via `start-hyprland`
 
 Start it once, quit it (SUPER+M) and reboot.

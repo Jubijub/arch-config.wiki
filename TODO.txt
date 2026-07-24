@@ -1,0 +1,66 @@
+=================================================================
+TODO — follow-ups after the 2026-07-23 chezmoi migration
+=================================================================
+
+Run these manually : 
+# arch-config: starship refresh + drop vendored hyprctl completion
+cd /projects/config/arch-config
+git commit -F /tmp/claude-1000/-projects-config-arch-config-wiki/dafe7516-5cf4-48c1-96d3-dc257a7ebef8/scratchpad/archconfig-followup-msg.txt
+git push origin master
+
+# wiki: hyprctl fetch doc + TODO.txt
+cd /projects/config/arch-config.wiki
+git commit -F /tmp/claude-1000/-projects-config-arch-config-wiki/dafe7516-5cf4-48c1-96d3-dc257a7ebef8/scratchpad/wiki-followup-msg.txt
+git push origin master
+
+The dotfiles now live in arch-config under chezmoi (workstation / laptop roles,
+chosen once at `chezmoi init`). Both repos are pushed. Remaining work:
+
+--- chezmoi / dotfiles ---------------------------------------------------------
+
+[ ] Run `chezmoi apply` on this laptop to actually deploy what is in the repo but
+    not yet live:
+      - refactors live hyprland.lua to the mainMonitor variable (functional no-op)
+      - deploys nvim, starship.toml, pipewire, and the wallpapers
+        (~/.local/share/wallpapers/)
+      - sudo-installs the /etc drop-ins (locale, resolvconf, reflector, pacman
+        hooks, 90-hypr-gpu.rules)
+    Preview with `chezmoi diff` first.
+
+[ ] Point Noctalia at a wallpaper now that both live in ~/.local/share/wallpapers/
+    (cattpuccin_wallpaper.png, beyond_the_clouds_v01.png). Was deferred pending
+    the Noctalia mechanism.
+
+[ ] Fill the WORKSTATION template branches (currently TODO stubs) when chezmoi is
+    first run on takemyheataway:
+      - dot_config/hypr/hyprland.lua.tmpl : monitors, mainMonitor, GPU env (RTX
+        5090, no Intel iGPU), no laptop backlight/brightness keys
+      - dot_config/noctalia/config.toml.tmpl : end-lane widgets already drop
+        brightness/battery on workstation; adjust if needed
+
+[ ] nvim: make it multi-machine / multi-OS aware (deferred).
+
+[ ] pipewire.conf carried over is a full copy of the system default + one
+    allowed-rates tweak — fragile across pipewire versions. Consider converting the
+    tweak to a ~/.config/pipewire/pipewire.conf.d/ drop-in and dropping the full copy.
+
+[ ] bat Catppuccin theme (the .tmTheme) is NOT tracked by chezmoi; it is registered
+    by `bat cache --build` (documented in wiki 05). Fine, just noting it.
+
+--- wiki -----------------------------------------------------------------------
+
+[ ] 07 (Dev-environment): re-home the dev env vars that were stripped from .zshenv
+    during the shell cleanup — JAVA_HOME, JDK_HOME, LD_LIBRARY_PATH (cuda), PATH
+    entries for cuda and ~/.npm-packages, the uv shell completions, and
+    fpath+=~/.zfunc. NOTE: pyenv is gone (uv replaced it) — do NOT reinstate it.
+
+[ ] 08 (SSH FIDO2): confirm the page matches the .zshenv change where the
+    gpg-agent SSH_AUTH_SOCK / GPG_TTY setup was removed (everything moved to FIDO2).
+
+[ ] 10/11 (WSL / Windows): decide whether these pages stay in this wiki.
+
+--- repo tidy ------------------------------------------------------------------
+
+[ ] Unreferenced doc screenshots in arch-config/dotfiles/ (overview.png,
+    bar-wallpaper.png, bat_btm_neofetch.png, vscode-git-chrome.png) — the rewritten
+    README no longer uses them. Keep or delete.
