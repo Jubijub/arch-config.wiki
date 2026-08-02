@@ -102,24 +102,21 @@ hyprctl devices | grep -A3 "main: yes"
 
 ===== Login prompt (greetd)
 
-`noctalia-greeter` runs its own wlroots compositor and reads neither `localectl`
-nor `hyprland.lua`, so the login prompt needs its own setting:
+`noctalia-greeter` runs its own compositor and, crucially, greetd hands the greeter
+an *empty* environment -- so `XKB_DEFAULT_*` env vars (and any
+`greetd.service.d` drop-in) never reach it. The greeter reads its keyboard from its
+own `greeter.toml` instead (precedence #1), so set the layout there.
 
-[source, bash]
-----
-sudo mkdir -p /etc/systemd/system/greetd.service.d
-sudo tee /etc/systemd/system/greetd.service.d/xkb.conf >/dev/null <<'EOF'
-[Service]
-Environment=XKB_DEFAULT_LAYOUT=us
-Environment=XKB_DEFAULT_VARIANT=altgr-intl
-Environment=XKB_DEFAULT_MODEL=pc105
-EOF
-sudo systemctl daemon-reload
-----
+`/var/lib/noctalia-greeter/greeter.toml` is deployed by `chezmoi apply` (see the
+chezmoi bootstrap section in <<05.Post-installation.adoc#,Post-installation>>); it
+carries the `[keyboard]` layout (`us` / `altgr-intl`) and a Catppuccin Mocha
+`[appearance.palette]`. Because `greeter.toml` is declarative, the greeter never
+overwrites it (Sync writes a separate `sync.toml`, and `greeter.toml` wins), so the
+same file gives an identical greeter on every machine.
 
 WARNING: Never `systemctl restart greetd` from inside a running session -- greetd
-owns the VT and restarting it kills the session. `daemon-reload` is enough; the
-drop-in applies at next boot.
+owns the VT and restarting it kills your session. The `greeter.toml` change applies
+at the next login.
 
 ===== GTK4 apps (nautilus)
 
@@ -131,7 +128,7 @@ hl.env("GTK_IM_MODULE", "simple") <.>
 ----
 <.> selects `GtkIMContextSimple`, GTK's built-in compose implementation
 
-==== Prevent Hyprland from using the nVidia dGPU
+==== (Laptop) Prevent Hyprland from using the nVidia dGPU
 
 WARNING: Read the information below if you need to use the Nvidia GPU
 
@@ -139,7 +136,7 @@ WARNING: Read the information below if you need to use the Nvidia GPU
 * Games can still use the RTX 5080 on demand: launch with __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only %command% (Steam) — NVIDIA wakes for the game and sleeps after.
 If, after logging in, NVIDIA still shows active rather than suspended, it's because Chrome/Code/noctalia can hold it open. The compositor was the main always-on holder; the app-level part is helped by not setting __GLX_VENDOR_LIBRARY_NAME=nvidia / LIBVA_DRIVER_NAME=nvidia globally.
 
-===== Ensure a stable symlink for the iGPU
+===== (Laptop) Ensure a stable symlink for the iGPU
 image::laptop-lenovo.png[]
 
 The rule creates stable, colon-free `/dev/dri/intel-igpu` and
@@ -178,6 +175,31 @@ fuser -v /dev/nvidia*
 nvidia-smi
 ----
 
+==== (Workstation) Force Hyprland onto the NVIDIA GPU
+image::workstation.png[]
+
+The workstation is the inverse of the laptop: its monitor (DP-5) is wired to the
+RTX 5090, and there is a small AMD iGPU alongside it. With two DRM devices,
+Hyprland/Aquamarine's primary-GPU pick is not deterministic, and the amdgpu cannot
+drive DP-5 -- so pin the NVIDIA card as the primary scanout GPU.
+
+`hyprland.lua` (workstation branch) sets:
+[source, lua]
+----
+hl.env("AQ_DRM_DEVICES", "/dev/dri/nvidia-dgpu")
+----
+
+`/dev/dri/nvidia-dgpu` is a stable, colon-free symlink to the RTX 5090's card node,
+created by `system/etc/udev/rules.d/90-hypr-gpu-workstation.rules` (keyed on PCI
+address `0000:01:00.0`), which chezmoi's system-files run-script installs and
+`udevadm`-reloads. Takes effect on a full Hyprland restart (logout/login), not on
+`hyprctl reload`. Verify:
+[source, bash]
+----
+ls -l /dev/dri/nvidia-dgpu    # -> a cardN node on 01:00.0
+grep -iE 'becomes primary|Registered gpu' /run/user/1000/hypr/*/hyprland.log
+----
+
 === Noctalia (bar + shell)
 
 ==== Install
@@ -204,7 +226,8 @@ noctalia-greeter sessions <.>
 <.> gives you the actual path of the noctalia-greeter
 <.> gives you the name of valid sessions (Hyprland should be there)
 
-Edit `greetd` config file `sudo nvim /etc/greetd/config.toml`
+MANUAL step (not chezmoi-managed): `/etc/greetd/config.toml` is created by the
+`greetd` package, so edit it in place: `sudo nvim /etc/greetd/config.toml`
 [source, toml]
 ----
 [terminal]
@@ -216,8 +239,8 @@ vt = 1
 user = "greeter"
 ----
 
-NOTE: The greeter's keyboard layout is configured separately, via a systemd
-drop-in -- see <<Login prompt (greetd)>>.
+NOTE: Keyboard layout and Catppuccin palette come from the chezmoi-deployed
+`greeter.toml` -- see <<Login prompt (greetd)>>.
 
 Finally, enable `greetd` so it starts the graphical login at boot:
 
@@ -243,8 +266,12 @@ yay -S google-chrome
 ==== Installation
 [source, shell]
 ----
-yay -S ghostty
+yay -S ghostty wl-clipboard
 ----
+
+NOTE: `wl-clipboard` (`wl-copy`/`wl-paste`) is the Wayland clipboard backend. Native
+Wayland apps and Neovim's `+` register use it; `xclip` only reaches the XWayland
+clipboard, so without `wl-clipboard` a yank from a Wayland app is invisible to others.
 
 ==== Configuration
 Ghostty does not generate a config file by default. Create it and add the two

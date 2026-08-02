@@ -56,6 +56,80 @@ sudo chown jubi /projects
 ----
 
 
+== Bootstrap: git, yay, and chezmoi
+
+Install these three first, before anything else touches `/etc` or `$HOME`. chezmoi
+is what deploys every managed dotfile *and* the verbatim system drop-ins (via a
+run-script), so installing it up front means a single `chezmoi apply` seeds the
+whole machine -- including `/etc/modprobe.d/nvidia.conf` *before* the nvidia
+section's initramfs build below, and the shell / Hyprland / greeter configs before
+their packages are installed. git is needed to clone the repo; yay is the AUR
+helper everything downstream (Noctalia, the greeter, dev tools) relies on.
+
+=== Install and configure git
+
+[source, bash]
+----
+sudo pacman -S git
+git config --global user.name "<name>"      #put your desired <name>
+git config --global user.email "<email>"    #put your <email>
+git config --global init.defaultBranch main
+----
+
+=== Install yay (AUR helper)
+
+I use yay as my AUR helper: a maintained successor of Yaourt. (I originally
+favoured `paru`, but there has been no new binary in a year and some completion
+bugs are left unfixed.)
+
+[source, bash]
+----
+cd ~
+mkdir Downloads
+cd Downloads
+git clone https://aur.archlinux.org/yay.git
+cd yay
+less PKGBUILD <1>
+makepkg -si
+----
+<1> Check that everything is OK
+
+=== Clone the repo and deploy with chezmoi
+
+All my per-user configuration (everything under `~/`) and a handful of verbatim
+system files are managed with https://www.chezmoi.io[chezmoi] from the
+https://github.com/Jubijub/arch-config[arch-config] repo. A single `chezmoi apply`
+deploys the shell configs, Hyprland, Noctalia, ghostty, nvim, the wallpapers, etc.,
+and installs the system drop-ins.
+
+NOTE: chezmoi only manages files under `$HOME`. The verbatim system files
+(`locale.conf`, `resolvconf.conf`, `reflector.conf`, the pacman hooks, the
+per-machine GPU udev rule, `modprobe.d/nvidia.conf`, `NetworkManager/rc-manager.conf`
+and the greeter's `/var/lib/noctalia-greeter/greeter.toml`) are installed by a
+chezmoi *run-script* that copies them into place with `sudo` on every `apply`.
+In-place edits of files a package creates (e.g. `greetd/config.toml`,
+`mkinitcpio.conf`, `pacman.conf`, the `localectl`-generated `00-keyboard.conf`) are
+NOT managed by chezmoi and stay documented as manual steps in this wiki.
+
+[source, bash]
+----
+sudo pacman -S chezmoi <1>
+git clone https://github.com/Jubijub/arch-config /projects/config/arch-config <2>
+chezmoi init --source=/projects/config/arch-config/dotfiles <3>
+chezmoi diff   <4>
+chezmoi apply  <5>
+----
+<1> chezmoi is in the official repos, so no AUR build is needed
+<2> read-only HTTPS clone; needs the /projects ownership fix above
+<3> prompts once for the machine role (workstation / laptop); writes ~/.config/chezmoi/chezmoi.toml
+<4> always preview what would change before applying
+<5> deploys ~/ and runs the system-files install script (prompts for sudo)
+
+TIP: to push your own changes back, set up the FIDO2 SSH key from
+<<08.SSH-FIDO2.adoc#,SSH FIDO2>> first -- chezmoi uses the repo's normal git remote,
+so that key is picked up automatically.
+
+
 == nvidia drivers and CUDA
 image::workstation.png[]
 image::laptop-lenovo.png[]
@@ -120,8 +194,13 @@ module option, so enable both or neither.
 ----
 sudo systemctl enable nvidia-suspend.service
 sudo systemctl enable nvidia-resume.service
-printf 'options nvidia NVreg_PreserveVideoMemoryAllocations=1\n' | sudo tee /etc/modprobe.d/nvidia.conf
 ----
+
+NOTE: `/etc/modprobe.d/nvidia.conf` (which sets `NVreg_PreserveVideoMemoryAllocations=1`)
+is deployed by chezmoi in the bootstrap section above, so it is already in place; the
+`mkinitcpio -P` earlier in this section bakes it into the initramfs. Verify the option
+took effect with `grep -i PreserveVideoMemoryAllocations /proc/driver/nvidia/params`
+(want `: 1`).
 
 NOTE: `nvidia-hibernate.service` is deliberately not enabled.
 Hibernation would also require a `resume` hook in `/etc/mkinitcpio.conf`
@@ -203,46 +282,7 @@ sudo bootctl list
 ----
 
 
-== Install and configure Git
-
-=== Install Git
-
-[source, bash]
-----
-sudo pacman -S git
-----
-
-=== Configure Git
-
-[source, bash]
-----
-git config --global user.name "<name>"      #put your desired <name>
-git config --global user.email "<email>"    #put your <email>
-git config --global init.defaultBranch main
-----
-
-== Install and configure yay (AUR heper)
-
-I use yay as my AUR helper of choice as it is a maintained successor of
-Yaourt.
-
-=== Yay
-
-NOTE: I originally favoured `paru`, but there has been no new binary in a
-year, and some completion bugs are left unfixed.
-
-==== Install yay
-[source, bash]
-----
-cd ~
-mkdir Downloads
-cd Downloads
-git clone https://aur.archlinux.org/yay.git
-cd yay
-less PKGBUILD <1>
-makepkg -si
-----
-<1> Check that everything is OK
+== Pacman, makepkg & paccache tuning
 
 === Configure Pacman
 
@@ -274,58 +314,6 @@ yay -S pacman-contrib
 sudo systemctl enable paccache.timer
 ----
 
-== Deploy dotfiles with chezmoi
-
-All my per-user configuration (everything under `~/`) and a handful of verbatim
-system files (drop-ins under `/etc`) are managed with https://www.chezmoi.io[chezmoi]
-from the https://github.com/Jubijub/arch-config[arch-config] repo. chezmoi replaces
-the per-file `curl` steps this guide used to list: once it is set up, a single
-`chezmoi apply` deploys the shell configs, Hyprland, Noctalia, ghostty, nvim, the
-wallpapers, etc., and installs the `/etc` drop-ins.
-
-NOTE: chezmoi only manages files under `$HOME`. The verbatim `/etc` files
-(`locale.conf`, `resolvconf.conf`, `reflector.conf`, the pacman hooks, and the
-Legion-only `90-hypr-gpu.rules`) are installed by a chezmoi *run-script* that copies
-them into place with `sudo` on every `apply`. In-place edits of files that a
-package creates (e.g. `greetd/config.toml`, `mkinitcpio.conf`, `pacman.conf`, the
-`localectl`-generated `00-keyboard.conf`) are NOT managed by chezmoi and stay
-documented as manual steps in this wiki. Where such a file also has a verbatim copy
-in the repo, the wiki still documents that the owning package must be installed --
-chezmoi only lays the file down, it does not pull in the package or enable the
-service.
-
-=== Install chezmoi
-
-[source, bash]
-----
-yay -S chezmoi
-----
-
-=== Point chezmoi at the repo and apply
-
-The repo is cloned to `/projects/config/arch-config`, and its `dotfiles/` subdir is
-the chezmoi source. `chezmoi init` reads `.chezmoi.toml.tmpl`, asks *once* which
-machine this is (`workstation` / `laptop`), and stores the answer in the generated
-`~/.config/chezmoi/chezmoi.toml`. Machine-specific templates (`hyprland.lua`,
-`noctalia/config.toml`) branch on that role -- no hostnames are hardcoded, so
-renaming a host changes nothing.
-
-[source, bash]
-----
-chezmoi init --source=/projects/config/arch-config/dotfiles <.>
-chezmoi diff   <.>
-chezmoi apply  <.>
-----
-<.> prompts once for the machine role, then writes `~/.config/chezmoi/chezmoi.toml`
-<.> always preview what would change before applying
-<.> deploys `~/` and runs the `/etc` install script (prompts for `sudo`)
-
-TIP: On a *fresh* machine, clone the repo first (`git clone
-https://github.com/Jubijub/arch-config /projects/config/arch-config`), then run the
-commands above. A read-only HTTPS clone needs no key; to push your own changes back,
-set up the FIDO2 SSH key from <<08.SSH-FIDO2.adoc#,SSH FIDO2>> first -- chezmoi uses
-the repo's normal git remote, so that key is picked up automatically.
-
 == Install `reflector` to manage `/etc/pacmand.d/mirrorlist` automatically
 
 === Reference
@@ -343,7 +331,7 @@ yay -S reflector
 
 **As a service :**
 `reflector.conf` is deployed by `chezmoi apply` (see
-<<Deploy dotfiles with chezmoi>>). Once it is in place, start the service:
+<<Clone the repo and deploy with chezmoi>>). Once it is in place, start the service:
 
 [source, bash]
 ----
@@ -401,7 +389,7 @@ sudo systemctl enable reflector.timer
 ===== After every update of pacman-mirrorlist Using my mirrorupgrade.hook
 
 `mirrorupgrade.hook` is deployed by `chezmoi apply` (see
-<<Deploy dotfiles with chezmoi>>).
+<<Clone the repo and deploy with chezmoi>>).
 
 ===== Manual edit of mirrorupgrade.hook
 
@@ -440,7 +428,7 @@ yay -S openresolv bind
 ==== From my config files
 
 `resolvconf.conf` is deployed by `chezmoi apply` (see
-<<Deploy dotfiles with chezmoi>>). The `openresolv` package installed just above
+<<Clone the repo and deploy with chezmoi>>). The `openresolv` package installed just above
 must be present first -- chezmoi only lays the file down.
 
 ==== Manually edit `resolvconf.conf`
@@ -459,22 +447,17 @@ name_servers="1.1.1.1 1.0.0.1 2606:4700:4700::1111 2606:4700:4700::1001"
 
 === Make NetworkManager user resolvconf
 
-[source, bash]
-----
-sudo nvim /etc/NetworkManager/conf.d/rc-manager.conf
-----
-
-* Add to the file `/etc/NetworkManager/conf.d/rc-manager.conf`
+`/etc/NetworkManager/conf.d/rc-manager.conf` (which sets `[main]` / `rc-manager=resolvconf`)
+is deployed by `chezmoi apply` (bootstrap section). Reload NetworkManager to pick it up:
 
 [source, bash]
 ----
-[main]              #(warning : this is case sensitive)
-rc-manager=resolvconf
+sudo systemctl reload NetworkManager
 ----
 
 [source, bash]
 ----
-sudo resolvconf -u  
+sudo resolvconf -u
 sudo systemctl restart NetworkManager.service  
 cat /etc/resolv.conf
 ----
@@ -582,14 +565,14 @@ bat cache --build
 ----
 
 `~/.config/bat/config` (which sets `--theme="Catppuccin Mocha"`) is deployed by
-`chezmoi apply` (see <<Deploy dotfiles with chezmoi>>). The theme itself is not in
+`chezmoi apply` (see <<Clone the repo and deploy with chezmoi>>). The theme itself is not in
 the repo -- the `bat cache --build` above is what registers it.
 
 ==== btop
 
 `~/.config/btop/btop.conf` and its Catppuccin Mocha theme
 (`~/.config/btop/themes/catppuccin_mocha.theme`) are both deployed by
-`chezmoi apply` (see <<Deploy dotfiles with chezmoi>>). The relevant settings are:
+`chezmoi apply` (see <<Clone the repo and deploy with chezmoi>>). The relevant settings are:
 
 [source, ini]
 ----
@@ -644,7 +627,7 @@ fisher install SpaceShaman/autopy.fish <.>
 === Fetch my configuration
 
 `config.fish` is deployed by `chezmoi apply` (see
-<<Deploy dotfiles with chezmoi>>).
+<<Clone the repo and deploy with chezmoi>>).
 
 It sets the XDG directories, `EDITOR`, the `eza`/`fd` aliases, the fzf
 theme, the Ctrl+T binding and starts starship.
@@ -665,7 +648,7 @@ It is deliberately plugin-free.
 === Fetch my configuration
 
 `.zshenv` and `.zshrc` are deployed by `chezmoi apply` (see
-<<Deploy dotfiles with chezmoi>>).
+<<Clone the repo and deploy with chezmoi>>).
 
 `.zshenv` holds the environment (XDG directories, `EDITOR`, PATH), `.zshrc`
 the interactive part (history, completion, key bindings, tool aliases, fzf

@@ -2,16 +2,44 @@
 TODO — arch-config / wiki follow-ups
 =================================================================
 
-The 2026-07-23 chezmoi migration and the Neovim 0.12 rewrite are done and pushed.
-Only these remain:
+Workstation bring-up (takemyheataway, 2026-08-02) is DONE: 3840x2160@240 on DP-5,
+RTX 5090 forced primary, greetd + noctalia-greeter (altgr-intl + Catppuccin via
+greeter.toml), single noctalia bar, nvim/tmux, wl-clipboard, and broadened chezmoi
+system-file coverage. Wiki 05/06/09 updated (chezmoi bootstrap moved early,
+workstation GPU section, greeter.toml, wl-clipboard). Only open items below.
 
-[ ] Fill the WORKSTATION template branches when chezmoi first runs on
-    takemyheataway (they are commented TODO stubs today):
-      - dot_config/hypr/hyprland.lua.tmpl : monitors, mainMonitor, GPU env (RTX
-        5090, no Intel iGPU), no laptop backlight/brightness keys
-      - dot_config/noctalia/config.toml.tmpl : end-lane widgets already drop
-        brightness/battery on workstation; adjust if needed
+-----------------------------------------------------------------
+COMMITS (pending, FIDO2)
+-----------------------------------------------------------------
+[ ] arch-config repo: commit + push tonight's full changeset -- workstation
+      hyprland.lua branches, 3840x2160@240, new system files (nvidia.conf with the
+      corrected NVreg_PreserveVideoMemoryAllocations spelling, rc-manager.conf,
+      var/lib/noctalia-greeter/greeter.toml), run-script updates; dead greetd
+      xkb.conf removed.
+[ ] arch-config.wiki repo: commit + push the Phase E doc edits (05 bootstrap
+      reorder, 06 workstation GPU + greeter.toml, 09 wl-clipboard/zellij/prettier).
 
+-----------------------------------------------------------------
+LAPTOP — apply the same fixes there
+-----------------------------------------------------------------
+[ ] git pull + chezmoi apply -> deploys greeter.toml (altgr-intl + Catppuccin
+      greeter). Same latent greeter bug; unnoticed only because the password has
+      no dead keys.
+[ ] Remove the laptop's now-dead /etc/systemd/system/greetd.service.d/xkb.conf.
+[ ] Install wl-clipboard on the laptop (same XWayland-only clipboard gap in nvim).
+
+-----------------------------------------------------------------
+OPTIONAL / DEFERRED
+-----------------------------------------------------------------
+[ ] noctalia workstation config.toml: consider re-adding a "sysmon" widget -- the
+      laptop reason to omit it (keep the dGPU asleep for battery) doesn't apply on
+      a desktop.
+[ ] Greeter wallpaper: set [appearance.wallpaper] in greeter.toml. Needs the image
+      at a greeter-readable path (deploy it into system/ too). Palette already done.
+
+-----------------------------------------------------------------
+OTHER FOLLOW-UPS
+-----------------------------------------------------------------
 [ ] nvim on other machines:
       - the Mason fallback path (Windows / Debian, gated by lua/platform.lua) is
         untested -- exercise it on a fresh non-Arch box.

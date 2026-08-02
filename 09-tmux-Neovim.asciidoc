@@ -43,6 +43,10 @@ Type kbd:[CTRL + SPACE] then kbd:[I] to install the plugins.
 (this is capital i)
 
 == zellij
+
+NOTE: not adopted -- spawned zellij panes do not inherit environment variables, which
+breaks Python `.venv` workflows. tmux is used instead.
+
 === Base install
 
 [source, shell]
@@ -87,7 +91,7 @@ in the repo.
 [source, shell]
 ----
 # editor + core tools
-yay -S neovim xclip ripgrep tree-sitter-cli base-devel
+yay -S neovim wl-clipboard ripgrep tree-sitter-cli base-devel
 
 # LSP servers: lua_ls + ruff from the repos, ty from uv
 yay -S lua-language-server ruff
@@ -101,6 +105,14 @@ yay -S npm && npm install -g prettier @fsouza/prettierd   # JS
 # debugger backend for nvim-dap-python
 yay -S python-debugpy
 ----
+
+NOTE: on Wayland/Hyprland use `wl-clipboard`, not `xclip`. `xclip` only talks to the
+XWayland clipboard, so Neovim yanks to `+` would be invisible to native Wayland apps
+(Ghostty, Chrome). Neovim auto-prefers `wl-copy`/`wl-paste` when present. (The laptop
+needs `wl-clipboard` too.)
+
+NOTE: `prettier`/`prettierd` are only needed for JS/TS formatting -- skip them if you
+do not work in those languages (conform.nvim just reports them unavailable, harmless).
 
 * `tree-sitter-cli` is REQUIRED: nvim-treesitter's `main` branch compiles parsers
   with it. Without it, nvim errors on launch
