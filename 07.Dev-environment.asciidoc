@@ -163,6 +163,11 @@ yay -S visual-studio-code-bin
 |Language|Name|Install command|Description
 
 |General
+|Claude Code
+|`code --install-extension anthropic.claude-code`
+|Claude code in VSCode
+
+|General
 |Error Lens
 |`code --install-extension usernamehw.errorlens`
 |Inline display of compiler errors
@@ -178,8 +183,8 @@ yay -S visual-studio-code-bin
 |Enables SSH, WSL remote development
 
 |General
-|Todo Tree
-|`code --install-extension Gruntfuggly.todo-tree`
+|Better Todo Tree
+|`code --install-extension fanaticpythoner.better-todo-tree`
 |TODO highighter, with a file tree to find them
 
 |Asciidoc
