@@ -311,13 +311,52 @@ openrgb -d "ProArt" -z 0 -sz 120
 ----
 
 *A resident process is required.* The Aura controller blanks a minute or two after
-the last host disconnects -- in Direct *and* Static mode alike. A one-shot
-`openrgb --profile ...` therefore cannot work; `openrgb.service` runs
-`openrgb --server` and applies the colour via `ExecStartPost`.
+the last host disconnects, so a one-shot `openrgb --profile ...` cannot hold the
+lighting.
+
+*But the colour must be set BEFORE the server starts*, which is the opposite of the
+obvious order. `openrgb.service` therefore does:
+
+[cols="1,3"]
+|===
+|`ExecStartPre` |`~/.local/bin/openrgb-apply` -- applies the colour *standalone*
+|`ExecStart` |`openrgb --server` -- resident, only to stop the blanking
+|===
+
+A standalone `openrgb` does its own detection and writes the hardware directly.
+Driving colour through a *running* server as an SDK client is unreliable: it
+repeatedly reported success (exit 0) while the LEDs never changed. Starting the
+server afterwards does *not* disturb colours already set.
+
+CAUTION: Running `openrgb-apply` by hand while the service is up will appear to
+succeed and do nothing, for the same reason. Restart the service instead.
+
+*The two controllers need opposite modes*, each failing silently in its own way:
+
+[cols="2,1,3"]
+|===
+|Controller |Mode |Because
+
+|ASUS Aura (fans, waterblock, MORA)
+|`static`
+|`direct` blanks once the last client disconnects
+|ENE DRAM (2x G.Skill)
+|`direct`
+|`static` switches them off outright
+|===
+
+`direct` is safe for the DIMMs only because the server is resident -- the same
+property that keeps the Aura chain lit.
 
 NOTE: `openrgb --save-profile` fails on this configuration ("Wrong number of colors
 specified for mode Static"): the zone holds 120 per-LED colours, Static allows one.
-Hence the colour lives in the unit, not in an `.orp`.
+Hence the colour lives in `openrgb-apply`, not in an `.orp`.
+
+WARNING: When testing any of this, remember the Aura controller *retains its colour
+across a warm reboot*. The lighting can look perfect after a reboot while the unit
+silently failed -- which is exactly what happened here, hidden further by the `-`
+prefix on `ExecStartPre` keeping the unit "active". Always set a different colour
+(green) first, then reboot, and check it comes back red.
 
 ==== Gotchas
 

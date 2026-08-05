@@ -71,13 +71,31 @@ unit. Three findings that cost the most time, all in wiki 06:
   - addressable zones default to 0 LEDs -> headers look dead though detected;
   - i2c-dev is mandatory or RAM/GPU are invisible (acpi_enforce_resources=lax NOT
     needed on this board);
-  - the Aura controller blanks unless a host stays connected -- Direct AND Static
-    both blank, so a one-shot `openrgb --profile` cannot work; hence --server.
+  - the Aura controller blanks unless a host stays connected, so a one-shot
+    `openrgb --profile` cannot work; hence a resident --server.
+  - BUT the colour must be applied BEFORE the server starts: standalone openrgb
+    writes hardware directly and works; the same commands as an SDK CLIENT against
+    a running server return exit 0 and change nothing. Hence ExecStartPre (colour,
+    standalone) + ExecStart (server). Starting the server does not disturb colours
+    already set.
+  - the two controllers need OPPOSITE modes: Aura=static, ENE DRAM=direct
+    (static switches the DIMMs off outright).
+  - the DIMMs must be addressed by INDEX (0, 1): they share the name "ENE DRAM" and
+    `-d "ENE DRAM"` hits both ambiguously and turns them off.
   - `openrgb --save-profile` is unusable here (120 per-LED colours vs Static's 1),
-    so the colour lives in the unit, not an .orp.
+    so the colour lives in ~/.local/bin/openrgb-apply, not an .orp.
+  - openrgb exit codes are NOT trustworthy: exit 0 with nothing applied happened
+    repeatedly. Verify by looking at the LEDs, from a known-different colour.
 
-[ ] Reboot test: confirm openrgb.service starts on its own at login (enabled on
-      default.target) and the lights come up red without manual intervention.
+[ ] COLD BOOT test (the only thing left unproven): set everything GREEN, shut down
+      fully, power on, confirm it comes up RED on its own. A warm reboot proves
+      nothing -- the Aura controller retains its colour across one, which already
+      masked a silently-failing unit once.
+      Force green with the service stopped:
+        systemctl --user stop openrgb
+        pkill -x openrgb
+        openrgb -d "ProArt" -m static -c 00FF00
+        openrgb -d 0 -m direct -c 00FF00 ; openrgb -d 1 -m direct -c 00FF00
 [ ] Optional: everything is on ONE header via a passive splitter, so all branches
       mirror and per-device control is impossible. Spreading them over the board's
       3 addressable headers would give independent zones (works under OpenRGB even
