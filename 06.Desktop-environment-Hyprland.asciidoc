@@ -272,6 +272,65 @@ sudo systemctl enable greetd.service
 WARNING: Enable, do *not* `start`, from inside a running session -- greetd wants
 to own the VT. It takes over at the next reboot.
 
+=== (Workstation) aRGB lighting with OpenRGB
+
+Replaces Armoury Crate / SignalRGB. Cross-platform, so the same approach works on
+the Windows build.
+
+Hardware here: 4x BeQuiet fans, case front strip, Thermal Grizzly waterblock and the
+MORA IV 600's three strips, all on *one* ASUS Aura addressable header via a passive
+splitter; plus 2x G.Skill Trident Z5 Neo on SMBus.
+
+==== Manual steps (everything else is chezmoi)
+
+[source, bash]
+----
+sudo pacman -S openrgb i2c-tools
+systemctl --user enable --now openrgb.service   <.>
+openrgb --list-devices                          <.>
+----
+<.> unit is chezmoi-deployed; `enable` is the one manual action
+<.> expect 5 devices: 2x ENE DRAM, GPU, monitor, ProArt motherboard
+
+chezmoi already provides `/etc/modules-load.d/i2c-dev.conf` (system-files
+run-script), `~/.config/OpenRGB/sizes.ors` and the `openrgb.service` user unit.
+
+==== The three non-obvious parts
+
+*i2c-dev is mandatory.* Without it only USB/HID controllers appear -- the RAM and GPU
+sit on SMBus and stay invisible. This is the usual "OpenRGB sees nothing" cause.
+`acpi_enforce_resources=lax`, widely recommended online, was *not* needed here.
+
+*Addressable zones default to 0 LEDs*, so the headers look dead even though the
+controller is detected. Size them (max 120 per zone); the value persists in
+`sizes.ors`:
+
+[source, bash]
+----
+openrgb -d "ProArt" -z 0 -sz 120
+----
+
+*A resident process is required.* The Aura controller blanks a minute or two after
+the last host disconnects -- in Direct *and* Static mode alike. A one-shot
+`openrgb --profile ...` therefore cannot work; `openrgb.service` runs
+`openrgb --server` and applies the colour via `ExecStartPost`.
+
+NOTE: `openrgb --save-profile` fails on this configuration ("Wrong number of colors
+specified for mode Static"): the zone holds 120 per-LED colours, Static allows one.
+Hence the colour lives in the unit, not in an `.orp`.
+
+==== Gotchas
+
+* Device *indices shift* with what is detected (the motherboard was `1` before
+  `i2c-dev`, `4` after). Prefer a name substring: `-d "ProArt"`.
+* A passive splitter duplicates the data stream, so every branch mirrors the others
+  and per-device control is impossible. Diagnose by lighting the zone in colour
+  bands: in a real daisy-chain only one contiguous stretch shows the first colour.
+  Independent zones need the branches spread across the three physical headers.
+* Catppuccin reds render *pink* on diffused LEDs (`#f38ba8`, `#eba0ac`, `#d94f6e`
+  all did). The palette is tuned for text on a dark background. `#cc0000` -- zero
+  green and blue -- is the first that reads as red.
+
 
 == Terminal tools & Firefox
 
