@@ -11,12 +11,17 @@ workstation GPU section, greeter.toml, wl-clipboard). Only open items below.
 -----------------------------------------------------------------
 COMMITS (pending, FIDO2)
 -----------------------------------------------------------------
-[ ] arch-config repo: commit + push tonight's full changeset -- workstation
+[ ] arch-config repo: sysmon widgets + branched gpu_poll_seconds, greeter
+      wallpaper, wallpaper mirroring in the run-script, two new wallpapers
+      (waves/wheat), and the .gitignore fix that finally makes greeter.toml
+      trackable. Verify `git show --stat HEAD` lists greeter.toml.
+[ ] arch-config.wiki repo: 06 noctalia sysmon/wallpaper/greeter edits + this TODO.
+[x] arch-config repo: commit + push tonight's full changeset -- workstation
       hyprland.lua branches, 3840x2160@240, new system files (nvidia.conf with the
       corrected NVreg_PreserveVideoMemoryAllocations spelling, rc-manager.conf,
       var/lib/noctalia-greeter/greeter.toml), run-script updates; dead greetd
       xkb.conf removed.
-[ ] arch-config.wiki repo: commit + push the Phase E doc edits (05 bootstrap
+[x] arch-config.wiki repo: commit + push the Phase E doc edits (05 bootstrap
       reorder, 06 workstation GPU + greeter.toml, 09 wl-clipboard/zellij/prettier).
 
 -----------------------------------------------------------------
@@ -25,17 +30,30 @@ LAPTOP — apply the same fixes there
 [ ] git pull + chezmoi apply -> deploys greeter.toml (altgr-intl + Catppuccin
       greeter). Same latent greeter bug; unnoticed only because the password has
       no dead keys.
+      !! This would NOT have worked before 2026-08-05: greeter.toml was silently
+      gitignored. The Python boilerplate in arch-config/.gitignore has a bare
+      "var/" rule (and "lib/") that swallowed dotfiles/system/var/lib/
+      noctalia-greeter/, so the file was never committed despite the commit
+      message claiming it. .gitignore now re-includes that tree -- but the
+      workstation must commit + push greeter.toml before the laptop pulls.
 [ ] Remove the laptop's now-dead /etc/systemd/system/greetd.service.d/xkb.conf.
 [ ] Install wl-clipboard on the laptop (same XWayland-only clipboard gap in nvim).
 
 -----------------------------------------------------------------
 OPTIONAL / DEFERRED
 -----------------------------------------------------------------
-[ ] noctalia workstation config.toml: consider re-adding a "sysmon" widget -- the
-      laptop reason to omit it (keep the dGPU asleep for battery) doesn't apply on
-      a desktop.
-[ ] Greeter wallpaper: set [appearance.wallpaper] in greeter.toml. Needs the image
-      at a greeter-readable path (deploy it into system/ too). Palette already done.
+[x] noctalia workstation config.toml: sysmon widgets re-added. Eight named
+      instances (cpu, cpu temp, ram, gpu, gpu temp, disk, net rx/tx) in the start
+      lane, workstation branch only. [system.monitor] gpu_poll_seconds is now
+      branched too: 0 on the laptop (disables polling -- upstream's default is 5.0,
+      so the old "this should be the default" comment was wrong), 5.0 on the
+      workstation, otherwise the gpu widgets would stay blank.
+[x] Greeter wallpaper: [appearance.wallpaper] set in greeter.toml, crop fill.
+      The system-files run-script now also mirrors every image in
+      Pictures/Wallpapers/ into /usr/share/backgrounds/ (world-readable; the
+      greeter user can't read ~/Pictures), globbed so adding an image re-runs it.
+      Fixed pick, not the shell's rotation -- the greeter only reads its config at
+      start, and greeter.toml keys override anything Sync pushes.
 
 -----------------------------------------------------------------
 OTHER FOLLOW-UPS

@@ -109,10 +109,15 @@ own `greeter.toml` instead (precedence #1), so set the layout there.
 
 `/var/lib/noctalia-greeter/greeter.toml` is deployed by `chezmoi apply` (see the
 chezmoi bootstrap section in <<05.Post-installation.adoc#,Post-installation>>); it
-carries the `[keyboard]` layout (`us` / `altgr-intl`) and a Catppuccin Mocha
-`[appearance.palette]`. Because `greeter.toml` is declarative, the greeter never
-overwrites it (Sync writes a separate `sync.toml`, and `greeter.toml` wins), so the
-same file gives an identical greeter on every machine.
+carries the `[keyboard]` layout (`us` / `altgr-intl`), a Catppuccin Mocha
+`[appearance.palette]` and an `[appearance.wallpaper]` pointing into
+`/usr/share/backgrounds/` (the greeter runs as the `greeter` user and cannot read
+`~/Pictures`). Because `greeter.toml` is declarative, the greeter never overwrites
+it (Sync writes a separate `sync.toml`, and `greeter.toml` wins), so the same file
+gives an identical greeter on every machine.
+
+NOTE: The wallpaper is a fixed pick, not the shell's rotating one -- the greeter
+reads its config only at start, and these keys override anything Sync pushes.
 
 WARNING: Never `systemctl restart greetd` from inside a running session -- greetd
 owns the VT and restarting it kills your session. The `greeter.toml` change applies
@@ -210,11 +215,26 @@ yay -S noctalia-git noctalia-greeter-git greetd
 
 ==== Configure
 
-===== Prevent Noctalia from using the dGPU
+===== (Laptop) Prevent Noctalia from using the dGPU
 
-Make sure that the sysmon widgets don't pull GPU data, or specify `gpu_poll_second = 0` 
+No sysmon widgets (they start the monitor service, which wakes the dGPU via NVML),
+plus `gpu_poll_seconds = 0` under `[system.monitor]`. Both are in the laptop branch
+of the chezmoi-managed `~/.config/noctalia/config.toml`.
+
+NOTE: `0` disables polling; upstream's default is `5.0`. The workstation branch pins
+`5.0` so its `sysmon-gpu` widgets report anything.
 
 WARNING: make sure it's not overriden by `~/.local/state/noctalia/settings.toml`
+
+===== Wallpapers
+
+Drop images into `dotfiles/Pictures/Wallpapers/`; `chezmoi apply` deploys them to
+`~/Pictures/Wallpapers/` (noctalia's picker folder) and mirrors them into
+`/usr/share/backgrounds/` so the greeter can read them.
+
+Sources: https://github.com/harilvfs/wallpapers[harilvfs/wallpapers] and
+https://files.orangc.net/media/walls-catppuccin-mocha/[orangc walls-catppuccin-mocha]
+(Catppuccin Mocha).
 
 ===== Configure the greeter
 
@@ -239,8 +259,8 @@ vt = 1
 user = "greeter"
 ----
 
-NOTE: Keyboard layout and Catppuccin palette come from the chezmoi-deployed
-`greeter.toml` -- see <<Login prompt (greetd)>>.
+NOTE: Keyboard layout, Catppuccin palette and wallpaper come from the
+chezmoi-deployed `greeter.toml` -- see <<Login prompt (greetd)>>.
 
 Finally, enable `greetd` so it starts the graphical login at boot:
 
