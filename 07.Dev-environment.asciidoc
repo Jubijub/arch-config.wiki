@@ -173,11 +173,6 @@ yay -S visual-studio-code-bin
 |Inline display of compiler errors
 
 |General
-|Neovim
-|`code --install-extension asvetliakov.vscode-neovim`
-|Enables neovim inside VSCode
-
-|General
 |Remote Development
 |`code --install-extension ms-vscode-remote.vscode-remote-extensionpack`
 |Enables SSH, WSL remote development
@@ -227,28 +222,18 @@ yay -S visual-studio-code-bin
 |====
 
 === Configure
-Change the font to `JetBrainsMono Nerd Font Mono`
 
+`~/.config/Code/User/settings.json` is chezmoi-managed (theme, font, Python
+interpreter), so there is no manual font step -- `chezmoi apply` sets it.
 
-==== neovim extension
-* Go to settings wheel > Keyboard shortcuts > on top right click on `Open
-  keyboard shortcuts (JSON)`
-* Paste the following code to enable enabling / disabling neovim with one
-  shortcut :
+NOTE: The editor font is `Iosevka NF` (package `ttf-iosevka-nerd`). Ghostty uses the
+*Term* cut instead (`IosevkaTerm Nerd Font Mono`, package `ttf-iosevkaterm-nerd`) --
+two different families, deliberately. VSCode's integrated terminal inherits
+`editor.fontFamily` unless `terminal.integrated.fontFamily` is set.
 
-[source, javascript]
-----
-  {
-    "key": "alt+t",
-    "command": "vscode-neovim.stop",
-    "when": "neovim.init"
-  },
-  {
-    "key": "alt+t",
-    "command": "vscode-neovim.restart",
-    "when": "!neovim.init"
-  }
-----
+Extensions are *not* chezmoi-managed (they are not files); reinstall them from the
+table above. To see what is actually installed: `code --list-extensions`.
+
 
 ==== Wayland
 *Reference* : https://bbs.archlinux.org/viewtopic.php?id=286537
