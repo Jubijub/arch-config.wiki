@@ -85,8 +85,10 @@ differ.
 
 |ASUS Aura (ProArt X870E-Creator)
 |`static`
-|Addressable zone 1, *120 LEDs*. Drives everything: 4x BeQuiet fans, case front
- strip, Thermal Grizzly waterblock, MORA IV 600 (logo / bottom / reservoir).
+|Zone *"Aura Addressable 1"* = CLI index *`0`*, sized to *120 LEDs*. Everything
+ physically hangs off that one header: 4x BeQuiet fans, case front strip, Thermal
+ Grizzly waterblock, MORA IV 600 (logo / bottom / reservoir). Zones 2 and 3 are
+ unused.
 
 |ENE DRAM x2 (G.Skill Trident Z5 Neo)
 |`direct`
@@ -99,7 +101,9 @@ differ.
 
 |ROG Strix PG32UCDM
 |--
-|Detected (5 LEDs), left alone.
+|Detected (5 LEDs) but deliberately *not* managed: `direct` is its only mode, so it
+ blanks as soon as the applying process exits. It would have to be set from an
+ already-running instance, which is the unreliable path.
 |===
 
 Colour: *`#CC0000`* -- pure red, zero green and blue.
@@ -119,6 +123,10 @@ These cost the most time on Linux and will behave the same way here.
 The Aura headers appear *dead* even though the controller is detected, because a
 zero-size zone has no LEDs to drive. Set the zone size before anything else -- in the
 GUI, the zone's size field; the maximum is *120 per zone*.
+
+CAUTION: The zone *named* "Aura Addressable 1" is CLI index *`0`* -- OpenRGB labels
+the zones from 1 but indexes them from 0. `-z 0` is the populated header here; `-z 1`
+would size an empty one and nothing would light.
 
 ==== The two controllers need opposite modes
 

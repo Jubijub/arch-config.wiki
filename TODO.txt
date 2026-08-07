@@ -11,25 +11,6 @@ workstation GPU section, greeter.toml, wl-clipboard). Only open items below.
 -----------------------------------------------------------------
 COMMITS (pending, FIDO2)
 -----------------------------------------------------------------
-[ ] arch-config repo: OpenRGB aRGB setup -- openrgb.service user unit, sizes.ors,
-      system/etc/modules-load.d/i2c-dev.conf, .chezmoiignore gating, hyprland.lua
-      note, and the ne->eq machine-test cleanup in config.toml.tmpl.
-      NOTE: needs `chezmoi apply` WITH sudo first -- the run-script must install
-      i2c-dev.conf (/etc currently holds the hand-made 8-byte version).
-[ ] arch-config.wiki repo: 06 OpenRGB section + this TODO.
-[x] arch-config repo: sysmon widgets + branched gpu_poll_seconds, greeter
-      wallpaper, wallpaper mirroring in the run-script, two new wallpapers
-      (waves/wheat), and the .gitignore fix that finally makes greeter.toml
-      trackable. Verify `git show --stat HEAD` lists greeter.toml.  -> 36586f2
-[x] arch-config.wiki repo: 06 noctalia sysmon/wallpaper/greeter edits + TODO.
-      -> f28e338
-[x] arch-config repo: commit + push tonight's full changeset -- workstation
-      hyprland.lua branches, 3840x2160@240, new system files (nvidia.conf with the
-      corrected NVreg_PreserveVideoMemoryAllocations spelling, rc-manager.conf,
-      var/lib/noctalia-greeter/greeter.toml), run-script updates; dead greetd
-      xkb.conf removed.
-[x] arch-config.wiki repo: commit + push the Phase E doc edits (05 bootstrap
-      reorder, 06 workstation GPU + greeter.toml, 09 wl-clipboard/zellij/prettier).
 
 -----------------------------------------------------------------
 LAPTOP — apply the same fixes there
@@ -49,18 +30,7 @@ LAPTOP — apply the same fixes there
 -----------------------------------------------------------------
 OPTIONAL / DEFERRED
 -----------------------------------------------------------------
-[x] noctalia workstation config.toml: sysmon widgets re-added. Eight named
-      instances (cpu, cpu temp, ram, gpu, gpu temp, disk, net rx/tx) in the start
-      lane, workstation branch only. [system.monitor] gpu_poll_seconds is now
-      branched too: 0 on the laptop (disables polling -- upstream's default is 5.0,
-      so the old "this should be the default" comment was wrong), 5.0 on the
-      workstation, otherwise the gpu widgets would stay blank.
-[x] Greeter wallpaper: [appearance.wallpaper] set in greeter.toml, crop fill.
-      The system-files run-script now also mirrors every image in
-      Pictures/Wallpapers/ into /usr/share/backgrounds/ (world-readable; the
-      greeter user can't read ~/Pictures), globbed so adding an image re-runs it.
-      Fixed pick, not the shell's rotation -- the greeter only reads its config at
-      start, and greeter.toml keys override anything Sync pushes.
+
 
 -----------------------------------------------------------------
 OPENRGB / aRGB (workstation) — DONE 2026-08-05, notes for later
@@ -87,22 +57,25 @@ unit. Three findings that cost the most time, all in wiki 06:
   - openrgb exit codes are NOT trustworthy: exit 0 with nothing applied happened
     repeatedly. Verify by looking at the LEDs, from a known-different colour.
 
-[ ] COLD BOOT test (the only thing left unproven): set everything GREEN, shut down
-      fully, power on, confirm it comes up RED on its own. A warm reboot proves
-      nothing -- the Aura controller retains its colour across one, which already
-      masked a silently-failing unit once.
-      Force green with the service stopped:
+[x] COLD BOOT test PASSED (2026-08-05). Fans came up red during boot (Aura
+      controller retention, before anything ran), and the RAM joined once
+      openrgb.service loaded -- which is exactly the expected signature.
+      To re-test later, force green with the service stopped:
         systemctl --user stop openrgb
         pkill -x openrgb
         openrgb -d "ProArt" -m static -c 00FF00
         openrgb -d 0 -m direct -c 00FF00 ; openrgb -d 1 -m direct -c 00FF00
+[x] Stale ~/.config/OpenRGB/catppuccin-red.orp deleted.
 [ ] Optional: everything is on ONE header via a passive splitter, so all branches
       mirror and per-device control is impossible. Spreading them over the board's
       3 addressable headers would give independent zones (works under OpenRGB even
       though it behaved badly under Windows).
-[ ] Optional: monitor (PG32UCDM, 5 LEDs) and the RTX 5090's own 30 LEDs are
-      detected but left untouched. The GPU ones may be physically gone with the
-      stock shroud (waterblock) -- untested.
+[x] Monitor (PG32UCDM, 5 LEDs): tried and DROPPED on purpose. Direct is its only
+      mode, so it blanks the moment the standalone apply exits; setting it would
+      have to happen after the server is up (i.e. as a client), which is the
+      unreliable path. Not worth a half-working step for a barely visible light.
+[ ] Optional: the RTX 5090's own 30 LEDs are detected but left untouched. They may
+      be physically gone with the stock shroud (waterblock) -- untested.
 [ ] Tidy: delete the stale ~/.config/OpenRGB/catppuccin-red.orp (unused; profiles
       don't work for this hardware).
 
