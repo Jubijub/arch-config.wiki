@@ -182,7 +182,7 @@ chmod 644 "$TARGET_PUB"
 echo "$TARGET_KEY and $TARGET_PUB successfully updated"
 ----
 
-CRITICAL: `chmod +x ~/scripts/yubikey.sh`
+WARNING : `chmod +x ~/scripts/yubikey.sh`
 
 You can monitor the logs with `tail -f /tmp/yubikey.log`.
 
