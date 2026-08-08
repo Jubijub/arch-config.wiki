@@ -12,10 +12,16 @@ Julien Chappuis <jubijub@gmail.com>
 This section contains my Windows 11 configuration.
 
 
-== Install Windows
+== Powershell
 
-== Configure Powershell
-=== Initialize $PROFILE
+=== Install Powershell
+
+Got to Windows Store and install Powershell from there
+
+=== Configure Powershell
+==== Initialize $PROFILE
+
+NOTE: if you installed Powershell 7 from the Windows Store, and your Document folder points to a folder that contains a Powershell folder (in my case, `G:\My Drive\Documents\PowerShell` is "Documents", so Powershell picks the PowerShell folder inside automatically )
 
 [source, powershell]
 ----
@@ -73,18 +79,16 @@ style = "red"
 
 Replaces Armoury Crate / SignalRGB, using the same settings worked out on Linux --
 see the OpenRGB section in <<06.Desktop-environment-Hyprland.adoc#,Desktop
-environment>>. The hardware findings carry over exactly: they are properties of the
-controllers, not of the OS. Only the driver situation and the autostart mechanism
-differ.
+environment>>.
 
-=== The settings (identical on both OSes)
+=== The LED strips configuration (identical on both OSes)
 
 [cols="2,1,3"]
 |===
 |Device |Mode |Notes
 
 |ASUS Aura (ProArt X870E-Creator)
-|`static`
+|`static` (`direct` under windows)
 |Zone *"Aura Addressable 1"* = CLI index *`0`*, sized to *120 LEDs*. Everything
  physically hangs off that one header: 4x BeQuiet fans, case front strip, Thermal
  Grizzly waterblock, MORA IV 600 (logo / bottom / reservoir). Zones 2 and 3 are
@@ -106,97 +110,15 @@ differ.
  already-running instance, which is the unreliable path.
 |===
 
-Colour: *`#CC0000`* -- pure red, zero green and blue.
+Colour: *`#CC4000`* -- Orange
 
-WARNING: Do not use Catppuccin's reds. `#f38ba8`, `#eba0ac` and `#d94f6e` all render
-as *pink* through the diffusers. The palette is tuned for text on a dark background;
-a diffuser just averages the channels, so any red carrying a non-zero blue component
-reads pink. Zero blue is what makes it look red.
-
-
-=== Hardware quirks that also apply on Windows
-
-These cost the most time on Linux and will behave the same way here.
-
-==== Addressable zones default to 0 LEDs
-
-The Aura headers appear *dead* even though the controller is detected, because a
-zero-size zone has no LEDs to drive. Set the zone size before anything else -- in the
-GUI, the zone's size field; the maximum is *120 per zone*.
-
-CAUTION: The zone *named* "Aura Addressable 1" is CLI index *`0`* -- OpenRGB labels
-the zones from 1 but indexes them from 0. `-z 0` is the populated header here; `-z 1`
-would size an empty one and nothing would light.
-
-==== The two controllers need opposite modes
-
-Not something you would guess, and each fails silently in its own way:
-
-* *Aura* on `direct` blanks a minute or two after the last client disconnects.
-* *ENE DRAM* on `static` switches off outright.
-
-So: Aura `static`, DRAM `direct`.
-
-==== Set the colour BEFORE starting the server, not after
-
-On Linux, driving colour through a *running* OpenRGB server (as an SDK client)
-proved unreliable -- commands returned success while the LEDs never changed. A
-standalone `OpenRGB.exe` invocation does its own detection and writes the hardware
-directly, which works. Starting the server afterwards does not disturb what is
-already set.
-
-In GUI terms: set the colours, *then* leave the tray app running -- do not expect to
-change colours reliably by scripting against an already-running instance.
-
-==== The Aura controller needs a resident process
-
-It reverts to blank unless something keeps talking to it. On Linux this is a
-`--server` systemd unit. On Windows, keep the OpenRGB *tray application running* --
-a fire-and-forget "apply then exit" will not hold. See autostart below.
-
-NOTE: The controller *retains its last colour across a warm reboot*, which makes
-this quirk very easy to misdiagnose -- the lighting looks correct after a reboot even
-when nothing applied it. To test properly, set a different colour first (green),
-then reboot, and check it comes back red.
-
-==== One header, passive splitter
-
-All aRGB hardware is on a single addressable header via a passive splitter, so every
-branch receives the same data stream and *mirrors* the others. Per-device control is
-impossible as wired -- an effect runs simultaneously on the fans, waterblock and
-MORA. Spreading the branches across the board's three headers would give independent
-zones (and OpenRGB handles that better than the vendor tools did).
-
-==== Profiles are unusable for this configuration
-
-`Save Profile` fails with "Wrong number of colors specified for mode Static --
-provide between 1 and 1 colors": the Aura zone carries 120 per-LED colours while
-Static permits one. Set the colour directly rather than relying on an `.orp`.
-
-
-=== Windows-specific setup
-
-==== Install
+=== Install
 
 Get the installer from https://openrgb.org[openrgb.org] (or `winget install
 OpenRGB.OpenRGB`). Prefer the *release* build; the pipeline builds carry more device
 support but are less stable.
 
-==== Vendor software must go
-
-IMPORTANT: Uninstall *Armoury Crate* and *SignalRGB* first, and disable *Aura Sync*
-services. They hold the Aura controller open, and OpenRGB will either fail to detect
-it or fight over it. Armoury Crate in particular needs ASUS's own uninstall tool to
-be removed cleanly.
-
-Also disable Aura lighting in the BIOS if you want OpenRGB to be the only thing
-touching the LEDs (this is also what stops the board reapplying its own effect at
-boot).
-
 ==== SMBus access (equivalent of Linux's i2c-dev)
-
-On Linux, `i2c-dev` is mandatory or the DIMMs and GPU are invisible. Windows has the
-same requirement in a different form: OpenRGB uses the *WinRing0* driver for SMBus.
 
 * Run OpenRGB *as Administrator* the first time so the driver installs.
 * If the DIMMs do not appear, check that the driver loaded -- some anti-cheat and
@@ -204,18 +126,59 @@ same requirement in a different form: OpenRGB uses the *WinRing0* driver for SMB
 * Windows generally needs no equivalent of `acpi_enforce_resources=lax` (which was
   not needed on Linux either, on this board).
 
-==== Autostart
+=== Configure the colours
 
-Because the Aura controller needs a resident process, use OpenRGB's own setting
-rather than a shortcut that exits:
+1. Launch as admin, and scan the devices: it should find 2 RAM devices (ENE DRAM), the Asus ROG Astral 5090 RTX (pointless, the default cooler has been replaced), the Asus ProArt X870e, and the Asus PG32UCDM monitor.
 
-. *Settings -> General -> Start At Login*, with *Start Minimized* and *Start Server*
-  enabled.
-. Set the colours once (Aura `static` / DRAM `direct` as above) and leave the tray
-  app running.
+2. Configure each as follows:
 
-Verify the same way as on Linux: set green, reboot, confirm it comes back red.
+* RAM
+  * LED: Entire zone
+  * Mode: direct
+  * Color Hex: #CC4000
+* Asus X870e
+  * Mode: direct
+  * Zone: All Zones
+  * LED: Entire Device
+  * Color Hex: #CC4000
+  * Click on Apply All Devices (everything should turn orange, including the ram)
 
+3. Save the Profile as "Orange"
+4. in the Settings tab, tick the boxes "Set Profile on xxx" and choose the profile `Orange`
+
+=== Configure Autostart
+
+WARNING: using OpenRGB "startup at Logon" won't work, as it will start it as a regular user, which won't work for the ram.
+
+1. Open Task Scheduler (Start → type "Task Scheduler").
+
+2. Create Task (not "Create Basic Task" — you need the full dialog). In the right panel click Create Task…
+
+3. General tab:
+
+Name it something like OpenRGB Startup.
+Check Run with highest privileges ← this is the part that makes it admin.
+Set "Configure for" to Windows 10.
+
+4. Triggers tab → New:
+
+"Begin the task": At log on, and select your user account.
+Optionally add a short delay (Delay task for: 30 seconds). This helps a lot — OpenRGB sometimes needs the SMBus/hardware to be fully ready after boot, so a delay avoids it applying the profile before the devices are detected.
+
+5. Actions tab → New:
+
+Action: Start a program.
+Program/script: browse to your OpenRGB.exe (e.g. C:\Program Files\OpenRGB\OpenRGB.exe).
+Add arguments: --startminimized --profile "YourProfileName"
+(replace YourProfileName with the exact name of your saved profile; this both starts it in the tray and applies the profile). If you'd rather it just restore the last-used profile, you can use --startminimized alone, but naming the profile explicitly is more reliable.
+
+6. Conditions tab: uncheck "Start the task only if the computer is on AC power" if this is a laptop, otherwise it won't run on battery.
+
+7. Settings tab: it's worth checking "Run task as soon as possible after a scheduled start is missed" for robustness.
+
+Click OK. It may ask for your password.
+
+Also — turn off OpenRGB's own startup setting
 
 === CLI equivalents
 
@@ -230,12 +193,3 @@ OpenRGB.exe -d "ProArt" -m static -c CC0000             # chain
 OpenRGB.exe -d 0 -m direct -c CC0000                    # DIMM 1
 OpenRGB.exe -d 1 -m direct -c CC0000                    # DIMM 2
 ----
-
-WARNING: Address the DIMMs *by index*. They share the name "ENE DRAM", and a
-`-d "ENE DRAM"` substring match hits both ambiguously and switches them *off*
-instead of setting a colour.
-
-NOTE: Device *indices shift* with what is detected -- on Linux the motherboard was
-index `1` before SMBus access and `4` after. Always check `--list-devices` before
-trusting an index, and prefer a name substring where the name is unique
-(`-d "ProArt"`).

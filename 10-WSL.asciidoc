@@ -10,15 +10,23 @@ Julien Chappuis <jubijub@gmail.com>
 
 
 This section contains any WSL specific configuration.
-I use Arch within WSL as well.
+I use Arch within WSL, by the way.
 
 == Install arch
 
 *Reference*: https://wiki.archlinux.org/title/Install_Arch_Linux_on_WSL
 
+Ensure Powershell is properly installed.
+
 [source, powershell]
 ----
 wsl --update
+----
+
+You must reboot
+
+[source, powershell]
+----
 wsl --install archlinux
 ----
 
@@ -27,7 +35,7 @@ You will end up with a minimal Archlinux, logged as root.
 [source, shell]
 .In Archlinux
 ----
-pacman -S sudo neovim fish zsh
+pacman -S sudo neovim fish
 ----
 
 === User management
@@ -55,6 +63,35 @@ Use Esc /%wheel Enter to find it.
 ----
 wsl --manage archlinux --set-default-user <username>
 ----
+
+== Pacman and Yay
+
+=== Update WSL packages, and build the package databases
+
+[source, shell]
+.In Archlinux
+----
+pacman -Syyu
+----
+
+=== Install yay (AUR helper)
+
+I use yay as my AUR helper: a maintained successor of Yaourt. (I originally
+favoured `paru`, but there has been no new binary in a year and some completion
+bugs are left unfixed.)
+
+[source, bash]
+----
+cd ~
+mkdir Downloads
+cd Downloads
+git clone https://aur.archlinux.org/yay.git
+cd yay
+less PKGBUILD <1>
+makepkg -si
+----
+<1> Check that everything is OK
+
 
 == GPG / SSH with Yubikey
 **Reference**:
@@ -157,7 +194,7 @@ Set-AuthenticodeSignature -FilePath ./YubiKeyAttachToWSL.ps1 -Certificate $cert
 
 
 ==== Trigger the script at on key insertion
-NOTE: Launching the script at logon
+NOTE: There is no logon trigger, because the script will fail if WSL is not running, and WSL is only running on demand. This script covers the case where a key is inserted while WSL is running.
 
 ===== Create the task
 
@@ -167,7 +204,7 @@ NOTE: Launching the script at logon
   Information level logs for `WudfUsbccidDrv` with an event ID 104 (also
   105).
 * Create a task via menu:Right click[Attach Task To This Event...].
-** Name: Any name you want
+** Name: Yubikey attach to WSL
 ** When an Event is Logged : keep default values
 *** Log: System
 *** Source: WudfUsbccidDrv
@@ -180,14 +217,7 @@ NOTE: Launching the script at logon
 
 Edit the task as follows :
 
-WARNING: The at logon trigger doesn't work for me on my current install,
-investigating why.
-But the "on an event" trigger works like a charm.
-
 * Triggers
-** Edit the existing trigger, and add
-*** Delay task for: `5 seconds`
-** Add a new trigger `At logon`
 *** Specific user: <the current user>
 *** Delay task for: `5 seconds`
 * Settings
@@ -224,6 +254,15 @@ Still on Windows, Open the `Task scheduler` :
 
 === In WSL
 
+==== Install the required packages
+
+[source, bash]
+----
+yay -S yubikey-manager libfido2 git openssh
+sudo systemctl enable pcscd.service
+sudo systemctl start pcscd.service
+----
+
 ==== Test that the key is visible as a USB device
 
 [source, shell]
@@ -246,15 +285,14 @@ Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
 ===== Rule for authorizing access for non-root users
 
 WARNING: the 'non-root' rule has to have a name that comes before
-`73-seat-late.rules.in`.
+`73-seat-late.rules.in`. The rule should NOT add the device to the group `plugdev`, it uses
+correctly the `udev` `uaccess` tag instead, alongside the right mode.
 
 [source, shell]
 .Create /etc/udev/rules.d/72-yubikey-non-root.rules
 ----
-KERNEL=="hidraw*", SUBSYSTEM=="hidraw", MODE="0666", TAG+="uaccess", ATTRS{idVendor}=="1050", ATTRS{idProduct}=="0407" #<.>
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", MODE="0666", TAG+="uaccess", ATTRS{idVendor}=="1050", ATTRS{idProduct}=="0407"
 ----
-<.> The rule should NOT add the device to the group `plugdev`, it uses
-correctly the `udev` `uaccess` tag instead, alongside the right mode.
 
 ===== Debugging the rules
 * Start by unpluging and replugging the key, then wait 10 sec.
@@ -284,6 +322,7 @@ fido_hid_unix_open: open /dev/hidraw1: Permission denied
 ====== Consult the udev logs
 `sudo journalctl -f -u systemd-udevd` : there should be no errors.
 
+If there are errors, the UDEV rule had an issue.
 
 ====== Common issues
 `Jun 21 16:40:20 BlazinglyFast (udev-worker)[1130]: 1-1: Process
