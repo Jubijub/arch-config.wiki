@@ -293,7 +293,7 @@ openrgb --list-devices                          <.>
 <.> expect 5 devices: 2x ENE DRAM, GPU, monitor, ProArt motherboard
 
 chezmoi already provides `/etc/modules-load.d/i2c-dev.conf` (system-files
-run-script), `~/.config/OpenRGB/sizes.ors` and the `openrgb.service` user unit.
+run-script), `~/.local/bin/openrgb-apply` and the `openrgb.service` user unit.
 
 ==== The three non-obvious parts
 
@@ -302,13 +302,38 @@ sit on SMBus and stay invisible. This is the usual "OpenRGB sees nothing" cause.
 `acpi_enforce_resources=lax`, widely recommended online, was *not* needed here.
 
 *Addressable zones default to 0 LEDs*, so the headers look dead even though the
-controller is detected. Size them (max 120 per zone); the value persists in
-`sizes.ors`:
+controller is detected. `openrgb-apply` therefore re-asserts the three zone sizes on
+every service start, in the *same* invocation that sets the colour:
+
+[source, bash]
+----
+openrgb -d "ProArt" -z 0 -sz 120 -z 1 -sz 60 -z 2 -sz 60 \
+        -m static -c CC0000                                 <.>
+----
+<.> 120 is the per-zone maximum
+
+`-sz` is *not* a command of its own. The CLI grammar is `(--device [--mode]
+[--color])...`, so `-z`/`-sz` are modifiers on an apply; issued alone,
 
 [source, bash]
 ----
 openrgb -d "ProArt" -z 0 -sz 120
+# Error: Device 0 specified, but neither mode nor color given   (exit 255)
 ----
+
+This fails *every* time, and because `openrgb-apply` retries the whole batch on any
+failure, getting it wrong does not surface as an error message -- the unit simply sits
+in `ExecStartPre` for 30 retries and never starts the server. Folding the sizes into
+the board's own colour command also avoids three extra ~15s detection passes per start.
+
+This used to be a chezmoi-managed `~/.config/OpenRGB/sizes.ors`, which no longer
+works: OpenRGB 1.0 retired that format. It migrates any leftover file to
+`sizes.ors.bak` and keeps zone sizes in `~/.config/OpenRGB/Configuration.json`, which
+it rewrites on every run. Tracking `sizes.ors` was therefore restoring a file OpenRGB
+immediately discarded -- the sizing survived on this machine only through OpenRGB's own
+untracked `Configuration.json`, and nothing would have reproduced it on a rebuild.
+Setting the sizes in the script instead makes them declarative and leaves
+`Configuration.json` a cache nothing depends on.
 
 *A resident process is required.* The Aura controller blanks a minute or two after
 the last host disconnects, so a one-shot `openrgb --profile ...` cannot hold the
@@ -319,38 +344,132 @@ obvious order. `openrgb.service` therefore does:
 
 [cols="1,3"]
 |===
-|`ExecStartPre` |`~/.local/bin/openrgb-apply` -- applies the colour *standalone*
-|`ExecStart` |`openrgb --server` -- resident, only to stop the blanking
+|`ExecStartPre` |`~/.local/bin/openrgb-apply` -- board zone sizes + colour via `openrgb`
+                 *standalone*, then the DIMMs via `~/.local/bin/ram-rgb`
+|`ExecStart` |`openrgb --server` -- resident, only to stop the Aura chain blanking
 |===
 
 A standalone `openrgb` does its own detection and writes the hardware directly.
-Driving colour through a *running* server as an SDK client is unreliable: it
-repeatedly reported success (exit 0) while the LEDs never changed. Starting the
-server afterwards does *not* disturb colours already set.
+Starting the server afterwards does *not* disturb colours already set.
 
 CAUTION: Running `openrgb-apply` by hand while the service is up will appear to
-succeed and do nothing, for the same reason. Restart the service instead.
+succeed and do nothing for the *board*. Restart the service instead. `ram-rgb` is
+unaffected -- it talks to the DIMMs over SMBus and verifies what it wrote.
 
-*The two controllers need opposite modes*, each failing silently in its own way:
+NOTE: `~/.local/bin` is *not* on the systemd user unit's `PATH`, so `openrgb-apply`
+calls `ram-rgb` by absolute path. Called by bare name it fails, `apply_all` retries,
+and the unit sits in `ExecStartPre` for the full 30-retry budget.
 
-[cols="2,1,3"]
+==== The DIMMs do not go through OpenRGB
+
+The two G.Skill sticks are driven by `ram-rgb`, a small SMBus script, *not* by
+`openrgb`. OpenRGB's ENE write path desyncs these modules' register pointer: colour
+bytes land in control registers, and `ENE_REG_DIRECT` (`0x8020`) ends up holding
+`0xCC` -- a red colour byte -- instead of `0x01`.
+
+The failure is completely silent, and worth understanding before anyone "fixes" this
+back:
+
+* the module stops honouring Direct mode and displays its *effect* registers, which
+  hold whatever was last written there;
+* `GetDeviceMode()` reads that non-zero `0xCC` back and reports *Direct*, so OpenRGB
+  concludes the mode is already correct and never re-issues `SetDirect(true)`;
+* every command still exits 0, and the direct colour registers really do contain the
+  right values for all 8 LEDs.
+
+So the sticks show stale colours while every tool insists they are red. Because the
+corruption moves, the number and position of "wrong" LEDs changes between runs --
+which makes it look like a flaky partial write. It is not: the writes always land.
+
+`ram-rgb` writes each byte with an explicit address select, then *verifies by
+read-back* and retries until both the colour registers and the direct flag are right
+(one stick routinely needs a second pass). `/dev/i2c-*` carries an ACL granting the
+login user `rw`, so this needs no root.
+
+TIP: To inspect the hardware directly, read `ENE_REG_DIRECT` (`0x8020`, must be
+`0x01`), `ENE_REG_MODE` (`0x8021`) and the direct colours at `ENE_REG_COLORS_DIRECT_V2`
+(`0x8100`, 3 bytes per LED in *R, B, G* order). If the direct flag is not `0x01`, the
+sticks are showing the effect registers at `0x8160` and no amount of recolouring
+through `openrgb` will change what you see.
+
+===== Reading the ENE registers directly
+
+This is what actually solved it, after a long detour of guessing at causes from the
+*outside* -- byte order, LED count, block-write truncation, SMBus contention -- and
+testing each guess by recolouring and looking at the sticks. Every one of those was
+wrong, and the symptom (how many LEDs were wrong, and which) shifted between runs,
+which kept suggesting a flaky transfer. Dumping the registers ended it in one step:
+the colour registers were *perfect* and always had been, so nothing was being
+truncated; only the control register was wrong.
+
+The lesson generalises: when a tool reports success and the hardware disagrees,
+read the device's own state before theorising about the code path.
+
+The ENE SMBus register protocol is two transactions -- select, then read or write:
+
+[source, python]
+----
+def sel(dev, reg):                                              # <.>
+    bus.write_word_data(dev, 0x00, ((reg << 8) & 0xFF00) | ((reg >> 8) & 0x00FF))
+
+def rd(dev, reg):
+    sel(dev, reg); return bus.read_byte_data(dev, 0x81)          # <.>
+
+def wr(dev, reg, val):
+    sel(dev, reg); bus.write_byte_data(dev, 0x01, val)
+----
+<.> the 16-bit register address is byte-swapped into a word write to `0x00`
+<.> reads come back on `0x81`, writes go out on `0x01`
+
+`ram-rgb` is the practical form of this. To just look, without changing anything:
+
+[source, bash]
+----
+systemctl --user stop openrgb    <.>
+ram-rgb --dump                   <.>
+----
+<.> stop the service first: never dump while something else is on the bus
+<.> read-only; `ram-rgb RRGGBB` sets a colour, `ram-rgb --dump` only reads
+
+What to look for, on each stick (`0x71` and `0x73` on the PIIX4 SMBus):
+
+[cols="2,1,4"]
 |===
-|Controller |Mode |Because
+|Register |Good |Meaning
 
-|ASUS Aura (fans, waterblock, MORA)
-|`static`
-|`direct` blanks once the last client disconnects
-|ENE DRAM (2x G.Skill)
-|`direct`
-|`static` switches them off outright
+|`ENE_REG_DIRECT` `0x8020`
+|`0x01`
+|Anything else -- notably `0xCC`, a stray red colour byte -- means the module is
+ ignoring Direct mode and showing the effect registers, *and* that OpenRGB will
+ misreport the mode as Direct and refuse to reset it
+|`ENE_REG_MODE` `0x8021`
+|`0x00`
+|Inert while the direct flag is set; a leftover `-m off` lands here
+|`0x8100` +3/LED
+|the colour
+|Direct colours, *R, B, G* order per LED -- note that is not RGB
+|`0x8160` +3/LED
+|-
+|Effect colours: what you are actually seeing when the direct flag is wrong
 |===
 
-`direct` is safe for the DIMMs only because the server is resident -- the same
-property that keeps the Aura chain lit.
+CAUTION: Do not run a register dump while `openrgb` (service *or* GUI) is touching the
+bus -- stop the service first. Reads are harmless, but interleaved SMBus transactions
+are not worth the ambiguity when you are trying to establish ground truth.
+
+WARNING: Because the sticks retain state across a warm reboot, and because a wrong
+direct flag makes them display stale effect-register contents, it is very easy to
+mistake *leftovers from your own previous experiment* for the bug you are chasing.
+Set a clearly wrong colour (blue) and reboot to confirm a fix, rather than trusting
+that red on screen means red was applied.
 
 NOTE: `openrgb --save-profile` fails on this configuration ("Wrong number of colors
 specified for mode Static"): the zone holds 120 per-LED colours, Static allows one.
 Hence the colour lives in `openrgb-apply`, not in an `.orp`.
+
+NOTE: The SDK server is *not* broken in general -- driving the board, GPU and monitor
+through a running server as an SDK client works. It was only ever the DIMMs that
+ignored it, for the register reason above.
 
 WARNING: When testing any of this, remember the Aura controller *retains its colour
 across a warm reboot*. The lighting can look perfect after a reboot while the unit
@@ -367,8 +486,9 @@ prefix on `ExecStartPre` keeping the unit "active". Always set a different colou
   bands: in a real daisy-chain only one contiguous stretch shows the first colour.
   Independent zones need the branches spread across the three physical headers.
 * Catppuccin reds render *pink* on diffused LEDs (`#f38ba8`, `#eba0ac`, `#d94f6e`
-  all did). The palette is tuned for text on a dark background. `#cc0000` -- zero
-  green and blue -- is the first that reads as red.
+  all did). The palette is tuned for text on a dark background. `#ff0000` -- zero
+  green and blue -- is the first that reads as red. (`#ff4000` is the Windows
+  profile's colour, not this one.)
 
 
 == Terminal tools & Firefox
