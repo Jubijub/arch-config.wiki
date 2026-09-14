@@ -596,6 +596,59 @@ yay -S nautilus file-roller tumbler gvfs gvfs-nfs gvfs-smb
 
 
 == Hyprland troubleshooting
+=== All workspaces vanish except one ad-hoc workspace
+
+*Symptom*: only a single workspace exists, named after whatever number happened to
+get focused (e.g. "4"), and the persistent workspaces with their icons are gone.
+Keybinds still work -- pressing the workspace keys just creates plain numbered
+workspaces with no names or layouts.
+
+*Cause*: the workspace rules were pinned to a connector name (`monitor = "DP-5"`)
+and the display now enumerates under a different one. Connector numbering is *not*
+stable across driver/kernel updates -- this display moved from `DP-5` to `DP-3`.
+
+This fails *silently*, which is what makes it confusing:
+
+* `hyprctl workspacerules` still lists every rule, looking perfectly healthy;
+* the rules simply never match, so no persistent workspace is created;
+* nothing is logged.
+
+Check the current name against what the config expects:
+
+[source, shell]
+----
+hyprctl monitors | grep -E '^Monitor|description'   <.>
+hyprctl workspacerules | grep -A2 'Workspace rule'  <.>
+hyprctl workspaces | grep '^workspace ID'           <.>
+----
+<.> the real connector name *and* the stable description
+<.> what the rules are pinned to -- compare with the above
+<.> what actually exists right now
+
+*Fix*: do not pin workspace rules to a monitor on a single-display machine. Drop
+the `monitor =` field entirely and they attach to whatever is connected:
+
+[source, lua]
+----
+hl.workspace_rule({ workspace = 1, default_name = "", persistent = true, layout = "master", default = true })
+----
+
+Where a monitor *must* be named -- e.g. the `hl.monitor()` block, because the mode
+is panel-specific (`3840x2160@240`; this panel's EDID preferred mode is only 60Hz,
+so it cannot be left to `preferred`) -- match on the description instead of the
+connector:
+
+[source, lua]
+----
+hl.monitor({ output = "desc:ASUSTek COMPUTER INC PG32UCDM", mode = "3840x2160@240", ... })
+----
+
+TIP: `hyprctl keyword` does *not* work with the Lua config ("keyword can't work with
+non-legacy parsers"). Use `hyprctl eval '<lua>'` to poke at config at runtime, and
+`hyprctl reload` to go back to the file. Note that persistent workspaces are only
+instantiated on config load, so a rule added via `eval` will not materialise one --
+reload to test properly.
+
 === GTK apps crash on loading due to missing icons
 * Ensure $XDG_DATA_DIRS is set and points at least to
   `/usr/local/share:/usr/share:`
