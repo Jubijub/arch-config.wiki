@@ -32,15 +32,26 @@ The config (`~/.config/tmux/tmux.conf`) is deployed by `chezmoi apply`
 bindings, mouse mode, and the TPM plugin list (tpm, tmux-sensible,
 vim-tmux-navigator, catppuccin-tmux, tmux-yank).
 
-Source the file using `tmux` :
+Just start `tmux` -- the server reads `~/.config/tmux/tmux.conf` when it starts,
+so there is nothing to source on a fresh machine:
+
 [source, shell]
 ----
-tmux source ~/.config/tmux/tmux.conf
 tmux
 ----
 
 Type kbd:[CTRL + SPACE] then kbd:[I] to install the plugins.
 (this is capital i)
+
+NOTE: `tmux source ~/.config/tmux/tmux.conf` is for *reloading* the config in an
+already-running session, after editing it. Run on a machine with no tmux server
+yet it fails with `no server running on /tmp/tmux-1000/default`, because
+`source-file` is a command sent to a server that does not exist. Start `tmux`
+first.
+
+TIP: the plugins can also be fetched without the keyboard shortcut, which is
+handy on a fresh machine: `~/.tmux/plugins/tpm/bin/install_plugins` (or
+`/usr/share/tmux-plugin-manager/bin/install_plugins` on Arch).
 
 == zellij
 

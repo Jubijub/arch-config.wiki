@@ -208,17 +208,63 @@ write to `/Applications`, not chezmoi.
 
 == Manual steps chezmoi cannot do
 
+=== Fish plugins (Fisher)
+
+chezmoi deploys `~/.config/fish/fish_plugins` (the plugin *list*), but not the
+plugins themselves -- they are code fetched from GitHub, not config. Until Fisher
+has run, every new shell errors:
+
+[source]
+----
+fish: Unknown command: fzf_configure_bindings
+~/.config/fish/config.fish (line 46):
+    fzf_configure_bindings --directory=\ct
+----
+
+Install Fisher, which then reads the deployed `fish_plugins` and installs all of
+it in one go:
+
+[source,fish]
+----
+curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source <1>
+fisher install jorgebucaran/fisher <2>
+----
+<1> must be run from *inside* fish
+<2> bootstraps Fisher, then installs everything listed in `fish_plugins`
+    (catppuccin/fish, PatrickF1/fzf.fish, aohorodnyk/fish-autovenv)
+
+NOTE: <<05.Post-installation.adoc#,Post-installation>> still gives the old
+`https://git.io/fisher` URL. GitHub retired the `git.io` shortener in 2022, so
+use the `raw.githubusercontent.com` URL above.
+
+Then activate the fish theme, *from an interactive fish session* (answer `y`):
+
+[source,fish]
+----
+fish_config theme save catppuccin-mocha <1>
+----
+<1> the theme name is the filename in `~/.config/fish/themes/`, i.e.
+    `catppuccin-mocha`, not `"Catppuccin Mocha"`
+
+IMPORTANT: this one cannot be scripted. Fish 4 needs `$fish_terminal_color_theme`,
+which is only initialised in an interactive session, so running it via
+`fish -c` fails with `$fish_terminal_color_theme not yet initialized`.
+
 === tmux plugins
 
 TPM is cloned by chezmoi, but it still has to fetch the plugins once:
 
 [source,shell]
 ----
-tmux source ~/.config/tmux/tmux.conf
-tmux
+~/.tmux/plugins/tpm/bin/install_plugins <1>
 ----
+<1> or start `tmux` and type kbd:[CTRL + SPACE] then kbd:[I] (capital i)
 
-Then type kbd:[CTRL + SPACE] then kbd:[I] (capital i) to install the plugins.
+NOTE: do *not* run `tmux source ~/.config/tmux/tmux.conf` on a fresh machine --
+it fails with `no server running on /private/tmp/tmux-501/default`. `source-file`
+is a command sent to a running tmux server, and there is none yet. It is only
+useful to reload the config after editing it. Starting `tmux` normally reads
+`~/.config/tmux/tmux.conf` by itself.
 
 See <<09-tmux-Neovim.adoc#,tmux + Neovim>> for the keybindings.
 
@@ -267,6 +313,41 @@ These are GUI-only and have to be clicked:
 . *Key repeat* -- *System Settings > Keyboard*, set _Key repeat rate_ to the
   fastest and _Delay until repeat_ to the shortest. The defaults are painful in
   a modal editor.
+. *Free up kbd:[CTRL + SPACE]* -- MacOS binds it to _Select the previous input
+  source_, which steals the tmux prefix. See below.
+
+==== Freeing kbd:[CTRL + SPACE] for tmux
+
+The tmux prefix is kbd:[CTRL + SPACE] on all my machines, but MacOS claims it by
+default for switching keyboard layout (I have Swiss German and Swiss French
+installed). Untick both entries under *System Settings > Keyboard > Keyboard
+Shortcuts > Input Sources*, or from the CLI:
+
+[source,shell]
+----
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 60 \ <1>
+  '<dict><key>enabled</key><false/><key>value</key><dict><key>type</key>\
+   <string>standard</string><key>parameters</key><array><integer>32</integer>\
+   <integer>49</integer><integer>262144</integer></array></dict></dict>'
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 61 \ <2>
+  '<dict><key>enabled</key><false/><key>value</key><dict><key>type</key>\
+   <string>standard</string><key>parameters</key><array><integer>32</integer>\
+   <integer>49</integer><integer>786432</integer></array></dict></dict>'
+/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u <3>
+----
+<1> hotkey `60` = _select the previous input source_, kbd:[CTRL + SPACE]
+<2> hotkey `61` = _select next source in Input menu_, kbd:[CTRL + OPTION + SPACE].
+    Disabled too, since I don't use the shortcut at all -- the menu bar Input menu
+    still switches layout.
+<3> applies the change without logging out
+
+NOTE: the magic numbers are the key: `32` is the ASCII code for space, `49` its
+keycode, and the third is the modifier mask -- `262144` is Control,
+`786432` is Control+Option.
+
+TIP: if you only wanted to free the tmux prefix and keep a switching shortcut,
+disabling `60` alone is enough: with exactly two layouts, _next_ and _previous_
+cycle identically, so kbd:[CTRL + OPTION + SPACE] would still do the job.
 
 == References
 
