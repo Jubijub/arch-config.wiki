@@ -136,9 +136,16 @@ mv id_ed25519_sk_rk.pub id_ed25519_sk-XXX.pub <3>
 ----
 nvim ~/.ssh/id_ed25519_sk-XXX.pub
 ----
-After the `=` sign, use the `<key form factor + last 3 digit serial
+The line has 3 space-separated fields: `<key type> <base64 key> <comment>`.
+Replace the third field with `<key form factor + last 3 digit serial
 number>`, eg: `USB-C 123`.
 This will make it clearer which SSH key is associated with which Yubikey.
+
+IMPORTANT: keep the space between the trailing `=` of the base64 key and the
+comment. Without it the comment is parsed as part of the key and the file is
+no longer a valid public key (`ssh-keygen -l -f ~/.ssh/id_ed25519_sk-XXX.pub`
+will say `is not a public key file`). The same applies to
+`~/.ssh/allowed_signers`, which silently breaks signature verification.
 
 == Configure the computer to use the key
 
@@ -161,7 +168,7 @@ possession.
 
 == Detect the new key automatically
 
-TIP: For laptops where it's likely you will only use one key, you can simply `cp id_25519_sk-XXX.pub id_25519_sk.pub` and `cp id_25519_sk-XXX id_25519_sk`. You won't have automated key detection, but you can use the key.
+TIP: For laptops where it's likely you will only use one key, you can simply `cp id_ed25519_sk-XXX.pub id_ed25519_sk.pub` and `cp id_ed25519_sk-XXX id_ed25519_sk`. You won't have automated key detection, but you can use the key.
 
 === On Linux
 ==== udev script to ensure multiple keys can be used
