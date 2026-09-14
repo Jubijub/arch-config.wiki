@@ -21,6 +21,7 @@ else, it was too much hassle.
 * https://developers.yubico.com/SSH/Securing_git_with_SSH_and_FIDO2.html
 
 == Install the required packages
+=== On Arch
 
 [source, bash]
 ----
@@ -28,6 +29,40 @@ yay -S yubikey-manager libfido2
 sudo systemctl enable pcscd.service
 sudo systemctl start pcscd.service
 ----
+
+=== On MacOS
+[source,shell]
+----
+brew install ykman libfido2 openssh <1>
+----
+<1> `openssh` is mandatory: Apple builds its OpenSSH without the libfido2 middleware, so `/usr/bin/ssh-keygen -t ed25519-sk` fails with `unknown or unsupported key type`.
+
+NOTE: no `pcscd` is needed, macOS has its own smart-card stack and the FIDO interface is plain USB HID.
+
+==== Put Homebrew first in the fish `PATH`
+
+Add to `~/.config/fish/config.fish`:
+
+[source,fish]
+----
+if test -x /opt/homebrew/bin/brew
+    /opt/homebrew/bin/brew shellenv | source
+end
+----
+
+Verify:
+
+[source,shell]
+----
+which ssh ssh-keygen <1>
+----
+<1> both must resolve to `/opt/homebrew/bin/...`
+
+NOTE: on an Intel Mac, replace `/opt/homebrew` with `/usr/local` everywhere in this page.
+
+==== Grant Input Monitoring to the terminal
+
+Recent macOS versions gate raw HID access from CLI tools. If `ykman fido ...` or `ssh-keygen -t ed25519-sk` fail with a permission / HID error, add your terminal application in *System Settings > Privacy & Security > Input Monitoring*.
 
 == (for new keys) Configure FIDO Pin
 [source, bash]
@@ -110,8 +145,8 @@ This will make it clearer which SSH key is associated with which Yubikey.
 === Add the key to `~/.ssh/allowed_signers`
 [source, bash]
 ----
-nvim ~/.ssh/allowed_signers
 cat ~/.ssh/id_ed25519_sk-XXX.pub <.>
+nvim ~/.ssh/allowed_signers
 ----
 <.> copy the public key
 
@@ -124,13 +159,17 @@ The format is
 At the end, this file should contain one entry per Yubikey in your
 possession.
 
-== Configure services to use the new keys
-=== udev script to ensure multiple keys can be used
+== Detect the new key automatically
+
+TIP: For laptops where it's likely you will only use one key, you can simply `cp id_25519_sk-XXX.pub id_25519_sk.pub` and `cp id_25519_sk-XXX id_25519_sk`. You won't have automated key detection, but you can use the key.
+
+=== On Linux
+==== udev script to ensure multiple keys can be used
 IMPORTANT: see the explanation above, as git can only use one
 `user.signingkey` at a time, we will use a script to dynamically copy the
 right key into the `~/.ssh/id_ed25519_sk`
 
-==== Create a udev rule
+===== Create a udev rule
 Create the file `/etc/udev/rules.d/99-yubikey-renaming.rules`
 [source, bash]
 ----
@@ -186,7 +225,94 @@ WARNING : `chmod +x ~/scripts/yubikey.sh`
 
 You can monitor the logs with `tail -f /tmp/yubikey.log`.
 
-=== Git
+=== On MacOS
+==== launchd agent to ensure multiple keys can be used
+
+IMPORTANT: see the explanation above, as git can only use one `user.signingkey` at a time, we will use a script to dynamically copy the right key into the `~/.ssh/id_ed25519_sk`
+
+NOTE: macOS has no udev, and launchd cannot trigger on USB insertion. The agent below polls every 5 seconds instead; the script only copies when the key actually changed, so it is cheap and the log stays quiet. Since the agent runs as the user, no `chown` is needed.
+
+==== Create the script
+
+Create `~/scripts/yubikey.sh`
+
+[source,bash]
+----
+#!/bin/bash
+# detect-yubikey-and-set-signing-key.sh
+exec >> /tmp/yubikey.log 2>&1
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+
+# Get YubiKey serial number
+SERIAL_FULL=$(ykman info 2>/dev/null | grep "Serial number" | awk '{print $3}')
+[ -z "$SERIAL_FULL" ] && exit 0
+
+# Get last 3 digits
+SERIAL_LAST3=${SERIAL_FULL: -3}
+
+SOURCE_KEY="$HOME/.ssh/id_ed25519_sk-$SERIAL_LAST3"
+SOURCE_PUB="$HOME/.ssh/id_ed25519_sk-$SERIAL_LAST3.pub"
+TARGET_KEY="$HOME/.ssh/id_ed25519_sk"
+TARGET_PUB="$HOME/.ssh/id_ed25519_sk.pub"
+
+if [ ! -f "$SOURCE_KEY" ]; then
+    echo "$(date): Source key not found: $SOURCE_KEY"
+    exit 1
+fi
+
+# Copy the keys only if something changed
+if ! cmp -s "$SOURCE_KEY" "$TARGET_KEY"; then
+    cp -f "$SOURCE_KEY" "$TARGET_KEY"
+    cp -f "$SOURCE_PUB" "$TARGET_PUB"
+    chmod 600 "$TARGET_KEY"
+    chmod 644 "$TARGET_PUB"
+    echo "$(date): YubiKey serial: $SERIAL_FULL, $TARGET_KEY and $TARGET_PUB successfully updated"
+fi
+----
+
+WARNING: `chmod +x ~/scripts/yubikey.sh`
+
+==== Create the launchd agent
+
+Create `~/Library/LaunchAgents/com.jubi.yubikey.plist`
+
+[source,xml]
+----
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.jubi.yubikey</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/jubi/scripts/yubikey.sh</string> <!--1-->
+    </array>
+    <key>StartInterval</key>
+    <integer>5</integer>
+    <key>RunAtLoad</key>
+    <true/>
+</dict>
+</plist>
+----
+<1> launchd does not expand `~`, the full path to the home directory is required.
+
+Load it:
+
+[source,shell]
+----
+launchctl bootstrap gui/(id -u) ~/Library/LaunchAgents/com.jubi.yubikey.plist <1>
+----
+<1> fish syntax; in bash/zsh use `gui/$(id -u)`
+
+You can monitor the logs with `tail -f /tmp/yubikey.log`.
+
+To unload it: `launchctl bootout gui/(id -u)/com.jubi.yubikey`
+
+NOTE: for a true insertion trigger instead of polling, Hammerspoon's `hs.usb.watcher` can call the same script when vendor ID `0x1050` appears, at the cost of an extra dependency.
+
+== Git
+=== Common
 [source, bash]
 ----
 git config --global gpg.format ssh <1>
@@ -198,7 +324,23 @@ git config --global gpg.ssh.allowedSignersFile ~/.ssh/allowed_signers
 <2> we will use `id_ed25519_sk` no matter what.
     The script will ensure that it contains the right key.
 
-=== GitHub
+=== On Linux
+
+The common step is enough.
+
+=== On MacOS
+
+[source,shell]
+----
+git config --global gpg.ssh.program /opt/homebrew/bin/ssh-keygen <1>
+git config --global core.sshCommand /opt/homebrew/bin/ssh <1>
+----
+<1> forces git to use Homebrew's OpenSSH even when launched from an application that does not inherit the shell `PATH` (VS Code, Fork, ...). Without this, git may fall back to the Apple binaries that cannot use FIDO2 keys.
+
+NOTE: macOS auto-starts Apple's `ssh-agent` and exports its `SSH_AUTH_SOCK`; this agent does not understand `-sk` keys. This setup does not need the agent at all (git signs with the key file directly, and `ssh` reads `IdentityFile` itself), so simply don't expect `ssh-add` to work with these keys.
+
+
+== GitHub
 
 * Login to https://www.github.com[Github]
 * Click on top right profile icon > Settings
