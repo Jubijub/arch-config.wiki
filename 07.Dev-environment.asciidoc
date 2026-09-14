@@ -202,11 +202,6 @@ yay -S visual-studio-code-bin
 |`code --install-extension rust-lang.rust-analyzer`
 |The official Rust extension
 
-|Rust
-|Crates
-|`code --install-extension serayuzgur.crates` 
-| Helper to discover creates versions in Cargo.toml
-
 |====
 
 
@@ -226,13 +221,25 @@ yay -S visual-studio-code-bin
 `~/.config/Code/User/settings.json` is chezmoi-managed (theme, font, Python
 interpreter), so there is no manual font step -- `chezmoi apply` sets it.
 
+NOTE: on MacOS the same settings live in
+`~/Library/Application Support/Code/User/settings.json` instead. The repo carries
+both paths and deploys only the one matching the OS; both render the same shared
+template, so there is a single place to edit. See
+<<12-MacOS.adoc#,MacOS installation>>.
+
 NOTE: The editor font is `Iosevka NF` (package `ttf-iosevka-nerd`). Ghostty uses the
 *Term* cut instead (`IosevkaTerm Nerd Font Mono`, package `ttf-iosevkaterm-nerd`) --
 two different families, deliberately. VSCode's integrated terminal inherits
 `editor.fontFamily` unless `terminal.integrated.fontFamily` is set.
 
-Extensions are *not* chezmoi-managed (they are not files); reinstall them from the
-table above. To see what is actually installed: `code --list-extensions`.
+Extensions are not files, so chezmoi cannot manage them the way it manages
+`settings.json`. Instead the list lives in `dotfiles/vscode-extensions.txt` and
+`chezmoi apply` installs it via
+`.chezmoiscripts/run_onchange_install-vscode-extensions.sh.tmpl` -- on Arch and on
+macOS alike. Keep the table above and that file in sync. To see what is actually
+installed: `code --list-extensions`.
+
+NOTE: the `Crates` extension (`serayuzgur.crates`) was dropped -- it is deprecated.
 
 
 ==== Wayland

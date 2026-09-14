@@ -1,0 +1,275 @@
+:source-highlighter: highlightjs
+:highlightjsdir: highlight
+:experimental:
+:toc: left
+:icons: font
+:table-stripes: even
+
+= MacOS installation
+Julien Chappuis <jubijub@gmail.com>
+
+
+This section contains my MacOS configuration, for the MacBook "Neo" (Apple
+Silicon). It is a light coding machine -- tutorials, small Python and Rust
+projects -- so it gets the shell / terminal / editor layer of my Arch setup and
+none of the desktop, GPU or system-level parts.
+
+The guiding principle is the same as on Arch: *everything that can be
+chezmoi-managed is*. This page is only the manual remainder -- the handful of
+steps that must happen before chezmoi exists, plus the few things chezmoi
+cannot do (GUI settings, plugin managers that want a first run).
+
+NOTE: this page assumes Apple Silicon, where Homebrew lives in `/opt/homebrew`.
+On an Intel Mac replace `/opt/homebrew` with `/usr/local` throughout.
+
+== Overview
+
+The bootstrap order matters, because each step depends on the previous one:
+
+. *Xcode Command Line Tools* -- Homebrew and several build steps need them
+. *Homebrew* -- the package manager
+. *Fish* -- installed with brew, then made the login shell
+. *FIDO2 key + git* -- see <<08.SSH-FIDO2.adoc#,SSH FIDO2>>; needed *before*
+  chezmoi, so the repo's SSH remote works for pushing
+. *chezmoi* -- clones the config repo and deploys everything else, including
+  installing the Homebrew package set from the `Brewfile`
+. *the manual leftovers* -- listed at the end of this page
+
+== Xcode Command Line Tools
+
+[source,shell]
+----
+xcode-select --install <1>
+----
+<1> provides `git`, `make` and a C compiler
+
+They are needed by Homebrew, by `telescope-fzf-native` (which nvim compiles on
+first launch) and by `tree-sitter` when it builds parsers.
+
+Verify with `xcode-select -p`, which should print
+`/Library/Developer/CommandLineTools`.
+
+== Homebrew
+
+=== Install
+
+*Reference* : https://brew.sh[brew.sh]
+
+[source,shell]
+----
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+----
+
+=== Put Homebrew on the PATH
+
+For this first session only -- from here on the chezmoi-managed `config.fish`
+does it (see below):
+
+[source,shell]
+----
+eval "$(/opt/homebrew/bin/brew shellenv)"
+----
+
+IMPORTANT: this is not cosmetic. Apple ships OpenSSH built without the libfido2
+middleware, so `/usr/bin/ssh-keygen -t ed25519-sk` fails with `unknown or
+unsupported key type`. The FIDO2 key only works if Homebrew's `ssh` and
+`ssh-keygen` come first on the `PATH`.
+
+== Fish
+
+=== Install
+
+[source,shell]
+----
+brew install fish
+----
+
+=== Make it the login shell
+
+[source,shell]
+----
+echo /opt/homebrew/bin/fish | sudo tee -a /etc/shells <1>
+chsh -s /opt/homebrew/bin/fish <2>
+----
+<1> `chsh` refuses any shell that is not listed in `/etc/shells`
+<2> log out and back in for it to take effect
+
+WARNING: do the `/etc/shells` step first. Setting a login shell that macOS does
+not consider valid can lock you out of new terminal sessions.
+
+NOTE: `~/.config/fish/config.fish` is deployed by chezmoi further down, so do not
+spend time configuring fish here -- anything written by hand will be overwritten.
+
+== FIDO2 key and git
+
+Follow <<08.SSH-FIDO2.adoc#,SSH FIDO2>>, which has MacOS-specific subsections for
+every step (package install, the launchd agent that swaps the key, and the git
+configuration).
+
+Do this *before* the chezmoi step: chezmoi uses the repo's normal git remote, so
+the key needs to work first if you want to push changes back.
+
+TIP: `ykman`, `libfido2` and `openssh` are also in the `Brewfile`, so `chezmoi
+apply` will (re)install them later anyway -- installing them by hand now is what
+lets you get the key working in the first place.
+
+.Why is this step not automated, like the rest?
+[NOTE]
+====
+chezmoi covers only two FIDO2-adjacent things: the three packages above (via the
+`Brewfile`) and the Homebrew `PATH` block in `config.fish`. Everything else --
+the PIN, the resident credential, `~/.ssh/allowed_signers`, the key-swapping
+script and its launchd agent, and the `git config` -- stays manual on *every*
+machine, Arch included.
+
+Partly that is unavoidable: you cannot clone this repo over SSH until the key
+works, and the key cannot work until Homebrew and its `openssh` are installed --
+so the whole thing has to happen before chezmoi exists. The PIN and the Input
+Monitoring permission are hardware and GUI steps besides.
+
+The rest (`allowed_signers`, `~/scripts/yubikey.sh`, the plist, `~/.gitconfig`)
+is only *files*, and could be tracked -- it simply is not, today. If the manual
+steps ever become annoying enough, that is the thing to change.
+====
+
+== Deploy the configuration with chezmoi
+
+All my per-user configuration is managed with https://www.chezmoi.io[chezmoi]
+from the https://github.com/Jubijub/arch-config[arch-config] repo, the same repo
+used by the Arch machines. A single `chezmoi apply` installs the packages and
+deploys the configs.
+
+[source,shell]
+----
+brew install chezmoi <1>
+git clone git@github.com:Jubijub/arch-config.git ~/Projects/arch-config <2>
+chezmoi init --source=$HOME/Projects/arch-config/dotfiles <3>
+chezmoi diff   <4>
+chezmoi apply  <5>
+----
+<1> also listed in the `Brewfile`, so it keeps itself updated afterwards
+<2> SSH clone, so pushing works; use the HTTPS URL if the key is not set up yet
+<3> prompts once for the machine role -- answer `macbook`.
+    Writes `~/.config/chezmoi/chezmoi.toml`
+<4> always preview what would change before applying
+<5> deploys `~/`, and runs the Brewfile and VSCode extension scripts
+
+NOTE: the repo lives at `~/Projects/arch-config` here, not `/projects/config/...`
+as on Arch. `chezmoi init` records whatever `--source=` you give it, so the path
+is not hardcoded anywhere.
+
+=== The machine role
+
+The role answered at `init` time indexes a table in
+`dotfiles/.chezmoidata.yaml`, and the templates branch on the capability flags in
+that table (`os`, `arch`, `systemfiles`, `desktop`, `sysmon`, `rgb`) rather than
+on the role name. For `macbook` everything Linux-specific is off, so Hyprland,
+Noctalia, pipewire, flameshot, the GTK bookmarks and the OpenRGB files are never
+deployed, and the `/etc` install script renders as a no-op.
+
+IMPORTANT: if you mistype the role, `chezmoi diff` fails with an explicit message
+rather than deploying the wrong machine's configuration. Re-run `chezmoi init` to
+correct it.
+
+=== What chezmoi does here
+
+[cols="1,3"]
+|===
+|Item |Notes
+
+|Homebrew packages
+|`brew bundle` against `dotfiles/Brewfile` -- shell, CLI tools, neovim, tmux,
+ LSP servers, and the `ghostty` / `visual-studio-code` / Iosevka Nerd Font casks
+
+|`fish`
+|`config.fish`, including the Homebrew `shellenv` block the FIDO2 page had you
+ add by hand
+
+|`ghostty`
+|config + Catppuccin Mocha theme
+
+|`tmux`
+|`tmux.conf`, plus TPM itself, cloned to `~/.tmux/plugins/tpm`
+ (there is no Homebrew formula for TPM, so chezmoi keeps the clone)
+
+|`nvim`
+|the whole config
+
+|VSCode
+|`settings.json` (at the MacOS path,
+ `~/Library/Application Support/Code/User/`) and the extension list
+
+|`bat`, `btop`, `starship`, `zsh`
+|the same configs as the Arch machines
+|===
+
+Casks may prompt for your account password -- that is macOS gatekeeping the
+write to `/Applications`, not chezmoi.
+
+== Manual steps chezmoi cannot do
+
+=== tmux plugins
+
+TPM is cloned by chezmoi, but it still has to fetch the plugins once:
+
+[source,shell]
+----
+tmux source ~/.config/tmux/tmux.conf
+tmux
+----
+
+Then type kbd:[CTRL + SPACE] then kbd:[I] (capital i) to install the plugins.
+
+See <<09-tmux-Neovim.adoc#,tmux + Neovim>> for the keybindings.
+
+=== Neovim first launch
+
+The config is deployed, but the first `nvim` start does real work and needs
+network access: `vim.pack` clones every plugin, `blink.cmp` downloads its
+prebuilt fuzzy-matcher binary, and `telescope-fzf-native` compiles (hence the
+Xcode CLT above).
+
+NOTE: `lua/platform.lua` detects a non-Arch system by the absence of
+`/etc/arch-release`, so on MacOS the config takes the
+https://github.com/mason-org/mason.nvim[Mason] path and installs
+`lua-language-server` + `ruff` itself. They are in the `Brewfile` too, so they
+are already on `PATH` -- belt and braces. This fallback path was previously
+untested; Neo is the first machine to exercise it.
+
+`ty` (the Python type checker) is not in the Mason registry and must be installed
+manually:
+
+[source,shell]
+----
+uv tool install ty <1>
+----
+<1> installs into `~/.local/bin`, which `config.fish` puts on the `PATH`
+
+=== VSCode
+
+Settings and extensions are both handled by `chezmoi apply` -- see
+<<07.Dev-environment.adoc#,Dev environment>> for the extension table.
+
+NOTE: the `Wayland` subsection of that page does not apply here.
+
+Two font families are installed, deliberately: `Iosevka NF` for the editor and
+`IosevkaTerm Nerd Font Mono` (the *Term* cut) for Ghostty.
+
+=== MacOS system settings
+
+These are GUI-only and have to be clicked:
+
+. *Input Monitoring* -- add your terminal application in
+  *System Settings > Privacy & Security > Input Monitoring*. Recent MacOS
+  versions gate raw HID access from CLI tools, and without it `ykman` and
+  `ssh-keygen -t ed25519-sk` fail with a permission error.
+  (Also noted in <<08.SSH-FIDO2.adoc#,SSH FIDO2>>.)
+. *Key repeat* -- *System Settings > Keyboard*, set _Key repeat rate_ to the
+  fastest and _Delay until repeat_ to the shortest. The defaults are painful in
+  a modal editor.
+
+== References
+
+* https://brew.sh[Homebrew]
+* https://www.chezmoi.io[chezmoi]
+* https://ghostty.org[Ghostty]

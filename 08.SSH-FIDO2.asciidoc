@@ -58,6 +58,12 @@ which ssh ssh-keygen <1>
 ----
 <1> both must resolve to `/opt/homebrew/bin/...`
 
+IMPORTANT: `~/.config/fish/config.fish` is chezmoi-managed, and `chezmoi apply`
+*overwrites* this hand-edit. That is fine -- the tracked `config.fish.tmpl`
+contains the very same Homebrew block on MacOS, so the setting survives. Just do
+not be surprised to see the file change, and do not add anything else here that
+you want to keep. See <<12-MacOS.adoc#,MacOS installation>>.
+
 NOTE: on an Intel Mac, replace `/opt/homebrew` with `/usr/local` everywhere in this page.
 
 ==== Grant Input Monitoring to the terminal
