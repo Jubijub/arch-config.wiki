@@ -353,6 +353,89 @@ git config --global core.sshCommand /opt/homebrew/bin/ssh <1>
 NOTE: macOS auto-starts Apple's `ssh-agent` and exports its `SSH_AUTH_SOCK`; this agent does not understand `-sk` keys. This setup does not need the agent at all (git signs with the key file directly, and `ssh` reads `IdentityFile` itself), so simply don't expect `ssh-add` to work with these keys.
 
 
+== Non-interactive use (agents, hooks, CI)
+
+A FIDO2 key needs a PIN typed and a physical touch for *every* signature and
+*every* connection. ssh normally reads the PIN from the controlling terminal, so
+anything running without one -- an agentic coding session, a git hook, a CI step
+-- cannot authenticate at all. It fails with `agent refused operation` or
+`Permission denied (publickey)`.
+
+The fix is to give ssh somewhere else to ask. `SSH_ASKPASS` names a helper
+program, and `SSH_ASKPASS_REQUIRE=force` (OpenSSH 8.4+) tells ssh to use it even
+when a terminal *is* available:
+
+[source,shell]
+----
+export SSH_ASKPASS="$HOME/.local/bin/ssh-askpass" <.>
+export SSH_ASKPASS_REQUIRE=force <.>
+----
+<.> deployed by chezmoi from `dot_local/bin/executable_ssh-askpass.tmpl`
+<.> without this, ssh ignores the helper whenever it can find a terminal
+
+IMPORTANT: this does not weaken the key. The touch is still required and still
+physical, so nothing can be signed or pushed without a deliberate tap. Only the
+place the PIN is typed changes.
+
+WARNING: do *not* export `SSH_ASKPASS_REQUIRE=force` from `config.fish` or
+`.zshrc`. It would apply to interactive terminals too, and every hand-run
+`git push` would start popping a dialog instead of prompting where you are
+already typing. Scope it to the process that actually lacks a terminal -- for
+Claude Code, the `env` block of `~/.claude/settings.json`.
+
+NOTE: do not work around a failure here by running `ssh-add`. Loading a FIDO2 key
+into the agent makes things *worse* -- ssh then delegates signing to the agent,
+which has no way to prompt for the touch, and refuses outright. The agent is
+meant to stay empty for this setup: ssh reading the key file directly is what
+lets the askpass helper do its job.
+
+=== On Linux
+
+The helper uses https://gitlab.gnome.org/GNOME/zenity[zenity], which is GTK and
+matches the rest of this desktop (Nautilus, `xdg-desktop-portal-gtk`). It pulls
+in no Qt and runs natively under Wayland, so Hyprland needs no XWayland detour.
+
+[source,shell]
+----
+yay -S zenity
+----
+
+=== On MacOS
+
+Nothing to install: the helper calls `osascript`, which ships with the OS.
+
+=== Claude Code
+
+Claude Code's Bash tool has no terminal, so it hits exactly this problem. Set the
+two variables in its `env` block, which scopes them to Claude Code sessions and
+leaves your interactive shell alone. Merge into `~/.claude/settings.json`,
+keeping whatever is already there:
+
+[source,json]
+----
+{
+  "theme": "auto",
+  "agentPushNotifEnabled": true,
+  "env": {
+    "SSH_ASKPASS": "/Users/jubi/.local/bin/ssh-askpass", <.>
+    "SSH_ASKPASS_REQUIRE": "force"
+  }
+}
+----
+<.> on Arch this is `/home/jubi/.local/bin/ssh-askpass`
+
+IMPORTANT: the path must be absolute. Values in this `env` block are literal
+strings -- neither `~` nor `$HOME` is expanded -- which is why the path differs
+per OS and cannot simply be copied between machines.
+
+It takes effect on the next session, not the running one.
+
+NOTE: `~/.claude/settings.json` is deliberately *not* chezmoi-managed, so this is
+a manual step on each machine. Claude Code writes to that file itself (`/config`
+changes, accepted dialogs), and chezmoi would revert those on the next apply --
+the same conflict that keeps `~/.gitconfig` out of chezmoi, where the key-swap
+script owns the file instead.
+
 == GitHub
 
 * Login to https://www.github.com[Github]
