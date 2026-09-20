@@ -36,7 +36,8 @@ cohabitation with Arch linux.
    Google DNS
 * Desktop environment :
 ** `Wayland`
-** `Hyprland`
+** `niri` (scrollable tiling; replaced `Hyprland` in 2026-09) with the
+   `Noctalia` shell, bar and greeter
 * Advanced console environment :
 ** Terminal emulator : `Ghostty`
 ** Shell : `Fish` + customisations (`Fisher`, `Starship`, `fzf.fish`,

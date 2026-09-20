@@ -163,7 +163,7 @@ is not hardcoded anywhere.
 The role answered at `init` time indexes a table in
 `dotfiles/.chezmoidata.yaml`, and the templates branch on the capability flags in
 that table (`os`, `arch`, `systemfiles`, `desktop`, `sysmon`, `rgb`) rather than
-on the role name. For `macbook` everything Linux-specific is off, so Hyprland,
+on the role name. For `macbook` everything Linux-specific is off, so niri,
 Noctalia, pipewire, flameshot, the GTK bookmarks and the OpenRGB files are never
 deployed, and the `/etc` install script renders as a no-op.
 

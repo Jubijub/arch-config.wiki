@@ -8,8 +8,15 @@
 = Desktop environment
 Julien Chappuis <jubijub@gmail.com>
 
-The goal is to reach a fully working Hyprland (on Wayland) environment with
-graphical apps configured.
+The goal is to reach a fully working Wayland desktop with graphical apps
+configured.
+
+NOTE: Hyprland was replaced by niri in September 2026: see
+<<06b.Desktop-environment-Niri.adoc#,06b>> for the compositor. The Hyprland
+sections below (install, configure, troubleshooting) are kept for reference
+only; everything from <<Noctalia (bar + shell)>> onward -- Noctalia, OpenRGB,
+terminal, Nautilus, Google Drive, keyring, GTK dark mode, Zathura, fonts,
+audio, Bluetooth, GNOME apps -- still applies as is.
 
 == Barebone Hyprland installation(Workstation)
 image::workstation.png[]
@@ -125,13 +132,10 @@ at the next login.
 
 ===== GTK4 apps (nautilus)
 
-Fix, in `~/.config/hypr/hyprland.lua`:
-
-[source, lua]
-----
-hl.env("GTK_IM_MODULE", "simple") <.>
-----
-<.> selects `GtkIMContextSimple`, GTK's built-in compose implementation
+Fix: export `GTK_IM_MODULE=simple` from the compositor (the `environment`
+block of `~/.config/niri/config.kdl`; it was `hl.env("GTK_IM_MODULE", "simple")`
+in `hyprland.lua`). It selects `GtkIMContextSimple`, GTK's built-in compose
+implementation.
 
 ==== (Laptop) Prevent Hyprland from using the nVidia dGPU
 
@@ -813,6 +817,12 @@ Verify:
 gsettings get org.gnome.desktop.interface color-scheme   # want: 'prefer-dark'
 ----
 
+Under niri the same key is read through `xdg-desktop-portal-gtk`; chezmoi also
+deploys `~/.config/gtk-3.0/settings.ini` and `~/.config/gtk-4.0/settings.ini`
+(`gtk-application-prefer-dark-theme=1`, `Adwaita-dark`) for GTK apps that
+bypass the portal. See <<06b.Desktop-environment-Niri.adoc#,06b, "Dark theme
+for GTK apps">>.
+
 == Secrets: GNOME keyring
 
 Applications keep secrets through the `org.freedesktop.secrets` D-Bus API
@@ -944,9 +954,11 @@ savePath=/home/jubi/Downloads
 useGrimAdapter=true
 ----
 
-Add to `~/.config/hypr/hyprland.lua` (this config is Lua, not the old
-`hyprland.conf` syntax). `SUPER+S` is already bound to the special workspace, so
-bind flameshot to the `Print` key:
+(Hyprland-era, kept for reference; under niri kbd:[Print] opens niri's own
+screenshot UI and Noctalia has `noctalia msg screenshot-region`.) Add to
+`~/.config/hypr/hyprland.lua` (this config is Lua, not the old `hyprland.conf`
+syntax). `SUPER+S` is already bound to the special workspace, so bind
+flameshot to the `Print` key:
 
 [source, lua]
 ----
@@ -967,7 +979,8 @@ rules reference].
 
 === Zathura (PDF / ePub / MOBI viewer)
 
-Keyboard-driven document viewer with a real dark mode.
+Keyboard-driven document viewer, Catppuccin-themed UI. The page itself stays
+light (paper); kbd:[i] recolors it to dark on demand.
 
 [source, shell]
 ----
@@ -976,8 +989,9 @@ yay -S zathura zathura-pdf-mupdf     <.>
 <.> the mupdf plugin reads PDF, ePub, XPS, FictionBook, MOBI and images. Not
 covered: DjVu (`zathura-djvu`) and comic archives.
 
-Config is chezmoi-managed: `~/.config/zathura/zathurarc` (dark mode with
-`recolor`, images left alone, clipboard, best-fit, Iosevka) and
+Config is chezmoi-managed: `~/.config/zathura/zathurarc` (dark UI, `recolor`
+off by default and toggled with kbd:[i], images left alone when recoloring,
+clipboard, best-fit, Iosevka) and
 `~/.config/zathura/catppuccin-mocha`, which chezmoi fetches from
 https://github.com/catppuccin/zathura[catppuccin/zathura] as an external.
 
@@ -1012,7 +1026,7 @@ Zathura is vim-like and has no in-app help; this is the reference.
 |kbd:[/] text, then kbd:[n] / kbd:[N] |search, next / previous match
 |kbd:[Tab] |toggle the index (table of contents); kbd:[j]/kbd:[k]/kbd:[Enter] inside it
 |kbd:[f] |show link numbers, type one to follow
-|kbd:[i] |toggle dark mode (our `recolor` mapping)
+|kbd:[i] |recolor the page to dark / back to paper (our `recolor` mapping)
 |kbd:[F5] |presentation mode
 |kbd:[Ctrl + n] |toggle the status bar
 |kbd:[o] |open another file (path completion)

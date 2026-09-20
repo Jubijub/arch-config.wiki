@@ -1,0 +1,301 @@
+:source-highlighter: highlightjs
+:highlightjsdir: highlight
+:experimental:
+:toc: left
+:icons: font
+:table-stripes: even
+
+= Desktop environment: niri
+Julien Chappuis <jubijub@gmail.com>
+
+https://github.com/YaLTeR/niri[niri] replaced Hyprland in September 2026: a
+scrollable-tiling compositor (windows sit on an infinite horizontal strip per
+workspace, in columns) instead of a master layout. The
+https://github.com/noctalia-dev/noctalia[Noctalia] shell, bar and greeter are
+unchanged, and so is everything that is not the compositor -- audio,
+Bluetooth, fonts, GTK dark mode, the keyring, Nautilus, Zathura and the GNOME
+apps all stay in <<06.Desktop-environment-Hyprland.adoc#,06>>.
+
+This applies to both machines; every machine-specific value comes from the
+role in `dotfiles/.chezmoidata.yaml`.
+
+== Install
+
+The complete set for a fresh machine (most of it is already there when coming
+from the Hyprland chapter):
+
+[source, bash]
+----
+yay -S niri xwayland-satellite xdg-desktop-portal xdg-desktop-portal-gnome xdg-desktop-portal-gtk \
+       wayland-protocols libva libva-nvidia-driver wl-clipboard brightnessctl \
+       ghostty nautilus noctalia-git noctalia-greeter-git greetd
+----
+
+* `niri`: the compositor. Ships `niri-session`, the `Niri` wayland session,
+  fish completion and `/usr/share/xdg-desktop-portal/niri-portals.conf`.
+* `xwayland-satellite`: X11 apps. niri (>= 25.08) spawns it on demand and
+  exports `DISPLAY` itself; no config, no autostart line.
+* `xdg-desktop-portal` + `-gnome` (screencast, screenshot; pulls `nautilus`
+  for its file chooser) + `-gtk` (settings/dark mode and the fallback). The
+  Secret portal comes from gnome-keyring (<<06.Desktop-environment-Hyprland.adoc#,06>>).
+* `wayland-protocols`, `libva`, `libva-nvidia-driver`: as in 06.
+* `wl-clipboard`: clipboard CLI used by Noctalia's clipboard widget.
+* `brightnessctl`: laptop brightness keys (harmless on the workstation).
+* `ghostty`, `nautilus`, `noctalia-git`, `noctalia-greeter-git`, `greetd`:
+  listed so this page stands alone.
+* No polkit agent package: Noctalia registers its own (see <<Noctalia under niri>>).
+
+=== image:workstation.png[Workstation] NVIDIA driver profile
+
+niri's https://github.com/YaLTeR/niri/wiki/Nvidia[Nvidia page]: the driver
+keeps freed buffers around, so the compositor idles at ~1 GiB of VRAM instead of
+~100 MiB. The fix is an application profile keyed on the process name.
+`chezmoi apply` installs
+`/etc/nvidia/nvidia-application-profiles-rc.d/50-limit-free-buffer-pool-in-wayland-compositors.json`
+from `dotfiles/system/` on roles with `nvidia_dm: true` -- the workstation
+only: the laptop renders its desktop on the Intel iGPU, so the profile would
+match nothing there. Verify after a login:
+
+[source, bash]
+----
+nvidia-smi --query-compute-apps=pid,used_memory --format=csv    # niri ~ 100 MiB
+----
+
+== Configure
+
+`~/.config/niri/config.kdl` is rendered by `chezmoi apply` from
+`dotfiles/dot_config/niri/config.kdl.tmpl`. niri reloads it live on save;
+the `debug` (GPU) and `environment` blocks need a re-login. Check any edit
+with:
+
+[source, bash]
+----
+niri validate
+----
+
+The template is the documentation of each setting; what follows is the map
+from the old Hyprland config to it.
+
+=== Hyprland → niri equivalents
+
+[cols="2,3,4"]
+|===
+|Hyprland |niri |Notes
+
+|`hl.monitor({output = "desc:..."})`
+|`output "<make> <model> <serial>" { mode; scale; position }`
+|`niri msg outputs` prints the string. Still not a connector name (DP-5 →
+ DP-3 broke every workspace rule once). `mode` has *no* refresh rate: niri
+ picks the highest for that resolution, whereas `@240` would have to match the
+ EDID value to three decimals or silently drop to the 60 Hz "preferred" mode.
+
+|`AQ_DRM_DEVICES` + udev symlinks
+|`debug { render-drm-device "/dev/dri/by-path/pci-…-render" }`
+|niri resolves symlinks to the device id, so the colon-free `/dev/dri/nvidia-dgpu`
+ udev rules are gone. Laptop: `ignore-drm-device` on the RTX 5080's card node
+ keeps it in D3cold; `__EGL_VENDOR_LIBRARY_FILENAMES` stays in `environment`.
+
+|`hl.env(...)`
+|`environment { KEY "value" }`
+|`ELECTRON_OZONE_PLATFORM_HINT`, `XCURSOR_SIZE`, `GTK_IM_MODULE=simple`
+ (dead keys in GTK4, see 06).
+
+|`gaps_in 5`, `gaps_out 10`
+|`layout { gaps 10 }`
+|niri has one gap value.
+
+|1 px gradient border on every window
+|`border { width 1; active-gradient …; inactive-color … }`, `focus-ring { off; }`
+|niri's focus ring only marks the active window; `border` is drawn on all.
+
+|`rounding 20`
+|`window-rule { geometry-corner-radius 20; clip-to-geometry true }`
+|
+
+|`shadow`, `blur`
+|`layout { shadow {…} }`, top-level `blur {…}` + `layer-rule` for Noctalia
+|Blur exists since niri 26.04 and is applied to Noctalia's bar/panels only;
+ windows are opaque, so window blur would be invisible.
+
+|master layout, `mfact 0.5`
+|`default-column-width { proportion 0.5; }`, presets 1/3, 1/2, 2/3
+|Widths are per column and never re-split (see <<Living with the scrolling layout>>).
+
+|web workspace "center orientation"
+|`layout { always-center-single-column }`
+|Global now: a lone column is centered on every workspace.
+
+|`follow_mouse = 1`
+|`focus-follows-mouse max-scroll-amount="0%"`
+|Only windows fully on screen take focus, so hovering never scrolls the strip.
+
+|persistent workspaces named with glyphs
+|`workspace ""` …
+|Named workspaces are persistent and come first (1-3); Noctalia renders the
+ name. Dynamic workspaces follow and show their index.
+
+|`hl.gesture 3 fingers → workspace`
+|built in
+|3-finger horizontal swipe scrolls the columns, vertical switches workspaces,
+ 4-finger up opens the Overview. Not configurable.
+
+|`hl.on("hyprland.start", noctalia)`
+|`spawn-at-startup "noctalia"`
+|
+
+|`hl.bind(...)`
+|`binds { Mod+Key { action; } }`
+|See <<Keybindings>>.
+|===
+
+=== GPU pinning
+
+[cols="1,3,3"]
+|===
+|Role |`gpu.render_device` |`gpu.ignore_devices`
+
+|workstation |`/dev/dri/by-path/pci-0000:01:00.0-render` (RTX 5090) |none: the AMD iGPU cannot drive the panel anyway
+|laptop |`/dev/dri/by-path/pci-0000:00:02.0-render` (Intel) |`/dev/dri/by-path/pci-0000:02:00.0-card` (RTX 5080, stays in D3cold)
+|===
+
+image:laptop-lenovo.png[Legion] Same trade-off as before: the HDMI port is
+wired to the NVIDIA GPU and will not work while it is ignored; USB-C /
+Thunderbolt DisplayPort outputs run through Intel and do. Games still reach
+the dGPU through PRIME render-offload.
+
+=== Living with the scrolling layout
+
+* Every new window opens as its own column, centered, at 50 % of the screen.
+  Widen it with kbd:[Super + R] (1/3 → 1/2 → 2/3), kbd:[Super + =] (+10 %) or
+  kbd:[Super + F] (full width).
+* A column keeps its width when a second window opens next to it, so the strip
+  overflows and scrolls. That is the model, not a bug. kbd:[Super + Ctrl + F]
+  on the new window makes it fill the remaining room, which gives the old
+  "master + slave" split.
+* Stacking two windows in one column (kbd:[Super + ,] or kbd:[Super + \[]) is
+  the equivalent of the slave stack; kbd:[Super + ↑]/kbd:[↓] walk it.
+* kbd:[Super + O] (Overview) is the fastest way to find a window on a long strip.
+
+== Keybindings
+
+The full sheet is
+https://github.com/Jubijub/arch-config/blob/master/keybindings-niri.asciidoc[keybindings-niri.asciidoc]
+in the repo (mirrors the `binds` block); kbd:[Super + Shift + /] shows niri's
+own overlay. What changed from the Hyprland config:
+
+* kbd:[Super + F] was the file manager → kbd:[Super + E]; kbd:[Super + F] now maximizes the column.
+* kbd:[Super + R] was the launcher → kbd:[Super + Space]; kbd:[Super + R] now cycles widths.
+* kbd:[Super + S] / kbd:[Super + Shift + S] (scratchpad) are gone; kbd:[Super + S] opens Noctalia's control center.
+* kbd:[Super + P] (pseudo) and kbd:[Super + J] (dwindle split) are gone; vim keys kbd:[h j k l] navigate next to the arrows.
+* Moving still uses kbd:[Super + Shift] (niri's stock config uses kbd:[Super + Ctrl]).
+* kbd:[Super + M] still quits, with niri's confirmation dialog.
+
+== Noctalia under niri
+
+Noctalia supports niri natively (workspaces, IPC, lock screen, idle). The
+chezmoi-managed `~/.config/noctalia/config.toml` adds three things for it:
+
+* `[shell] polkit_agent = true`: niri ships no polkit agent, Noctalia registers one.
+* `[backdrop] enabled = true` + the `layer-rule { match namespace="^noctalia-backdrop" … }`
+  in config.kdl: blurred wallpaper behind the Overview.
+* `debug { honor-xdg-activation-with-invalid-serial }` in config.kdl, so the
+  launcher can hand focus to the app it starts.
+
+The binds call `noctalia msg` for the launcher, control center, notification
+history, lock, window switcher and the media keys (so the OSD shows).
+Optional: `[shell] niri_overview_type_to_launch_enabled = true` opens the
+launcher when you start typing in the Overview.
+
+== Dark theme for GTK apps
+
+Under niri the GTK settings portal (`xdg-desktop-portal-gtk`) serves the
+`color-scheme` key from dconf, which is what GTK4/libadwaita apps and Chrome
+read. Set it once (same key as the `gsettings` line in 06):
+
+[source, bash]
+----
+dconf write /org/gnome/desktop/interface/color-scheme "'prefer-dark'"
+dconf write /org/gnome/desktop/interface/gtk-theme "'Adwaita-dark'"
+dconf read  /org/gnome/desktop/interface/color-scheme      # 'prefer-dark'
+----
+
+Belt and braces for GTK apps that read `settings.ini` directly: chezmoi deploys
+`~/.config/gtk-3.0/settings.ini` and `~/.config/gtk-4.0/settings.ini` with
+`gtk-application-prefer-dark-theme=1` and `gtk-theme-name=Adwaita-dark`.
+Verify with `nautilus`, `gnome-calculator` (GTK4) and `zenity --info` (GTK3).
+
+== Login prompt (greeter)
+
+MANUAL step (not chezmoi-managed): `/etc/greetd/config.toml` is created by the
+`greetd` package. `noctalia-greeter sessions` lists the valid names; the niri
+one is `Niri` (the `Name=` of `/usr/share/wayland-sessions/niri.desktop`).
+
+[source, toml]
+----
+[terminal]
+vt = 1
+
+[default_session]
+command = "/usr/bin/noctalia-greeter-session -- --session Niri"
+user = "greeter"
+----
+
+Keyboard layout, palette and wallpaper of the greeter itself are unchanged
+(`greeter.toml`, see 06).
+
+WARNING: Never `systemctl restart greetd` from inside a running session --
+greetd owns the VT and restarting it kills your session. Log out instead.
+
+== Portals and Xwayland
+
+niri is started through `niri-session` (the wayland session's `Exec=`), which
+imports the environment into systemd and D-Bus and starts
+`graphical-session.target`; portals need that. The package's
+`niri-portals.conf` picks `gnome` first (screencast) and `gtk` as fallback,
+and routes the Secret portal to gnome-keyring. Nothing to configure. Checks
+after login:
+
+[source, bash]
+----
+systemctl --user status xdg-desktop-portal-gnome xdg-desktop-portal-gtk
+busctl --user list | grep -i polkit          # Noctalia's agent
+echo $DISPLAY                                # :0 once an X11 app has run
+----
+
+== Migrating from Hyprland
+
+What the switch changed in the repo:
+
+* `dotfiles/dot_config/hypr/hyprland.lua.tmpl` and the two `90-hypr-gpu*.rules`
+  moved to `archive/hyprland/` (outside chezmoi, with a README mapping each
+  file to its replacement).
+* `.chezmoiignore`: `.config/niri` replaces `.config/hypr` in the off-desktop list.
+* `.chezmoidata.yaml`: the `monitor` block is niri-shaped (`"<make> <model> <serial>"`,
+  no refresh rate), plus `gpu`, `numlock`, `backlight`, `nvidia_dm`.
+* The system-files run-script no longer installs udev GPU rules.
+
+On a machine that ran Hyprland, after the first successful niri login:
+
+[source, bash]
+----
+sudo rm /etc/udev/rules.d/90-hypr-gpu-workstation.rules   # 90-hypr-gpu.rules on the laptop
+sudo udevadm control --reload
+rm -rf ~/.config/hypr ~/.config/fish/completions/hyprctl.fish   # the completion file may not exist
+yay -Rns hyprland xdg-desktop-portal-hyprland hyprcursor
+----
+
+== Troubleshooting
+
+* `niri validate` after any edit; `journalctl --user -u niri -n 100` for the session log.
+* Test a config without logging out: run `niri` inside the running session --
+  it opens as a window (kbd:[Alt] is Mod there). Close with kbd:[Alt + M].
+* Wrong refresh rate: `niri msg outputs` lists the modes; make sure `mode` in
+  `.chezmoidata.yaml` carries no `@rate`.
+* Black screen on the two-GPU workstation: check `render-drm-device` in the
+  rendered config points at the card the panel is wired to
+  (`ls -l /dev/dri/by-path/`).
+* Launcher opens the app but it does not get focus: the
+  `honor-xdg-activation-with-invalid-serial` debug flag is missing.
+* Named workspaces show as numbers in the bar: `display = "name"` in the
+  Noctalia workspaces widget, and the names in config.kdl must be unique
+  (duplicate names are a config error).

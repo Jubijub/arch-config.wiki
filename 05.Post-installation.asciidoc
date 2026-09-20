@@ -62,7 +62,7 @@ Install these three first, before anything else touches `/etc` or `$HOME`. chezm
 is what deploys every managed dotfile *and* the verbatim system drop-ins (via a
 run-script), so installing it up front means a single `chezmoi apply` seeds the
 whole machine -- including `/etc/modprobe.d/nvidia.conf` *before* the nvidia
-section's initramfs build below, and the shell / Hyprland / greeter configs before
+section's initramfs build below, and the shell / niri / greeter configs before
 their packages are installed. git is needed to clone the repo; yay is the AUR
 helper everything downstream (Noctalia, the greeter, dev tools) relies on.
 
@@ -99,7 +99,7 @@ makepkg -si
 All my per-user configuration (everything under `~/`) and a handful of verbatim
 system files are managed with https://www.chezmoi.io[chezmoi] from the
 https://github.com/Jubijub/arch-config[arch-config] repo. A single `chezmoi apply`
-deploys the shell configs, Hyprland, Noctalia, ghostty, nvim, the wallpapers, etc.,
+deploys the shell configs, niri, Noctalia, ghostty, nvim, the wallpapers, etc.,
 and installs the system drop-ins.
 
 NOTE: chezmoi only manages files under `$HOME`. The verbatim system files
