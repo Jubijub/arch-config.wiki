@@ -393,12 +393,44 @@ lets the askpass helper do its job.
 
 The helper uses https://gitlab.gnome.org/GNOME/zenity[zenity], which is GTK and
 matches the rest of this desktop (Nautilus, `xdg-desktop-portal-gtk`). It pulls
-in no Qt and runs natively under Wayland, so Hyprland needs no XWayland detour.
+in no Qt and runs natively under Wayland, so the compositor needs no XWayland
+detour.
 
 [source,shell]
 ----
 yay -S zenity
 ----
+
+==== The three prompts
+
+ssh calls the helper for three different things and says which one through
+`SSH_ASKPASS_PROMPT` (OpenSSH 8.4+). The helper handles all three:
+
+[cols="1,3,2"]
+|===
+|`SSH_ASKPASS_PROMPT` |Meaning |Dialog
+
+|unset
+|a secret: the FIDO2 PIN. The answer goes to stdout.
+|masked entry (`zenity --password`)
+
+|`none`
+|a notification: "Confirm user presence for key ...". ssh kills the helper as
+ soon as the key is touched, which closes the dialog.
+|info box, closes by itself
+
+|`confirm`
+|a yes/no question (unknown host key, ...). ssh reads `yes`/`no` on stdout.
+|question box
+|===
+
+Without that distinction the touch notification used to look like a second PIN
+prompt. `ssh-add` is still off limits (see the NOTE above).
+
+NOTE: gnome-keyring is installed for application secrets (see
+<<06.Desktop-environment-Hyprland.adoc#,06, "Secrets: GNOME keyring">>). Its
+ssh-agent component (`gcr-ssh-agent.socket`) is *masked* so that it can never
+export `SSH_AUTH_SOCK`; keep it that way.
 
 === On MacOS
 
@@ -406,35 +438,48 @@ Nothing to install: the helper calls `osascript`, which ships with the OS.
 
 === Claude Code
 
-Claude Code's Bash tool has no terminal, so it hits exactly this problem. Set the
-two variables in its `env` block, which scopes them to Claude Code sessions and
-leaves your interactive shell alone. Merge into `~/.claude/settings.json`,
-keeping whatever is already there:
+Claude Code's Bash tool has no terminal, so it hits exactly this problem. The
+two variables go in the `env` block of `~/.claude/settings.json`, which scopes
+them to Claude Code sessions (CLI and the VS Code extension alike) and leaves
+your interactive shell alone.
+
+`~/.claude/settings.json` is deliberately *not* chezmoi-managed: Claude Code
+writes to that file itself (`/config` changes, accepted dialogs), and a managed
+copy would revert those on the next apply -- the same conflict that keeps
+`~/.gitconfig` out of chezmoi. Instead, chezmoi's
+`.chezmoiscripts/run_after_claude-settings-env.sh.tmpl` merges *exactly two
+keys* into the file with `jq` on every `chezmoi apply`, creating the file if it
+does not exist and leaving every other key untouched. The result:
 
 [source,json]
 ----
 {
   "theme": "auto",
-  "agentPushNotifEnabled": true,
   "env": {
-    "SSH_ASKPASS": "/Users/jubi/.local/bin/ssh-askpass", <.>
+    "SSH_ASKPASS": "/home/jubi/.local/bin/ssh-askpass", <.>
     "SSH_ASKPASS_REQUIRE": "force"
   }
 }
 ----
-<.> on Arch this is `/home/jubi/.local/bin/ssh-askpass`
+<.> `/Users/jubi/...` on macOS. The script templates `.chezmoi.homeDir` because
+values in this block are literal strings -- neither `~` nor `$HOME` is expanded.
 
-IMPORTANT: the path must be absolute. Values in this `env` block are literal
-strings -- neither `~` nor `$HOME` is expanded -- which is why the path differs
-per OS and cannot simply be copied between machines.
+It takes effect on the next Claude Code session, not the running one. If the
+keys are missing, `chezmoi apply` puts them back; the script needs `jq`.
 
-It takes effect on the next session, not the running one.
+==== Verify
 
-NOTE: `~/.claude/settings.json` is deliberately *not* chezmoi-managed, so this is
-a manual step on each machine. Claude Code writes to that file itself (`/config`
-changes, accepted dialogs), and chezmoi would revert those on the next apply --
-the same conflict that keeps `~/.gitconfig` out of chezmoi, where the key-swap
-script owns the file instead.
+From a Claude Code session, ask it to run:
+
+[source,shell]
+----
+ssh -T git@github.com
+----
+
+Expected: a zenity PIN dialog, then a "Confirm user presence" dialog that
+closes by itself once the key is touched, then
+`Hi Jubijub! You've successfully authenticated`. The same works for `git fetch`
+/ `git push` and for commit signing.
 
 == GitHub
 

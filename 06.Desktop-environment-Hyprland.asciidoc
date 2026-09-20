@@ -595,6 +595,142 @@ yay -S nautilus file-roller tumbler gvfs gvfs-nfs gvfs-smb
   (NFS, Samba)
 
 
+=== Google Drive (rclone)
+
+WARNING: GNOME 50 removed Google Drive from GVfs (`gvfs-google` no longer
+exists in Arch's `gvfs 1.60`; its `libgdata` dependency is unmaintained).
+GNOME Online Accounts still handles Google mail/calendar, but *not* files. So
+Drive is mounted with https://rclone.org[rclone] instead and shows up in
+Nautilus as a normal folder plus a sidebar bookmark.
+
+It is a *mount*, not a mirror: a file is downloaded when opened and cached
+locally (cap: 10 GB, oldest evicted), writes upload in the background. With
+~2 TB on the Drive, that is the only sane option.
+
+[source, shell]
+----
+yay -S rclone     # fuse3 is already a dependency of gvfs
+----
+
+==== One-time: a personal Google OAuth client
+
+rclone ships a shared client id, but Google rate-limits it and is phasing it
+out, so make your own. Free, no billing account, ~10 minutes, and the id/secret
+are reusable on the laptop.
+
+. Open https://console.cloud.google.com and sign in with the account that owns
+  the Drive. Accept the terms on a first visit.
+. *Create a project*: top bar → project picker → "New project" → name `rclone`
+  → Create. Select it in the picker once the notification appears.
+. *Enable the API*: left menu → "APIs & Services" → "Library" → search
+  "Google Drive API" → Enable.
+. *Consent screen*: "APIs & Services" → "OAuth consent screen" (newer consoles:
+  "Google Auth Platform" → "Overview" → "Get started"). App name `rclone`,
+  support email = yours, Audience = *External*, contact email = yours, agree →
+  Create.
+. *Branding*: publishing (below) silently requires an *Application home page*
+  and an *Application privacy policy link* -- the only hint is a tooltip on the
+  greyed-out Publish button. Any URL you control will do, they are never
+  checked for a single-user app: `https://github.com/Jubijub/arch-config` and
+  `https://github.com/Jubijub/arch-config/wiki`, authorized domain
+  `github.com`. Fill *Developer contact information* at the bottom too, then
+  Save.
+. *Scopes*: "Data Access" (older UI: consent screen → "Edit app" → "Scopes") →
+  "Add or remove scopes" → filter `https://www.googleapis.com/auth/drive` →
+  tick → Update → Save.
+. *Test user*: "Audience" → "Test users" → "Add users" → your address → Save.
+. *Publish*: "Audience" → Publishing status → "Publish app" → Confirm. Status
+  becomes "In production" with the banner "Your app requires verification ...
+  submit your app for review". Do *not* submit: verification only removes the
+  "unverified app" warning for *other* users, and this app has one. Publishing
+  is what stops refresh tokens from expiring every 7 days (the "Testing"
+  behaviour).
+. *Client*: "Clients" (older UI: "Credentials" → "Create credentials" → "OAuth
+  client ID") → "Create client" → type *Desktop app* → name `rclone-desktop` →
+  Create. Copy the *Client ID* and *Client secret* now (shown once; "Download
+  JSON" also works). Keep them in the password manager.
+. During the authorisation below Google shows "Google hasn't verified this
+  app": click "Advanced" → "Go to rclone (unsafe)" → allow. Expected for a
+  self-made client.
+
+==== Configure the remote (manual, per machine)
+
+Run from any directory, in a terminal on the machine itself (it opens the
+browser for the OAuth callback on `127.0.0.1:53682`, so not over ssh):
+
+[source, shell]
+----
+rclone config
+----
+
+Answers, in order (the storage number changes between rclone versions; typing
+`drive` works too):
+
+[cols="3,2"]
+|===
+|Prompt |Answer
+
+|`e/n/d/r/c/s/q>` |`n` (new remote)
+|`name>` |`gdrive`
+|`Storage>` |`drive` (was `24`, "Google Drive", in rclone 1.72)
+|`client_id>` / `client_secret>` |paste from the GCP client
+|`scope>` |`1` (full access)
+|`service_account_file>` |empty
+|`Edit advanced config>` |`n`
+|`Use web browser to automatically authenticate>` |`y` -- the browser opens; "Google hasn't verified this app" → Advanced → "Go to rclone (unsafe)" → allow
+|`Configure this as a Shared drive (Team drive)>` |`n`
+|`Keep this "gdrive" remote>` |`y`
+|`e/n/d/r/c/s/q>` |`q`
+|===
+
+The result is `~/.config/rclone/rclone.conf` -- it holds OAuth tokens and is
+deliberately *not* chezmoi-managed. Check:
+
+[source, shell]
+----
+rclone lsd gdrive:
+----
+
+==== Mount (chezmoi unit) and bookmark
+
+`~/.config/systemd/user/rclone-gdrive.service` is deployed by chezmoi
+(`dotfiles/dot_config/systemd/user/rclone-gdrive.service`): mounts `gdrive:`
+at `~/GoogleDrive` with `--vfs-cache-mode full`, 10 GB cache under
+`~/.cache/rclone`, `Type=notify`, restarts on failure. Enable once by hand:
+
+[source, shell]
+----
+systemctl --user daemon-reload
+systemctl --user enable --now rclone-gdrive.service
+ls ~/GoogleDrive | head
+----
+
+The Nautilus sidebar bookmark "Google Drive" comes from the chezmoi-managed
+`~/.config/gtk-3.0/bookmarks`.
+
+Where things live, all under `$HOME`:
+
+[cols="2,3,1"]
+|===
+|Path |What |Size
+
+|`~/GoogleDrive` |FUSE mount point (empty when unmounted) |0
+|`~/.cache/rclone/vfs/gdrive` |cache of files opened through the mount |≤ 10 GB
+|`~/.config/rclone/rclone.conf` |remote definition + tokens (not in git) |1 KB
+|===
+
+==== Troubleshooting
+
+[source, shell]
+----
+journalctl --user -u rclone-gdrive -n 50                   <.>
+systemctl --user stop rclone-gdrive; rm -r ~/.cache/rclone/vfs; systemctl --user start rclone-gdrive   <.>
+rclone config reconnect gdrive:                            <.>
+----
+<.> mount logs
+<.> throw the local cache away (nothing is lost: it is a cache)
+<.> re-run the browser authorisation when the token is rejected
+
 == Hyprland troubleshooting
 === All workspaces vanish except one ad-hoc workspace
 
@@ -677,6 +813,109 @@ Verify:
 gsettings get org.gnome.desktop.interface color-scheme   # want: 'prefer-dark'
 ----
 
+== Secrets: GNOME keyring
+
+Applications keep secrets through the `org.freedesktop.secrets` D-Bus API
+(libsecret): VS Code's secret storage (the Claude Code extension login lives
+there), Chrome's saved passwords, and Noctalia's `[storage]` encryption key
+(`key_source = "secret-service"`, its default). Without a provider they fall
+back to plaintext stores or ask for a password at every start.
+https://wiki.archlinux.org/title/GNOME/Keyring[gnome-keyring] provides it,
+unlocked by the login password.
+
+[source, shell]
+----
+yay -S gnome-keyring
+----
+
+The package ships the PAM module, `gnome-keyring-daemon.socket`/`.service`
+user units and the D-Bus service files; the daemon is activated on demand, so
+nothing is enabled by hand.
+
+=== Unlock at login
+
+MANUAL step (package-owned file): the greeter authenticates through
+`/etc/pam.d/greetd`, so that is where the keyring gets the password.
+`sudo nvim /etc/pam.d/greetd`, target content:
+
+[source]
+----
+#%PAM-1.0
+
+auth       required     pam_securetty.so
+auth       requisite    pam_nologin.so
+auth       include      system-local-login
+auth       optional     pam_gnome_keyring.so                <.>
+account    include      system-local-login
+session    include      system-local-login
+session    required     pam_systemd.so
+session    optional     pam_gnome_keyring.so auto_start     <.>
+----
+<.> captures the login password and unlocks the `login` keyring with it
+<.> starts the daemon in the session with that secret
+
+The `login` keyring is created on the first login with the login password. If
+the user password ever changes, change the keyring password too (Seahorse, or
+delete `~/.local/share/keyrings/login.keyring` and log in again): the daemon
+does not follow `passwd`.
+
+=== Keep the SSH agent component off (FIDO2)
+
+WARNING: The whole SSH/FIDO2 setup in <<08.SSH-FIDO2.adoc#,08>> relies on the
+ssh agent staying *empty* and `SSH_AUTH_SOCK` staying *unset*. gnome-keyring's
+ssh-agent lives in a separate unit since version 46 (`gcr-ssh-agent`, from the
+`gcr-4` package); it must never run. It is *masked* by chezmoi:
+`dotfiles/dot_config/systemd/user/symlink_gcr-ssh-agent.{socket,service}`
+deploy `~/.config/systemd/user/gcr-ssh-agent.{socket,service} -> /dev/null`,
+which is exactly what `systemctl --user mask` does. Verify:
+
+[source, shell]
+----
+systemctl --user is-enabled gcr-ssh-agent.socket          # masked
+systemctl --user show-environment | grep SSH_AUTH_SOCK    # must print nothing
+----
+
+NOTE: `gpg-agent-ssh.socket` is also listening (gnupg's default unit). It is
+harmless as long as `SSH_AUTH_SOCK` is unset; leave it alone.
+
+=== Point the consumers at it
+
+* Chrome: `~/.config/chrome-flags.conf` (chezmoi-managed) sets
+  `--password-store=gnome-libsecret`. Under niri `XDG_CURRENT_DESKTOP` is
+  `niri`, so Chrome would otherwise not detect a keyring and use its "basic"
+  plaintext store.
+* VS Code: MANUAL, same reason. Add to `~/.vscode/argv.json` (VS Code owns that
+  file, so it is not chezmoi-managed):
++
+[source, json]
+----
+"password-store": "gnome-libsecret"
+----
+* Noctalia: nothing to do, secret-service is its default.
+* Claude Code CLI on Linux keeps its credentials in
+  `~/.claude/.credentials.json` (the keychain is used on macOS only); only the
+  VS Code extension benefits.
+
+=== Verify
+
+After a logout/login through the greeter:
+
+[source, shell]
+----
+systemctl --user status gnome-keyring-daemon.service          <.>
+busctl --user list | grep org.freedesktop.secrets
+secret-tool store --label=test key test                       <.>
+secret-tool lookup key test; and secret-tool clear key test
+systemctl --user is-enabled gcr-ssh-agent.socket              <.>
+echo $SSH_AUTH_SOCK                                           <.>
+ssh -T git@github.com                                         <.>
+----
+<.> active
+<.> stores without any password dialog if the PAM unlock worked
+<.> `masked`
+<.> empty
+<.> still PIN + touch, no agent involved
+
 == Install optional apps
 [source, shell]
 ----
@@ -725,6 +964,60 @@ NOTE: The old `hyprland.conf` also set `pin` and `fullscreenstate` on the
 flameshot window. Add them through the Lua window-rule fields if you want them
 --- see the https://wiki.hypr.land/Configuring/Basics/Window-Rules/[window
 rules reference].
+
+=== Zathura (PDF / ePub / MOBI viewer)
+
+Keyboard-driven document viewer with a real dark mode.
+
+[source, shell]
+----
+yay -S zathura zathura-pdf-mupdf     <.>
+----
+<.> the mupdf plugin reads PDF, ePub, XPS, FictionBook, MOBI and images. Not
+covered: DjVu (`zathura-djvu`) and comic archives.
+
+Config is chezmoi-managed: `~/.config/zathura/zathurarc` (dark mode with
+`recolor`, images left alone, clipboard, best-fit, Iosevka) and
+`~/.config/zathura/catppuccin-mocha`, which chezmoi fetches from
+https://github.com/catppuccin/zathura[catppuccin/zathura] as an external.
+
+Make it the default viewer (MANUAL: `~/.config/mimeapps.list` is also written
+by Chrome, so it stays out of chezmoi):
+
+[source, shell]
+----
+xdg-mime default org.pwmt.zathura.desktop application/pdf application/epub+zip application/x-mobipocket-ebook application/x-fictionbook application/oxps
+xdg-mime query default application/pdf      # org.pwmt.zathura.desktop
+----
+
+==== Keybindings
+
+Zathura is vim-like and has no in-app help; this is the reference.
+
+[cols="1,2"]
+|===
+|Key |Action
+
+|kbd:[j] / kbd:[k], arrows, mouse wheel |scroll down / up
+|kbd:[h] / kbd:[l] |scroll left / right
+|kbd:[J] / kbd:[K], kbd:[Space] / kbd:[Backspace] |next / previous page
+|kbd:[gg] / kbd:[G] |first / last page
+|kbd:[42G] |go to page 42
+|kbd:[:42] then kbd:[Enter] |go to page 42 (alternative)
+|kbd:[+] / kbd:[-] / kbd:[=] |zoom in / out / reset to 100%
+|kbd:[a] / kbd:[s] |zoom to best fit / fit width
+|kbd:[d] |toggle two-page view
+|kbd:[r] |rotate 90°
+|kbd:[R] |reload the file
+|kbd:[/] text, then kbd:[n] / kbd:[N] |search, next / previous match
+|kbd:[Tab] |toggle the index (table of contents); kbd:[j]/kbd:[k]/kbd:[Enter] inside it
+|kbd:[f] |show link numbers, type one to follow
+|kbd:[i] |toggle dark mode (our `recolor` mapping)
+|kbd:[F5] |presentation mode
+|kbd:[Ctrl + n] |toggle the status bar
+|kbd:[o] |open another file (path completion)
+|kbd:[q] |quit
+|===
 
 == Install fonts
 
@@ -1247,7 +1540,7 @@ Reference: https://wiki.archlinux.org/index.php/List_of_applications
 |gnome-tweaks
 |Advanced GNOME settings UI
 
-.3+|File viewers
+.4+|File viewers
 |Eye of GNOME
 |eog
 |GNOME image viewer
@@ -1255,6 +1548,10 @@ Reference: https://wiki.archlinux.org/index.php/List_of_applications
 |Evince
 |evince
 |GNOME PDF viewer
+
+|Zathura
+|zathura zathura-pdf-mupdf
+|keyboard-driven PDF/ePub/MOBI viewer, dark mode (see <<Zathura (PDF / ePub / MOBI viewer)>>)
 
 |GNOME Archive Manager
 |file-roller

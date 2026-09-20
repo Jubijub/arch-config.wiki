@@ -148,6 +148,102 @@ NOTE: the zsh completion (`rustup completions zsh > ~/.zfunc/_rustup`) was dropp
 `fpath+=~/.zfunc` was removed from `.zshrc` in the shell cleanup and zsh is now only
 a plugin-free fallback. Re-add the fpath line to `.zshrc` if you want it back.
 
+== C / C++
+
+For the algorithms books: a plain GCC toolchain, gdb, and VS Code's C/C++
+extension pack.
+
+=== Install
+[source, shell]
+----
+yay -S gcc gdb valgrind cmake ninja clang
+----
+
+* `gcc`: C and C++ compilers (`gcc`, `g++`); C23 and C++23 are complete in gcc 16.
+* `gdb`: debugger, driven by VS Code below.
+* `valgrind`: memory-error and leak checker (`valgrind ./a.out`).
+* `cmake` + `ninja`: build system for anything bigger than one file (CMake
+  Tools in VS Code uses them).
+* `clang`: `clang-format` / `clangd` next to gcc; not the primary compiler.
+
+=== gdb
+
+`~/.config/gdb/gdbinit` is chezmoi-managed (`dotfiles/dot_config/gdb/gdbinit`):
+pretty-printing, saved history, and `set debuginfod enabled on` so gdb fetches
+libc & co. symbols from `debuginfod.archlinux.org` instead of asking about it at
+every start.
+
+=== Visual Studio Code
+
+`ms-vscode.cpptools-extension-pack` is in `dotfiles/vscode-extensions.txt`
+(see the Extensions table below), so `chezmoi apply` installs it. It bundles
+IntelliSense, the gdb debug adapter, CMake Tools and the C/C++ themes. The
+chezmoi-managed `settings.json` pins `C_Cpp.default.cStandard = c23` and
+`cppStandard = c++23`; the compiler path is auto-detected (it differs on macOS).
+
+=== Per-project debug setup
+
+VS Code needs two files per folder to build the current file and step through
+it with gdb. Copy them into any algorithms folder as `.vscode/tasks.json` and
+`.vscode/launch.json`:
+
+[source, json]
+----
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build (debug)",
+      "type": "shell",
+      "command": "gcc",
+      "args": ["-std=c23", "-g", "-O0", "-Wall", "-Wextra", "-fsanitize=address,undefined",
+               "${file}", "-o", "${fileDirname}/${fileBasenameNoExtension}"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$gcc"]
+    }
+  ]
+}
+----
+
+[source, json]
+----
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "gdb: current file",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${fileDirname}/${fileBasenameNoExtension}",
+      "cwd": "${fileDirname}",
+      "MIMode": "gdb",
+      "preLaunchTask": "build (debug)",
+      "setupCommands": [
+        { "text": "-enable-pretty-printing", "ignoreFailures": true }
+      ]
+    }
+  ]
+}
+----
+
+For C++ duplicate the task with `"command": "g++"` and `-std=c++23`.
+kbd:[F5] builds the file in the active editor and stops on breakpoints.
+
+NOTE: `-fsanitize=address` and Valgrind are mutually exclusive: a sanitized
+binary cannot run under Valgrind. Build without the flag when using Valgrind.
+
+=== Verify
+
+[source, shell]
+----
+printf '#include <stdio.h>\nint main(void){int a[3]={1,2,3};printf("%%d\\n",a[1]);return 0;}\n' > /tmp/hello.c
+gcc -std=c23 -g -O0 -Wall -Wextra /tmp/hello.c -o /tmp/hello; and /tmp/hello           <.>
+gdb -batch -ex 'break main' -ex run -ex 'print a' /tmp/hello                             <.>
+code --list-extensions | grep -i cpptools
+----
+<.> prints `2`
+<.> prints `$1 = {1, 2, 3}`, with no debuginfod question
+
 == Visual Studio Code (code)
 
 === Install
@@ -201,6 +297,11 @@ yay -S visual-studio-code-bin
 |rust-analyzer
 |`code --install-extension rust-lang.rust-analyzer`
 |The official Rust extension
+
+|C / C++
+|C/C++ Extension Pack
+|`code --install-extension ms-vscode.cpptools-extension-pack`
+|IntelliSense, gdb debugging, CMake Tools, C/C++ themes
 
 |====
 

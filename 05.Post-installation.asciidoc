@@ -534,7 +534,7 @@ Parameter value range:
 
 [source, shell]
 ----
-yay -S bat eza fd fzf ripgrep btop starship vivid
+yay -S bat eza fd fzf ripgrep btop starship vivid jq
 ----
 
 * `bat` is a replacement of `cat` with syntax higlighting, line numbers,
@@ -547,6 +547,8 @@ yay -S bat eza fd fzf ripgrep btop starship vivid
 * `btop` is a `top` replacement.
 * `starship` is the prompt, used by both fish and zsh.
 * `vivid` generates a themed `LS_COLORS`.
+* `jq` is a JSON processor; chezmoi's `run_after_claude-settings-env` script
+  needs it (see <<08.SSH-FIDO2.adoc#,SSH / FIDO2>>).
 
 === Catppuccin Mocha theming
 
