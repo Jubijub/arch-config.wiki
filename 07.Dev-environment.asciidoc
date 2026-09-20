@@ -153,7 +153,7 @@ a plugin-free fallback. Re-add the fpath line to `.zshrc` if you want it back.
 For the algorithms books: a plain GCC toolchain, gdb, and VS Code's C/C++
 extension pack.
 
-=== Install
+=== Install (Arch)
 [source, shell]
 ----
 yay -S gcc gdb valgrind cmake ninja clang
@@ -166,12 +166,38 @@ yay -S gcc gdb valgrind cmake ninja clang
   Tools in VS Code uses them).
 * `clang`: `clang-format` / `clangd` next to gcc; not the primary compiler.
 
+=== Install (MacOS)
+
+Handled by `chezmoi apply`: the same set, minus what cannot work, is in
+`dotfiles/Brewfile` (`gcc`, `gdb`, `cmake`, `ninja`, `clang-format`). The Xcode
+Command Line Tools already provide clang and lldb, so only the GNU half and the
+build system come from Homebrew.
+
+Three differences from Arch are worth knowing:
+
+`gcc` and `g++` are *not* GCC:: the CLT ship those names as shims around Apple
+clang, and Homebrew's formula installs the real thing as `gcc-16` / `g++-16`.
+Use the versioned names (or an alias) when you actually want GCC.
+
+`gdb` does not debug Apple Silicon binaries:: it builds and installs, but has no
+native `aarch64-darwin` target, and even on Intel it needs a codesigned binary
+to obtain Mach ports (see
+https://sourceware.org/gdb/wiki/PermissionsDarwin[PermissionsDarwin]). Debug
+with *lldb* instead -- it comes with the CLT and needs no setup.
+
+`valgrind` does not exist:: there is no Apple Silicon port, and the formula has
+no arm64 bottle. `-fsanitize=address,undefined` covers most of the same ground
+and works with both compilers.
+
 === gdb
 
 `~/.config/gdb/gdbinit` is chezmoi-managed (`dotfiles/dot_config/gdb/gdbinit`):
 pretty-printing, saved history, and `set debuginfod enabled on` so gdb fetches
 libc & co. symbols from `debuginfod.archlinux.org` instead of asking about it at
 every start.
+
+NOTE: `.chezmoiignore` skips `.config/gdb` on MacOS -- an Arch debuginfod server
+is of no use there, and gdb itself is not the debugger to reach for (above).
 
 === Visual Studio Code
 
@@ -229,6 +255,11 @@ it with gdb. Copy them into any algorithms folder as `.vscode/tasks.json` and
 For C++ duplicate the task with `"command": "g++"` and `-std=c++23`.
 kbd:[F5] builds the file in the active editor and stops on breakpoints.
 
+NOTE: on MacOS change `"MIMode"` to `"lldb"` and drop the `setupCommands`
+block -- `-enable-pretty-printing` is a gdb command. The `command` also has to
+be `gcc-16` / `g++-16` if you want GCC rather than Apple clang; leaving it as
+`gcc` compiles with clang, which is fine for the books.
+
 NOTE: `-fsanitize=address` and Valgrind are mutually exclusive: a sanitized
 binary cannot run under Valgrind. Build without the flag when using Valgrind.
 
@@ -243,6 +274,13 @@ code --list-extensions | grep -i cpptools
 ----
 <.> prints `2`
 <.> prints `$1 = {1, 2, 3}`, with no debuginfod question
+
+On MacOS, use `gcc-16` for a real GCC build and lldb for the second line:
+
+[source, shell]
+----
+lldb -b -o 'breakpoint set --name main' -o run -o 'frame variable a' /tmp/hello
+----
 
 == Visual Studio Code (code)
 

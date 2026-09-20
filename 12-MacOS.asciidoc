@@ -179,7 +179,8 @@ correct it.
 
 |Homebrew packages
 |`brew bundle` against `dotfiles/Brewfile` -- shell, CLI tools, neovim, tmux,
- LSP servers, and the `ghostty` / `visual-studio-code` / Iosevka Nerd Font casks
+ LSP servers, the C / C++ toolchain, and the `ghostty` / `visual-studio-code` /
+ Iosevka Nerd Font casks
 
 |`fish`
 |`config.fish`, including the Homebrew `shellenv` block the FIDO2 page had you
