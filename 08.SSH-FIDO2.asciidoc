@@ -1,5 +1,5 @@
 :source-highlighter: highlightjs
-:highlightjsdir: highlight
+:highlightjs-theme: atom-one-dark
 :experimental:
 :toc: left
 :icons: font
