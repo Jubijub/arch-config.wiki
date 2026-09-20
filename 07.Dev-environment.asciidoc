@@ -455,17 +455,32 @@ curl -L https://raw.githubusercontent.com/docker/cli/master/contrib/completion/f
 ----
 
 == Asciidoctor
-=== Install Ruby
 
-[source, shell]
+The https://github.com/Jubijub/arch-config/wiki[wiki] is written in AsciiDoc.
+There is nothing to install for it: the `asciidoctor.asciidoctor-vscode`
+extension in the table above bundles its own Asciidoctor.js and Highlight.js
+and renders the preview pane (kbd:[Ctrl + Shift + V]), and GitHub renders the
+published pages server-side.
+
+Each chapter opens with the same attribute block; `:highlightjs-theme:` is
+what gives the preview dark code blocks:
+
+[source, asciidoc]
 ----
-$ yay -S ruby ruby-bundler
+:source-highlighter: highlightjs
+:highlightjs-theme: atom-one-dark
+:experimental:      <.>
+:toc: left
+:icons: font
+:table-stripes: even
 ----
-Add Ruby gems to your path
-[source, shell]
-----
-## append /home/jubi/.gem/ruby/2.7.0/bin
-----
+<.> enables the `kbd:[...]` macro used by the keybinding tables
+
+NOTE: no Ruby toolchain is needed or installed. This section used to install
+`ruby` / `ruby-bundler` and put `~/.gem/ruby/2.7.0/bin` on the `PATH`, left
+over from 2020 when the wiki was rendered to HTML locally with the
+`asciidoctor` CLI. That workflow is gone, along with the vendored
+`highlight/`, `asciidoctor.css` and `dark.css` that served it.
 
 == Manim (Community)
 
