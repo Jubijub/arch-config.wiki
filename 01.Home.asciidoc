@@ -8,14 +8,15 @@
 = Arch linux installation
 Julien Chappuis <jubijub@gmail.com>
 
-This document contains my detailed install procedure for Arch Linux,
-covering my 2 use cases :
+This wiki covers the setup of my various computers, across 3 OS :
 
-* Dual install EFI Arch Linux / Windows 11 on 2 different SSD on my
-  workstation, with the motherboard EFI bios as the OS switcher (no dual
-  boot)
-* Dual install EFI Arch Linux / Windows 11 on 2 different SSD on my laptop,
-  with the motherboard EFI bios as the OS switcher (no dual boot)
+* `workstation` : runs a dual install EFI Arch Linux / Windows 11 on 2 different SSD, with the motherboard EFI bios as the OS switcher (no dualboot). The windows may run `WSL` with Archlinux.
+* `laptop` : runs a dual install EFI Arch Linux / Windows 11 on 2 different SSD, with the motherboard EFI bios as the OS switcher (no dualboot). The windows may run `WSL` with Archlinux.
+* `WSL`: describes the specific setup of the Archlinux within WSL.
+* `Macbook/MacOS`: describes the setup of MacOS.
+* `WIndows`: describes the setup of Windows itself.
+
+Wherever possible, `chezmoi` is used to automate the setup.
 
 As 90% of the steps are the same, assume a step is common to both installs
 unless flagged otherwise using image:laptop-lenovo.png[Legion] or
@@ -27,37 +28,6 @@ installer can do messy things if it detects a Linux boot partition, such as
 overwriting the boot loader).
 This procedure will cover how to configure Windows to ensure peaceful
 cohabitation with Arch linux.
-
-== Overview
-* Base install of Arch Linux
-** disk partitioning
-** Bootloader : `systemd-boot` (installed and managed with `bootctl`)
-** Network config through `NetworkManager`, using Intel ethernet cards +
-   Google DNS
-* Desktop environment :
-** `Wayland`
-** `niri` (scrollable tiling; replaced `Hyprland` in 2026-09) with the
-   `Noctalia` shell, bar and greeter
-* Advanced console environment :
-** Terminal emulator : `Ghostty`
-** Shell : `Fish` + customisations (`Fisher`, `Starship`, `fzf.fish`,
-   etc...) + Nerd fonts with ligatures + Catppuccin theme
-* Dev environment
-** `Java`, `Python`, `rust`
-** `VS code` as the default code editor
-** Git with Yubikeys in FIDO2 mode
-
-=== Laptop overview
-* Intel CPU configuration
-* usage of Intel wifi card with NetworkManager
-* use of Intel i915 GPU for graphic sessions
-* GPU : nvidia RTX 5080 Max-Q, drivers installed and configured, but not
-  used to drive the Wayland session
-
-=== Workstation overview
-* AMD CPU configuration
-* GPU : nvidia card using the open nvidia standard driver
-* CUDA
 
 == Conventions
 image:laptop-lenovo.png[Legion] denotes instructions valid only for the
