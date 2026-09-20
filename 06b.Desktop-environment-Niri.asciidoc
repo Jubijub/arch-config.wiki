@@ -12,9 +12,14 @@ https://github.com/YaLTeR/niri[niri] replaced Hyprland in September 2026: a
 scrollable-tiling compositor (windows sit on an infinite horizontal strip per
 workspace, in columns) instead of a master layout. The
 https://github.com/noctalia-dev/noctalia[Noctalia] shell, bar and greeter are
-unchanged, and so is everything that is not the compositor -- audio,
-Bluetooth, fonts, GTK dark mode, the keyring, Nautilus, Zathura and the GNOME
-apps all stay in <<06.Desktop-environment-Hyprland.adoc#,06>>.
+unchanged.
+
+This is the whole desktop chapter: the compositor and the shell first, then
+everything that sits on top of them and never depended on the compositor --
+terminal, browser, file manager, Google Drive, keyring, aRGB lighting,
+screenshot and document tools, fonts, audio, Bluetooth and the GNOME apps.
+<<06.Desktop-environment-Hyprland.adoc#,06>> keeps only what is Hyprland's own
+(its install, its config, its failure modes) and is reference material now.
 
 This applies to both machines; every machine-specific value comes from the
 role in `dotfiles/.chezmoidata.yaml`.
@@ -37,13 +42,14 @@ yay -S niri xwayland-satellite xdg-desktop-portal xdg-desktop-portal-gnome xdg-d
   exports `DISPLAY` itself; no config, no autostart line.
 * `xdg-desktop-portal` + `-gnome` (screencast, screenshot; pulls `nautilus`
   for its file chooser) + `-gtk` (settings/dark mode and the fallback). The
-  Secret portal comes from gnome-keyring (<<06.Desktop-environment-Hyprland.adoc#,06>>).
-* `wayland-protocols`, `libva`, `libva-nvidia-driver`: as in 06.
+  Secret portal comes from gnome-keyring (see <<Secrets: GNOME keyring>>).
+* `wayland-protocols`, `libva`, `libva-nvidia-driver`: Wayland protocol
+  definitions and the VA-API implementation, NVIDIA included.
 * `wl-clipboard`: clipboard CLI used by Noctalia's clipboard widget.
 * `brightnessctl`: laptop brightness keys (harmless on the workstation).
 * `ghostty`, `nautilus`, `noctalia-git`, `noctalia-greeter-git`, `greetd`:
   listed so this page stands alone.
-* No polkit agent package: Noctalia registers its own (see <<Noctalia under niri>>).
+* No polkit agent package: Noctalia registers its own (see <<niri integration>>).
 
 === image:workstation.png[Workstation] NVIDIA driver profile
 
@@ -98,7 +104,7 @@ from the old Hyprland config to it.
 |`hl.env(...)`
 |`environment { KEY "value" }`
 |`ELECTRON_OZONE_PLATFORM_HINT`, `XCURSOR_SIZE`, `GTK_IM_MODULE=simple`
- (dead keys in GTK4, see 06).
+ (dead keys in GTK4, see <<GTK4 apps (nautilus)>>).
 
 |`gaps_in 5`, `gaps_out 10`
 |`layout { gaps 10 }`
@@ -176,6 +182,71 @@ the dGPU through PRIME render-offload.
   the equivalent of the slave stack; kbd:[Super + ↑]/kbd:[↓] walk it.
 * kbd:[Super + O] (Overview) is the fastest way to find a window on a long strip.
 
+== Keyboard layout and locales
+
+=== Vconsole and Wayland
+
+[source, bash]
+----
+sudo localectl set-keymap --no-convert us <.>
+sudo localectl set-x11-keymap --no-convert us pc105 altgr-intl <.>
+localectl status
+
+# should show
+  VC Keymap: us
+  X11 Layout: us
+  X11 Variant: altgr-intl
+----
+<.> sets the vconsole keymap (default US, altgr is not available)
+<.> sets the XKB locale
+
+IMPORTANT: `--no-convert` is required on *both* commands. Without it `localectl`
+converts one keymap into the other, so each command silently undoes the previous
+one: `set-keymap us` would reset the X11 variant to empty, wiping `altgr-intl`.
+
+=== niri session
+
+The compositor has its own keymap, in the `input` block of
+`~/.config/niri/config.kdl` (it was `hl.config({ input = ... })` in
+`hyprland.lua`):
+
+[source, kdl]
+----
+input {
+    keyboard {
+        xkb {
+            layout  "us"
+            variant "altgr-intl"
+            model   "pc105"
+        }
+        numlock                 <.>
+    }
+}
+----
+<.> image:workstation.png[Workstation] the Keychron K0 Max numpad sends
+Home/End/arrows without it; the value comes from the role's `numlock` key in
+`.chezmoidata.yaml`
+
+Xwayland apps inherit the keymap from the compositor (niri passes it to
+`xwayland-satellite`), so GTK/Qt apps follow automatically. Verify with:
+
+[source, bash]
+----
+niri msg keyboard-layouts
+# * 0 English (intl., with AltGr dead keys)
+----
+
+=== GTK4 apps (nautilus)
+
+GTK >= 4.20 no longer composes dead keys itself on Wayland, so with the
+`altgr-intl` layout kbd:[AltGr + `] then kbd:[a] produced no `à` in GTK4 apps.
+
+Fix: export `GTK_IM_MODULE=simple` from the compositor -- the `environment`
+block of `~/.config/niri/config.kdl` (it was `hl.env("GTK_IM_MODULE", "simple")`
+in `hyprland.lua`). It selects `GtkIMContextSimple`, GTK's built-in compose
+implementation. The `environment` block is read at startup, so this one needs a
+re-login rather than a config reload.
+
 == Keybindings
 
 The full sheet is
@@ -190,7 +261,16 @@ own overlay. What changed from the Hyprland config:
 * Moving still uses kbd:[Super + Shift] (niri's stock config uses kbd:[Super + Ctrl]).
 * kbd:[Super + M] still quits, with niri's confirmation dialog.
 
-== Noctalia under niri
+== Noctalia (bar + shell)
+
+=== Install
+
+[source, bash]
+----
+yay -S noctalia-git noctalia-greeter-git greetd
+----
+
+=== niri integration
 
 Noctalia supports niri natively (workspaces, IPC, lock screen, idle). The
 chezmoi-managed `~/.config/noctalia/config.toml` adds three things for it:
@@ -206,29 +286,52 @@ history, lock, window switcher and the media keys (so the OSD shows).
 Optional: `[shell] niri_overview_type_to_launch_enabled = true` opens the
 launcher when you start typing in the Overview.
 
-== Dark theme for GTK apps
+=== image:laptop-lenovo.png[Legion] Prevent Noctalia from using the dGPU
 
-Under niri the GTK settings portal (`xdg-desktop-portal-gtk`) serves the
-`color-scheme` key from dconf, which is what GTK4/libadwaita apps and Chrome
-read. Set it once (same key as the `gsettings` line in 06):
+No sysmon widgets (they start the monitor service, which wakes the dGPU via NVML),
+plus `gpu_poll_seconds = 0` under `[system.monitor]`. Both are in the laptop branch
+of the chezmoi-managed `~/.config/noctalia/config.toml`.
 
-[source, bash]
-----
-dconf write /org/gnome/desktop/interface/color-scheme "'prefer-dark'"
-dconf write /org/gnome/desktop/interface/gtk-theme "'Adwaita-dark'"
-dconf read  /org/gnome/desktop/interface/color-scheme      # 'prefer-dark'
-----
+NOTE: `0` disables polling; upstream's default is `5.0`. The workstation branch pins
+`5.0` so its `sysmon-gpu` widgets report anything.
 
-Belt and braces for GTK apps that read `settings.ini` directly: chezmoi deploys
-`~/.config/gtk-3.0/settings.ini` and `~/.config/gtk-4.0/settings.ini` with
-`gtk-application-prefer-dark-theme=1` and `gtk-theme-name=Adwaita-dark`.
-Verify with `nautilus`, `gnome-calculator` (GTK4) and `zenity --info` (GTK3).
+WARNING: make sure it's not overriden by `~/.local/state/noctalia/settings.toml`
+
+=== Wallpapers
+
+Drop images into `dotfiles/Pictures/Wallpapers/`; `chezmoi apply` deploys them to
+`~/Pictures/Wallpapers/` (noctalia's picker folder) and mirrors them into
+`/usr/share/backgrounds/` so the greeter can read them.
+
+Sources: https://github.com/harilvfs/wallpapers[harilvfs/wallpapers] and
+https://files.orangc.net/media/walls-catppuccin-mocha/[orangc walls-catppuccin-mocha]
+(Catppuccin Mocha).
 
 == Login prompt (greeter)
 
-MANUAL step (not chezmoi-managed): `/etc/greetd/config.toml` is created by the
-`greetd` package. `noctalia-greeter sessions` lists the valid names; the niri
-one is `Niri` (the `Name=` of `/usr/share/wayland-sessions/niri.desktop`).
+`noctalia-greeter` runs its own compositor and, crucially, greetd hands the
+greeter an *empty* environment -- so `XKB_DEFAULT_*` env vars (and any
+`greetd.service.d` drop-in) never reach it. The greeter reads its keyboard from
+its own `greeter.toml` instead (precedence #1), so set the layout there.
+
+`/var/lib/noctalia-greeter/greeter.toml` is deployed by `chezmoi apply` (see the
+chezmoi bootstrap section in <<05.Post-installation.adoc#,Post-installation>>); it
+carries the `[keyboard]` layout (`us` / `altgr-intl`), a Catppuccin Mocha
+`[appearance.palette]` and an `[appearance.wallpaper]` pointing into
+`/usr/share/backgrounds/` (the greeter runs as the `greeter` user and cannot read
+`~/Pictures`). Because `greeter.toml` is declarative, the greeter never overwrites
+it (Sync writes a separate `sync.toml`, and `greeter.toml` wins), so the same file
+gives an identical greeter on every machine.
+
+NOTE: The wallpaper is a fixed pick, not the shell's rotating one -- the greeter
+reads its config only at start, and these keys override anything Sync pushes.
+
+The session it launches is *not* in that file. MANUAL step (not
+chezmoi-managed): `/etc/greetd/config.toml` is created by the `greetd` package,
+so edit it in place with `sudo nvim /etc/greetd/config.toml`.
+`noctalia-greeter sessions` lists the valid names; the niri one is `Niri` (the
+`Name=` of `/usr/share/wayland-sessions/niri.desktop`), where it used to be
+`Hyprland`.
 
 [source, toml]
 ----
@@ -240,11 +343,19 @@ command = "/usr/bin/noctalia-greeter-session -- --session Niri"
 user = "greeter"
 ----
 
-Keyboard layout, palette and wallpaper of the greeter itself are unchanged
-(`greeter.toml`, see 06).
+Finally, enable `greetd` so it starts the graphical login at boot:
+
+[source, bash]
+----
+sudo systemctl enable greetd.service
+----
+
+WARNING: Enable, do *not* `start`, from inside a running session -- greetd wants
+to own the VT. It takes over at the next reboot.
 
 WARNING: Never `systemctl restart greetd` from inside a running session --
-greetd owns the VT and restarting it kills your session. Log out instead.
+greetd owns the VT and restarting it kills your session. Log out instead; a
+`greeter.toml` change applies at the next login.
 
 == Portals and Xwayland
 
@@ -261,6 +372,1284 @@ systemctl --user status xdg-desktop-portal-gnome xdg-desktop-portal-gtk
 busctl --user list | grep -i polkit          # Noctalia's agent
 echo $DISPLAY                                # :0 once an X11 app has run
 ----
+
+== Dark theme for GTK apps
+
+* *Reference*: https://wiki.archlinux.org/title/GTK
+
+NOTE: Full Catppuccin GTK theming was given up: it is painful to keep working
+under GTK4/libadwaita and adds little over a plain dark theme. All that is
+actually wanted is forcing GTK apps (nautilus, the GNOME utilities below) to
+*dark*.
+
+The single setting that does this for both GTK3 and GTK4/libadwaita apps is the
+GNOME `color-scheme` preference. Under niri it is served by the GTK settings
+portal (`xdg-desktop-portal-gtk`), which reads it from dconf -- and that is what
+GTK4/libadwaita apps and Chrome ask for. Set it once, with either tool (same
+key):
+
+[source, bash]
+----
+gsettings set org.gnome.desktop.interface color-scheme prefer-dark
+# or, equivalently:
+dconf write /org/gnome/desktop/interface/color-scheme "'prefer-dark'"
+dconf write /org/gnome/desktop/interface/gtk-theme "'Adwaita-dark'"
+----
+
+Verify:
+
+[source, bash]
+----
+gsettings get org.gnome.desktop.interface color-scheme   # want: 'prefer-dark'
+----
+
+Belt and braces for GTK apps that read `settings.ini` directly instead of asking
+the portal: chezmoi deploys `~/.config/gtk-3.0/settings.ini` and
+`~/.config/gtk-4.0/settings.ini` with `gtk-application-prefer-dark-theme=1` and
+`gtk-theme-name=Adwaita-dark`. Verify with `nautilus`, `gnome-calculator` (GTK4)
+and `zenity --info` (GTK3).
+
+== Terminal and browser
+
+=== Chrome
+==== Installation
+[source, shell]
+----
+yay -S google-chrome
+----
+
+=== Ghostty
+==== Installation
+[source, shell]
+----
+yay -S ghostty wl-clipboard
+----
+
+NOTE: `wl-clipboard` (`wl-copy`/`wl-paste`) is the Wayland clipboard backend. Native
+Wayland apps and Neovim's `+` register use it; `xclip` only reaches the XWayland
+clipboard, so without `wl-clipboard` a yank from a Wayland app is invisible to others.
+
+==== Configuration
+
+Ghostty generates no config of its own. `~/.config/ghostty/config` is
+chezmoi-managed (`dotfiles/dot_config/ghostty/config`) and sets:
+
+[source, ini]
+----
+font-family = "IosevkaTerm Nerd Font Mono"   <.>
+font-size = 12                               <.>
+theme = catppuccin-mocha                     <.>
+keybind = shift+enter=text:\x1b\r            <.>
+background-opacity = 0.8                     <.>
+----
+<.> `ghostty +list-fonts` prints the names to choose from, first level (a
+family, `IosevkaTerm Nerd Font`) or second (a face, `CaskaydiaCove NF Light`).
+"Term" is Iosevka's narrower terminal cut, and the *Mono* Nerd Font variant
+keeps icon glyphs to a single cell so they do not overflow. Package:
+`ttf-iosevkaterm-nerd`, see <<Install Nerd fonts (for console and coding)>>.
+<.> also Ghostty's default, but pinned: Iosevka is narrower than the
+CaskaydiaCove it replaced, so 11 read as too small.
+<.> `ghostty +list-themes` lists them all. Catppuccin is built in, but the
+local copy below shadows it.
+<.> makes kbd:[Shift + Enter] send kbd:[Esc] + CR, which TUIs read as "insert a
+newline" rather than "submit".
+<.> 80 % opaque background. Only the *window* background becomes translucent:
+glyphs stay solid, and so do cells that set their own background colour (tmux
+and Neovim panes repaint theirs), unless `background-opacity-cells = true` is
+added -- which makes those panes see-through too.
+
+NOTE: `background-blur` is deliberately absent. Ghostty implements it on macOS
+and KDE Plasma only, so under niri it would do nothing; the blur behind the bar
+and the Overview comes from niri's own `blur` block and Noctalia's backdrop.
+
+Reload a running terminal with kbd:[ctrl + shift + ,]; new windows read the
+file at start.
+
+===== Theme (Catppuccin Mocha, with proper bold colors)
+
+Ghostty's built-in `catppuccin-mocha` theme leaves the ANSI *bright* colors
+(palette 9-14) identical to the normal colors, so **bold** text looks exactly
+like regular text. We ship a corrected copy in the arch-config repo (the
+official theme with the bright colors from the table below restored). It lives in
+the user theme directory, where a file shadows the built-in of the same name, and
+is deployed by `chezmoi apply` (see the chezmoi section in
+<<05.Post-installation.adoc#,Post-installation>>) as
+`~/.config/ghostty/themes/catppuccin-mocha`.
+
+`theme = catppuccin-mocha` in the config (also chezmoi-deployed) then picks up
+this local, corrected file.
+
+Reload the configuration kbd:[ctrl+shift+,]
+
+===== Reference: how the corrected colors were derived
+
+The corrected theme just restores the 16 standard ANSI colors, useful for
+theming any tool that takes a palette (btop, fzf, delta, etc.). The *bright*
+column is not merely "lighter": per Catppuccin's ANSI-generation rule the
+brights are the normal accent shifted in OKLCH by `lightness * 0.94`,
+`chroma + 8`, `hue + 2` (for Mocha / Macchiato / Frappe), giving a bolder, more
+saturated shade. `black`/`white` are mapped to fixed surface/subtext colors
+instead. Ghostty's upstream port simply skips this and duplicates the normal
+colors, which is the bug we fix.
+
+* *Source of the generated hexes*: `catppuccin/palette` ->
+  https://github.com/catppuccin/palette/blob/main/palette.json[palette.json]
+  (`mocha.ansiColors`)
+* *Generation rule*:
+  https://github.com/catppuccin/catppuccin/blob/main/docs/style-guide.md#1-ansi-color-generation[Catppuccin
+  style guide]
+
+[cols="1,3,2,3,2",options="header"]
+|===
+|# |Normal (name) |Hex |Bright (name) |Hex
+
+|0 / 8  |Black (Surface 1) |`#45475a` |Bright Black (Surface 2) |`#585b70`
+|1 / 9  |Red              |`#f38ba8` |Bright Red               |`#f37799`
+|2 / 10 |Green            |`#a6e3a1` |Bright Green             |`#89d88b`
+|3 / 11 |Yellow           |`#f9e2af` |Bright Yellow            |`#ebd391`
+|4 / 12 |Blue             |`#89b4fa` |Bright Blue              |`#74a8fc`
+|5 / 13 |Magenta (Pink)   |`#f5c2e7` |Bright Magenta           |`#f2aede`
+|6 / 14 |Cyan (Teal)      |`#94e2d5` |Bright Cyan              |`#6bd7ca`
+|7 / 15 |White (Subtext 0)|`#a6adc8` |Bright White (Subtext 1) |`#bac2de`
+|===
+
+== Utilities and core apps
+=== File manager (Nautilus)
+[source, shell]
+----
+yay -S nautilus file-roller tumbler gvfs gvfs-nfs gvfs-smb  
+----
+
+* `nautilus`: GNOME's lightweight file manager
+* `file-roller`: utility to manage archives (Nautilus's archive integration)
+* `gvfs`, `gvfs-nfs`, `gvfs-smb`: enables Nautilus to mount remote drives
+  (NFS, Samba)
+
+
+=== Google Drive (rclone)
+
+WARNING: GNOME 50 removed Google Drive from GVfs (`gvfs-google` no longer
+exists in Arch's `gvfs 1.60`; its `libgdata` dependency is unmaintained).
+GNOME Online Accounts still handles Google mail/calendar, but *not* files. So
+Drive is mounted with https://rclone.org[rclone] instead and shows up in
+Nautilus as a normal folder plus a sidebar bookmark.
+
+It is a *mount*, not a mirror: a file is downloaded when opened and cached
+locally (cap: 10 GB, oldest evicted), writes upload in the background. With
+~2 TB on the Drive, that is the only sane option.
+
+[source, shell]
+----
+yay -S rclone     # fuse3 is already a dependency of gvfs
+----
+
+==== One-time: a personal Google OAuth client
+
+rclone ships a shared client id, but Google rate-limits it and is phasing it
+out, so make your own. Free, no billing account, ~10 minutes, and the id/secret
+are reusable on the laptop.
+
+. Open https://console.cloud.google.com and sign in with the account that owns
+  the Drive. Accept the terms on a first visit.
+. *Create a project*: top bar → project picker → "New project" → name `rclone`
+  → Create. Select it in the picker once the notification appears.
+. *Enable the API*: left menu → "APIs & Services" → "Library" → search
+  "Google Drive API" → Enable.
+. *Consent screen*: "APIs & Services" → "OAuth consent screen" (newer consoles:
+  "Google Auth Platform" → "Overview" → "Get started"). App name `rclone`,
+  support email = yours, Audience = *External*, contact email = yours, agree →
+  Create.
+. *Branding*: publishing (below) silently requires an *Application home page*
+  and an *Application privacy policy link* -- the only hint is a tooltip on the
+  greyed-out Publish button. Any URL you control will do, they are never
+  checked for a single-user app: `https://github.com/Jubijub/arch-config` and
+  `https://github.com/Jubijub/arch-config/wiki`, authorized domain
+  `github.com`. Fill *Developer contact information* at the bottom too, then
+  Save.
+. *Scopes*: "Data Access" (older UI: consent screen → "Edit app" → "Scopes") →
+  "Add or remove scopes" → filter `https://www.googleapis.com/auth/drive` →
+  tick → Update → Save.
+. *Test user*: "Audience" → "Test users" → "Add users" → your address → Save.
+. *Publish*: "Audience" → Publishing status → "Publish app" → Confirm. Status
+  becomes "In production" with the banner "Your app requires verification ...
+  submit your app for review". Do *not* submit: verification only removes the
+  "unverified app" warning for *other* users, and this app has one. Publishing
+  is what stops refresh tokens from expiring every 7 days (the "Testing"
+  behaviour).
+. *Client*: "Clients" (older UI: "Credentials" → "Create credentials" → "OAuth
+  client ID") → "Create client" → type *Desktop app* → name `rclone-desktop` →
+  Create. Copy the *Client ID* and *Client secret* now (shown once; "Download
+  JSON" also works). Keep them in the password manager.
+. During the authorisation below Google shows "Google hasn't verified this
+  app": click "Advanced" → "Go to rclone (unsafe)" → allow. Expected for a
+  self-made client.
+
+==== Configure the remote (manual, per machine)
+
+Run from any directory, in a terminal on the machine itself (it opens the
+browser for the OAuth callback on `127.0.0.1:53682`, so not over ssh):
+
+[source, shell]
+----
+rclone config
+----
+
+Answers, in order (the storage number changes between rclone versions; typing
+`drive` works too):
+
+[cols="3,2"]
+|===
+|Prompt |Answer
+
+|`e/n/d/r/c/s/q>` |`n` (new remote)
+|`name>` |`gdrive`
+|`Storage>` |`drive` (was `24`, "Google Drive", in rclone 1.72)
+|`client_id>` / `client_secret>` |paste from the GCP client
+|`scope>` |`1` (full access)
+|`service_account_file>` |empty
+|`Edit advanced config>` |`n`
+|`Use web browser to automatically authenticate>` |`y` -- the browser opens; "Google hasn't verified this app" → Advanced → "Go to rclone (unsafe)" → allow
+|`Configure this as a Shared drive (Team drive)>` |`n`
+|`Keep this "gdrive" remote>` |`y`
+|`e/n/d/r/c/s/q>` |`q`
+|===
+
+The result is `~/.config/rclone/rclone.conf` -- it holds OAuth tokens and is
+deliberately *not* chezmoi-managed. Check:
+
+[source, shell]
+----
+rclone lsd gdrive:
+----
+
+==== Mount (chezmoi unit) and bookmark
+
+`~/.config/systemd/user/rclone-gdrive.service` is deployed by chezmoi
+(`dotfiles/dot_config/systemd/user/rclone-gdrive.service`): mounts `gdrive:`
+at `~/GoogleDrive` with `--vfs-cache-mode full`, 10 GB cache under
+`~/.cache/rclone`, `Type=notify`, restarts on failure. Enable once by hand:
+
+[source, shell]
+----
+systemctl --user daemon-reload
+systemctl --user enable --now rclone-gdrive.service
+ls ~/GoogleDrive | head
+----
+
+The Nautilus sidebar bookmark "Google Drive" comes from the chezmoi-managed
+`~/.config/gtk-3.0/bookmarks`.
+
+Where things live, all under `$HOME`:
+
+[cols="2,3,1"]
+|===
+|Path |What |Size
+
+|`~/GoogleDrive` |FUSE mount point (empty when unmounted) |0
+|`~/.cache/rclone/vfs/gdrive` |cache of files opened through the mount |≤ 10 GB
+|`~/.config/rclone/rclone.conf` |remote definition + tokens (not in git) |1 KB
+|===
+
+==== Troubleshooting
+
+[source, shell]
+----
+journalctl --user -u rclone-gdrive -n 50                   <.>
+systemctl --user stop rclone-gdrive; rm -r ~/.cache/rclone/vfs; systemctl --user start rclone-gdrive   <.>
+rclone config reconnect gdrive:                            <.>
+----
+<.> mount logs
+<.> throw the local cache away (nothing is lost: it is a cache)
+<.> re-run the browser authorisation when the token is rejected
+
+== Secrets: GNOME keyring
+
+Applications keep secrets through the `org.freedesktop.secrets` D-Bus API
+(libsecret): VS Code's secret storage (the Claude Code extension login lives
+there), Chrome's saved passwords, and Noctalia's `[storage]` encryption key
+(`key_source = "secret-service"`, its default). Without a provider they fall
+back to plaintext stores or ask for a password at every start.
+https://wiki.archlinux.org/title/GNOME/Keyring[gnome-keyring] provides it,
+unlocked by the login password.
+
+[source, shell]
+----
+yay -S gnome-keyring
+----
+
+The package ships the PAM module, `gnome-keyring-daemon.socket`/`.service`
+user units and the D-Bus service files; the daemon is activated on demand, so
+nothing is enabled by hand.
+
+=== Unlock at login
+
+MANUAL step (package-owned file): the greeter authenticates through
+`/etc/pam.d/greetd`, so that is where the keyring gets the password.
+`sudo nvim /etc/pam.d/greetd`, target content:
+
+[source]
+----
+#%PAM-1.0
+
+auth       required     pam_securetty.so
+auth       requisite    pam_nologin.so
+auth       include      system-local-login
+auth       optional     pam_gnome_keyring.so                <.>
+account    include      system-local-login
+session    include      system-local-login
+session    required     pam_systemd.so
+session    optional     pam_gnome_keyring.so auto_start     <.>
+----
+<.> captures the login password and unlocks the `login` keyring with it
+<.> starts the daemon in the session with that secret
+
+The `login` keyring is created on the first login with the login password. If
+the user password ever changes, change the keyring password too (Seahorse, or
+delete `~/.local/share/keyrings/login.keyring` and log in again): the daemon
+does not follow `passwd`.
+
+=== Keep the SSH agent component off (FIDO2)
+
+WARNING: The whole SSH/FIDO2 setup in <<08.SSH-FIDO2.adoc#,08>> relies on the
+ssh agent staying *empty* and `SSH_AUTH_SOCK` staying *unset*. gnome-keyring's
+ssh-agent lives in a separate unit since version 46 (`gcr-ssh-agent`, from the
+`gcr-4` package); it must never run. It is *masked* by chezmoi:
+`dotfiles/dot_config/systemd/user/symlink_gcr-ssh-agent.{socket,service}`
+deploy `~/.config/systemd/user/gcr-ssh-agent.{socket,service} -> /dev/null`,
+which is exactly what `systemctl --user mask` does. Verify:
+
+[source, shell]
+----
+systemctl --user is-enabled gcr-ssh-agent.socket          # masked
+systemctl --user show-environment | grep SSH_AUTH_SOCK    # must print nothing
+----
+
+NOTE: `gpg-agent-ssh.socket` is also listening (gnupg's default unit). It is
+harmless as long as `SSH_AUTH_SOCK` is unset; leave it alone.
+
+=== Point the consumers at it
+
+* Chrome: `~/.config/chrome-flags.conf` (chezmoi-managed) sets
+  `--password-store=gnome-libsecret`. Under niri `XDG_CURRENT_DESKTOP` is
+  `niri`, so Chrome would otherwise not detect a keyring and use its "basic"
+  plaintext store.
+* VS Code: MANUAL, same reason. Add to `~/.vscode/argv.json` (VS Code owns that
+  file, so it is not chezmoi-managed):
++
+[source, json]
+----
+"password-store": "gnome-libsecret"
+----
+* Noctalia: nothing to do, secret-service is its default.
+* Claude Code CLI on Linux keeps its credentials in
+  `~/.claude/.credentials.json` (the keychain is used on macOS only); only the
+  VS Code extension benefits.
+
+=== Verify
+
+After a logout/login through the greeter:
+
+[source, shell]
+----
+systemctl --user status gnome-keyring-daemon.service          <.>
+busctl --user list | grep org.freedesktop.secrets
+secret-tool store --label=test key test                       <.>
+secret-tool lookup key test; and secret-tool clear key test
+systemctl --user is-enabled gcr-ssh-agent.socket              <.>
+echo $SSH_AUTH_SOCK                                           <.>
+ssh -T git@github.com                                         <.>
+----
+<.> active
+<.> stores without any password dialog if the PAM unlock worked
+<.> `masked`
+<.> empty
+<.> still PIN + touch, no agent involved
+
+== (Workstation) aRGB lighting with OpenRGB
+
+Replaces Armoury Crate / SignalRGB. Cross-platform, so the same approach works on
+the Windows build.
+
+Hardware here: 4x BeQuiet fans, case front strip, Thermal Grizzly waterblock and the
+MORA IV 600's three strips, all on *one* ASUS Aura addressable header via a passive
+splitter; plus 2x G.Skill Trident Z5 Neo on SMBus.
+
+=== Manual steps (everything else is chezmoi)
+
+[source, bash]
+----
+sudo pacman -S openrgb i2c-tools
+systemctl --user enable --now openrgb.service   <.>
+openrgb --list-devices                          <.>
+----
+<.> unit is chezmoi-deployed; `enable` is the one manual action
+<.> expect 5 devices: 2x ENE DRAM, GPU, monitor, ProArt motherboard
+
+chezmoi already provides `/etc/modules-load.d/i2c-dev.conf` (system-files
+run-script), `~/.local/bin/openrgb-apply` and the `openrgb.service` user unit.
+
+=== The three non-obvious parts
+
+*i2c-dev is mandatory.* Without it only USB/HID controllers appear -- the RAM and GPU
+sit on SMBus and stay invisible. This is the usual "OpenRGB sees nothing" cause.
+`acpi_enforce_resources=lax`, widely recommended online, was *not* needed here.
+
+*Addressable zones default to 0 LEDs*, so the headers look dead even though the
+controller is detected. `openrgb-apply` therefore re-asserts the three zone sizes on
+every service start, in the *same* invocation that sets the colour:
+
+[source, bash]
+----
+openrgb -d "ProArt" -z 0 -sz 120 -z 1 -sz 60 -z 2 -sz 60 \
+        -m static -c CC0000                                 <.>
+----
+<.> 120 is the per-zone maximum
+
+`-sz` is *not* a command of its own. The CLI grammar is `(--device [--mode]
+[--color])...`, so `-z`/`-sz` are modifiers on an apply; issued alone,
+
+[source, bash]
+----
+openrgb -d "ProArt" -z 0 -sz 120
+# Error: Device 0 specified, but neither mode nor color given   (exit 255)
+----
+
+This fails *every* time, and because `openrgb-apply` retries the whole batch on any
+failure, getting it wrong does not surface as an error message -- the unit simply sits
+in `ExecStartPre` for 30 retries and never starts the server. Folding the sizes into
+the board's own colour command also avoids three extra ~15s detection passes per start.
+
+This used to be a chezmoi-managed `~/.config/OpenRGB/sizes.ors`, which no longer
+works: OpenRGB 1.0 retired that format. It migrates any leftover file to
+`sizes.ors.bak` and keeps zone sizes in `~/.config/OpenRGB/Configuration.json`, which
+it rewrites on every run. Tracking `sizes.ors` was therefore restoring a file OpenRGB
+immediately discarded -- the sizing survived on this machine only through OpenRGB's own
+untracked `Configuration.json`, and nothing would have reproduced it on a rebuild.
+Setting the sizes in the script instead makes them declarative and leaves
+`Configuration.json` a cache nothing depends on.
+
+*A resident process is required.* The Aura controller blanks a minute or two after
+the last host disconnects, so a one-shot `openrgb --profile ...` cannot hold the
+lighting.
+
+*But the colour must be set BEFORE the server starts*, which is the opposite of the
+obvious order. `openrgb.service` therefore does:
+
+[cols="1,3"]
+|===
+|`ExecStartPre` |`~/.local/bin/openrgb-apply` -- board zone sizes + colour via `openrgb`
+                 *standalone*, then the DIMMs via `~/.local/bin/ram-rgb`
+|`ExecStart` |`openrgb --server` -- resident, only to stop the Aura chain blanking
+|===
+
+A standalone `openrgb` does its own detection and writes the hardware directly.
+Starting the server afterwards does *not* disturb colours already set.
+
+CAUTION: Running `openrgb-apply` by hand while the service is up will appear to
+succeed and do nothing for the *board*. Restart the service instead. `ram-rgb` is
+unaffected -- it talks to the DIMMs over SMBus and verifies what it wrote.
+
+NOTE: `~/.local/bin` is *not* on the systemd user unit's `PATH`, so `openrgb-apply`
+calls `ram-rgb` by absolute path. Called by bare name it fails, `apply_all` retries,
+and the unit sits in `ExecStartPre` for the full 30-retry budget.
+
+=== The DIMMs do not go through OpenRGB
+
+The two G.Skill sticks are driven by `ram-rgb`, a small SMBus script, *not* by
+`openrgb`. OpenRGB's ENE write path desyncs these modules' register pointer: colour
+bytes land in control registers, and `ENE_REG_DIRECT` (`0x8020`) ends up holding
+`0xCC` -- a red colour byte -- instead of `0x01`.
+
+The failure is completely silent, and worth understanding before anyone "fixes" this
+back:
+
+* the module stops honouring Direct mode and displays its *effect* registers, which
+  hold whatever was last written there;
+* `GetDeviceMode()` reads that non-zero `0xCC` back and reports *Direct*, so OpenRGB
+  concludes the mode is already correct and never re-issues `SetDirect(true)`;
+* every command still exits 0, and the direct colour registers really do contain the
+  right values for all 8 LEDs.
+
+So the sticks show stale colours while every tool insists they are red. Because the
+corruption moves, the number and position of "wrong" LEDs changes between runs --
+which makes it look like a flaky partial write. It is not: the writes always land.
+
+`ram-rgb` writes each byte with an explicit address select, then *verifies by
+read-back* and retries until both the colour registers and the direct flag are right
+(one stick routinely needs a second pass). `/dev/i2c-*` carries an ACL granting the
+login user `rw`, so this needs no root.
+
+TIP: To inspect the hardware directly, read `ENE_REG_DIRECT` (`0x8020`, must be
+`0x01`), `ENE_REG_MODE` (`0x8021`) and the direct colours at `ENE_REG_COLORS_DIRECT_V2`
+(`0x8100`, 3 bytes per LED in *R, B, G* order). If the direct flag is not `0x01`, the
+sticks are showing the effect registers at `0x8160` and no amount of recolouring
+through `openrgb` will change what you see.
+
+==== Reading the ENE registers directly
+
+This is what actually solved it, after a long detour of guessing at causes from the
+*outside* -- byte order, LED count, block-write truncation, SMBus contention -- and
+testing each guess by recolouring and looking at the sticks. Every one of those was
+wrong, and the symptom (how many LEDs were wrong, and which) shifted between runs,
+which kept suggesting a flaky transfer. Dumping the registers ended it in one step:
+the colour registers were *perfect* and always had been, so nothing was being
+truncated; only the control register was wrong.
+
+The lesson generalises: when a tool reports success and the hardware disagrees,
+read the device's own state before theorising about the code path.
+
+The ENE SMBus register protocol is two transactions -- select, then read or write:
+
+[source, python]
+----
+def sel(dev, reg):                                              # <.>
+    bus.write_word_data(dev, 0x00, ((reg << 8) & 0xFF00) | ((reg >> 8) & 0x00FF))
+
+def rd(dev, reg):
+    sel(dev, reg); return bus.read_byte_data(dev, 0x81)          # <.>
+
+def wr(dev, reg, val):
+    sel(dev, reg); bus.write_byte_data(dev, 0x01, val)
+----
+<.> the 16-bit register address is byte-swapped into a word write to `0x00`
+<.> reads come back on `0x81`, writes go out on `0x01`
+
+`ram-rgb` is the practical form of this. To just look, without changing anything:
+
+[source, bash]
+----
+systemctl --user stop openrgb    <.>
+ram-rgb --dump                   <.>
+----
+<.> stop the service first: never dump while something else is on the bus
+<.> read-only; `ram-rgb RRGGBB` sets a colour, `ram-rgb --dump` only reads
+
+What to look for, on each stick (`0x71` and `0x73` on the PIIX4 SMBus):
+
+[cols="2,1,4"]
+|===
+|Register |Good |Meaning
+
+|`ENE_REG_DIRECT` `0x8020`
+|`0x01`
+|Anything else -- notably `0xCC`, a stray red colour byte -- means the module is
+ ignoring Direct mode and showing the effect registers, *and* that OpenRGB will
+ misreport the mode as Direct and refuse to reset it
+|`ENE_REG_MODE` `0x8021`
+|`0x00`
+|Inert while the direct flag is set; a leftover `-m off` lands here
+|`0x8100` +3/LED
+|the colour
+|Direct colours, *R, B, G* order per LED -- note that is not RGB
+|`0x8160` +3/LED
+|-
+|Effect colours: what you are actually seeing when the direct flag is wrong
+|===
+
+CAUTION: Do not run a register dump while `openrgb` (service *or* GUI) is touching the
+bus -- stop the service first. Reads are harmless, but interleaved SMBus transactions
+are not worth the ambiguity when you are trying to establish ground truth.
+
+WARNING: Because the sticks retain state across a warm reboot, and because a wrong
+direct flag makes them display stale effect-register contents, it is very easy to
+mistake *leftovers from your own previous experiment* for the bug you are chasing.
+Set a clearly wrong colour (blue) and reboot to confirm a fix, rather than trusting
+that red on screen means red was applied.
+
+NOTE: `openrgb --save-profile` fails on this configuration ("Wrong number of colors
+specified for mode Static"): the zone holds 120 per-LED colours, Static allows one.
+Hence the colour lives in `openrgb-apply`, not in an `.orp`.
+
+NOTE: The SDK server is *not* broken in general -- driving the board, GPU and monitor
+through a running server as an SDK client works. It was only ever the DIMMs that
+ignored it, for the register reason above.
+
+WARNING: When testing any of this, remember the Aura controller *retains its colour
+across a warm reboot*. The lighting can look perfect after a reboot while the unit
+silently failed -- which is exactly what happened here, hidden further by the `-`
+prefix on `ExecStartPre` keeping the unit "active". Always set a different colour
+(green) first, then reboot, and check it comes back red.
+
+=== Gotchas
+
+* Device *indices shift* with what is detected (the motherboard was `1` before
+  `i2c-dev`, `4` after). Prefer a name substring: `-d "ProArt"`.
+* A passive splitter duplicates the data stream, so every branch mirrors the others
+  and per-device control is impossible. Diagnose by lighting the zone in colour
+  bands: in a real daisy-chain only one contiguous stretch shows the first colour.
+  Independent zones need the branches spread across the three physical headers.
+* Catppuccin reds render *pink* on diffused LEDs (`#f38ba8`, `#eba0ac`, `#d94f6e`
+  all did). The palette is tuned for text on a dark background. `#ff0000` -- zero
+  green and blue -- is the first that reads as red. (`#ff4000` is the Windows
+  profile's colour, not this one.)
+
+== Install optional apps
+[source, shell]
+----
+yay -S baobab eog evince gnome-calculator gnome-characters gnome-disk-utility gnome-font-viewer gnome-logs
+----
+
+TODO: things to try
+* Showmethekey : key logger ( https://github.com/AlynxZhou/showmethekey )
+
+=== Screenshots (niri, Noctalia, Flameshot)
+
+niri has its own screenshot UI and needs no helper: kbd:[Print] opens the region
+picker, kbd:[Ctrl + Print] grabs the screen, kbd:[Alt + Print] the focused
+window, and the file lands under `screenshot-path` in config.kdl
+(`~/Pictures/Screenshots/`). Noctalia exposes the same through
+`noctalia msg screenshot-region`.
+
+Flameshot is therefore optional now -- it is worth installing only for its
+annotation tools (arrows, blur, text), and neither machine has it at the moment.
+To bring it back:
+
+[source, shell]
+----
+yay -S flameshot grim     <.>
+mkdir -p ~/.config/flameshot
+nvim ~/.config/flameshot/flameshot.ini
+----
+<.> `grim` is what Flameshot grabs the pixels with on Wayland
+
+[source, ini]
+----
+[General]
+contrastOpacity=188
+disabledGrimWarning=true
+savePath=/home/jubi/Downloads
+useGrimAdapter=true
+----
+
+Then take kbd:[Print] away from niri and hand it to Flameshot, in
+`~/.config/niri/config.kdl`:
+
+[source, kdl]
+----
+binds {
+    Print { spawn "flameshot" "gui"; }
+}
+
+window-rule {
+    match app-id="flameshot"
+    open-floating true
+}
+----
+
+NOTE: the Hyprland equivalent (`hl.bind` + `hl.window_rule`, which also set
+`pin` and `fullscreenstate`) is in
+<<06.Desktop-environment-Hyprland.adoc#,06>>.
+
+
+=== Zathura (PDF / ePub / MOBI viewer)
+
+Keyboard-driven document viewer, Catppuccin-themed UI. The page itself stays
+light (paper); kbd:[i] recolors it to dark on demand.
+
+[source, shell]
+----
+yay -S zathura zathura-pdf-mupdf     <.>
+----
+<.> the mupdf plugin reads PDF, ePub, XPS, FictionBook, MOBI and images. Not
+covered: DjVu (`zathura-djvu`) and comic archives.
+
+Config is chezmoi-managed: `~/.config/zathura/zathurarc` (dark UI, `recolor`
+off by default and toggled with kbd:[i], images left alone when recoloring,
+clipboard, best-fit, Iosevka) and
+`~/.config/zathura/catppuccin-mocha`, which chezmoi fetches from
+https://github.com/catppuccin/zathura[catppuccin/zathura] as an external.
+
+Make it the default viewer (MANUAL: `~/.config/mimeapps.list` is also written
+by Chrome, so it stays out of chezmoi):
+
+[source, shell]
+----
+xdg-mime default org.pwmt.zathura.desktop application/pdf application/epub+zip application/x-mobipocket-ebook application/x-fictionbook application/oxps
+xdg-mime query default application/pdf      # org.pwmt.zathura.desktop
+----
+
+==== Keybindings
+
+Zathura is vim-like and has no in-app help; this is the reference.
+
+[cols="1,2"]
+|===
+|Key |Action
+
+|kbd:[j] / kbd:[k], arrows, mouse wheel |scroll down / up
+|kbd:[h] / kbd:[l] |scroll left / right
+|kbd:[J] / kbd:[K], kbd:[Space] / kbd:[Backspace] |next / previous page
+|kbd:[gg] / kbd:[G] |first / last page
+|kbd:[42G] |go to page 42
+|kbd:[:42] then kbd:[Enter] |go to page 42 (alternative)
+|kbd:[+] / kbd:[-] / kbd:[=] |zoom in / out / reset to 100%
+|kbd:[a] / kbd:[s] |zoom to best fit / fit width
+|kbd:[d] |toggle two-page view
+|kbd:[r] |rotate 90°
+|kbd:[R] |reload the file
+|kbd:[/] text, then kbd:[n] / kbd:[N] |search, next / previous match
+|kbd:[Tab] |toggle the index (table of contents); kbd:[j]/kbd:[k]/kbd:[Enter] inside it
+|kbd:[f] |show link numbers, type one to follow
+|kbd:[i] |recolor the page to dark / back to paper (our `recolor` mapping)
+|kbd:[F5] |presentation mode
+|kbd:[Ctrl + n] |toggle the status bar
+|kbd:[o] |open another file (path completion)
+|kbd:[q] |quit
+|===
+
+== Install fonts
+
+=== Install base ttf fonts
+
+[source, shell]
+----
+yay -S ttf-dejavu noto-fonts
+----
+
+=== Install Nerd fonts (for console and coding)
+
+Nerd fonts are well known monospace coding & terminal fonts (JetBrains Mono,
+FiraCode, Inconsolatas, Droid Mono, etc...) patched with extra glyphs.
+See https://github.com/ryanoasis/nerd-fonts[Nerd fonts Github].
+Installing these fonts is the last thing required to have a fully functional
+Tide Fish prompt.
+
+[source, shell]
+----
+yay -S ttf-iosevka-nerd ttf-iosevkaterm-nerd    <.>
+yay -S ttf-jetbrains-mono-nerd
+yay -S ttf-cascadia-code-nerd
+yay -S ttf-hack-nerd
+----
+<.> the two in use: `IosevkaTerm Nerd Font Mono` is Ghostty's font (see
+<<Terminal and browser>>) and `Iosevka NF` is VS Code's
+(<<07.Dev-environment.adoc#,Dev environment>>). The others are kept as
+alternatives.
+=== Install windows 11 fonts
+Due to copyright issue, you will have to build your own Windows 11 font
+package.
+
+==== Reference
+
+https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=ttf-ms-win11[AUR
+ttf-ms-win11 package PKGBUILD (provides a howto)]
+
+==== Retrieve the fonts from a Windows install on the same computer
+[source, shell]
+----
+yay -S ntfs-3g
+sudo mkdir /mnt/win11
+sudo ntfs-3g <your_windows_partition> /mnt/win11 <.>
+mkdir -p ~/Downloads/source_fonts_11
+cp /mnt/win11/Windows/Fonts/*.tt* ~/Downloads/source_fonts_11
+cp /mnt/win11/Windows/System32/Licenses/neutral/_Default/**/license.rtf ~/Downloads/source_fonts_11 <.>
+----
+. For me, /dev/nvme2n1p3 
+. the `**` may resolve to Core, or Professional
+
+==== Install
+
+IMPORTANT: I cannot legally provide the set of Windows 11 fonts.
+If you have a valid Windows 11 installation, you can retrieve the fonts in
+`c:\Windows\Fonts` (all *.ttf and *.ttc files).
+
+- Download the package containing the fonts (On my Google drive :
+  /Documents/\_IT/PCs/Apps/Linux/ttf-ms-win11-fonts.tar.bz2)
+
+[source, shell]
+----
+tar -xJvf source_fonts_11.tar.xz
+cd source_fonts
+curl -L 'https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=ttf-ms-win11' -o PKGBUILD
+makepkg #no -si
+sudo yay -U ttf-ms-win11-TAB-FOR-COMPLETION.pkg.tar.zst
+----
+
+WARNING: DO NOT do `makepkg -si` or it will install all the font packages
+(JP, TW, CN, etc...)
+
+NOTE: if there are any version mismatch : 1/ check the package page, usually
+someone posts the latest 2/ run `sha256sum <the_font_name>` to find the new
+checksum
+
+== Configure Starship.rs theme (for fish and zsh)
+
+NOTE: `starship` itself is installed back in <<05.Post-installation.adoc#,Post-installation>>,
+because the fish/zsh configs fetched there call `starship init` and would error
+on every shell start if it were missing. Only its *theme* is configured here,
+since the preset needs a Nerd Font (installed just above).
+
+Generate the config from the `catppuccin-powerline` preset:
+
+[source, shell]
+----
+starship preset catppuccin-powerline -o ~/.config/starship.toml
+----
+
+Edit `~/.config/starship.toml` to add a shell marker
+
+[source, toml]
+----
+[shell]
+disabled = false
+fish_indicator = '[󰈺](blue)' #Fish emoji
+zsh_indicator = '[󰬡󰬚](red)'
+----
+
+== Audio
+
+=== Install the stack
+[source, shell]
+----
+sudo pacman -S pipewire pipewire-pulse pipewire-alsa wireplumber \
+               alsa-firmware sof-firmware alsa-utils pavucontrol
+----
+
+NOTE: `pipewire-pulse` provides the PulseAudio compatibility layer. Without it
+browsers (Chrome, Firefox) and most desktop apps have *no sound at all*, while
+`wpctl status` still shows a healthy, unmuted sink — a confusing failure mode.
+`pipewire-alsa` does the same for native ALSA apps, which would otherwise grab
+the hardware directly and block everything else.
+
+NOTE: `sof-firmware` is required for modern Intel DSP audio (Meteor Lake and
+later). Without it the kernel loads the SOF modules but falls back to legacy
+HDA, and the internal digital microphone array and smart speaker amps typically
+do not work. Check with `cat /proc/asound/cards`: an SOF card is named like
+`sof-hda-dsp`, whereas the fallback shows plain `HDA Intel PCH`.
+
+=== Configure Pipewire
+
+WARNING: Do *not* copy the packaged `.conf` files out of `/usr/share/pipewire/`
+into `~/.config/pipewire/`. A full copy permanently shadows the packaged
+version, so upstream changes silently stop reaching you across upgrades — a
+classic source of "audio broke after an update". Use drop-in fragments instead;
+they are merged on top of the packaged defaults.
+
+This drop-in is deployed by `chezmoi apply`
+(`dot_config/pipewire/pipewire.conf.d/10-clock-rates.conf`, see the chezmoi
+section in <<05.Post-installation.adoc#,Post-installation>>). It nests the setting
+inside `context.properties`:
+
+[source, javascript]
+----
+# override for pipewire.conf
+context.properties = {
+    default.clock.allowed-rates = [ 44100 48000 ]
+}
+----
+
+=== Verify the stack is running
+The services are socket-activated and already enabled by Arch's
+`90-pipewire.preset`, so there is nothing to `systemctl enable` by hand.
+Enabling `pipewire-pulse.service` directly is redundant and can race the
+socket. Just confirm the expected state:
+
+[source, shell]
+----
+systemctl --user status pipewire-pulse.socket  # expect: active (listening)
+pactl info | grep "Server Name"                # expect: PulseAudio (on PipeWire x.y.z)
+----
+
+TIP: `pactl info` returning `Connection refused` means `pipewire-pulse` is
+missing or its socket is not up. That single check diagnoses most "no sound
+anywhere" cases immediately.
+
+=== Ensure Pipewire switches to the newly connected device
+*Reference*:
+https://wiki.archlinux.org/title/PipeWire#Sound_does_not_automatically_switch_when_connecting_a_new_device
+
+This drop-in is deployed by `chezmoi apply`
+(`dot_config/pipewire/pipewire-pulse.conf.d/switch-on-connect.conf`, see the
+chezmoi section in <<05.Post-installation.adoc#,Post-installation>>):
+
+[source, javascript]
+----
+# override for pipewire-pulse.conf file
+pulse.cmd = [
+    { cmd = "load-module" args = "module-always-sink" flags = [ ] }
+    { cmd = "load-module" args = "module-switch-on-connect" }
+]
+----
+
+=== Set output to a different HDMI monitor
+
+List the available cards
+
+[source, shell]
+----
+pactl list cards
+----
+
+Make note of the card number (eg: #48) for the card named like
+`alsa_card.pci-0000_0a_00.1`.
+It should contains various ports named `hdmi-output-n`, and those ports have
+a property `device.product.name` named after the monitor itself.
+This will give you the port.
+Make note of the profile listed in the `part of provile(s):
+output:hdmi-stereo-xxxxxx`
+
+Use tab completion to autocomplete :
+[source, shell]
+----
+pactl set-card-profile 48 output:hdmi-stereo-extra1
+----
+
+== Bluetooth
+Reference: https://wiki.archlinux.org/title/Bluetooth#Dual_boot_pairing
+
+=== Install the stack
+[source, shell]
+----
+yay -S bluez bluez-utils
+----
+
+[source, shell]
+----
+sudo systemctl enable bluetooth.service
+sudo systemctl start bluetooth.service
+----
+
+=== Pair a device
+Reference: https://wiki.archlinux.org/title/Bluetooth
+
+WARNING: You must pair the device first on linux, then on windows, then come
+back to Linux to edit the configuration with the Windows data.
+
+==== Pair first on Linux
+
+[source]
+----
+❯ bluetoothctl 
+Agent registered
+[bluetooth]# power on
+Default agent request successful
+[CHG] Device 78:2B:64:EB:A6:62 Modalias: bluetooth:v009Ep402Fd0207
+Changing power on succeeded
+[bluetooth]# scan on
+Discovery started
+[CHG] Controller BC:09:1B:0F:12:D8 Discovering: yes
+[NEW] Device 03:D2:F3:0C:A4:0E 03-D2-F3-0C-A4-0E
+[NEW] Device 05:66:F9:5E:66:B9 05-66-F9-5E-66-B9
+[NEW] Device 78:2B:64:EB:A6:62 LE-JubiBoseQCEarbuds
+[NEW] Device A8:51:AB:96:D6:D7 A8-51-AB-96-D6-D7
+[NEW] Device 74:AC:B9:16:7A:E2 UCK
+[NEW] Device 7C:34:A7:2C:30:DC 7C-34-A7-2C-30-DC
+[NEW] Device 59:41:3F:9A:27:7B 59-41-3F-9A-27-7B
+[CHG] Device 78:2B:64:EB:A6:62 Class: 0x00240418
+[CHG] Device 78:2B:64:EB:A6:62 Icon: audio-headphones
+[NEW] Device EC:A9:07:24:BD:94 EC-A9-07-24-BD-94
+[bluetooth]# pair 78:2B:64:EB:A6:62
+Attempting to pair with 78:2B:64:EB:A6:62
+[CHG] Device 78:2B:64:EB:A6:62 Connected: yes
+[CHG] Device 78:2B:64:EB:A6:62 Name: JubiBoseQCEarbuds
+[CHG] Device 78:2B:64:EB:A6:62 Alias: JubiBoseQCEarbuds
+[CHG] Device 78:2B:64:EB:A6:62 Bonded: yes
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 00001101-0000-1000-8000-00805f9b34fb
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 00000000-deca-fade-deca-deafdecacaff
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 00001101-0000-1000-8000-00805f9b34fb
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 00001108-0000-1000-8000-00805f9b34fb
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 0000110b-0000-1000-8000-00805f9b34fb
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 0000110c-0000-1000-8000-00805f9b34fb
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 0000110e-0000-1000-8000-00805f9b34fb
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 0000111e-0000-1000-8000-00805f9b34fb
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 00001200-0000-1000-8000-00805f9b34fb
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 0000eb03-d102-11e1-9b23-00025b00a5a5
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 85dbf2f9-73e3-43f5-a129-971b91c72f1e
+[CHG] Device 78:2B:64:EB:A6:62 UUIDs: 9b26d8c0-a8ed-440b-95b0-c4714a518bcc
+[CHG] Device 78:2B:64:EB:A6:62 ServicesResolved: yes
+[CHG] Device 78:2B:64:EB:A6:62 Paired: yes
+Pairing successful
+[CHG] Device 78:2B:64:EB:A6:62 ServicesResolved: no
+[CHG] Device 78:2B:64:EB:A6:62 Connected: no
+[CHG] Device 78:2B:64:EB:A6:62 Name: LE-JubiBoseQCEarbuds
+[CHG] Device 78:2B:64:EB:A6:62 Alias: LE-JubiBoseQCEarbuds
+[CHG] Device 78:2B:64:EB:A6:62 ManufacturerData Key: 0x1c03
+[CHG] Device 78:2B:64:EB:A6:62 ManufacturerData Value:
+  51 18 64 db 08 26 a2 09 c7 d0 4f                 Q.d..&....O     
+[NEW] Device CB:D1:6D:82:70:09 Salon - lustre
+[NEW] Device 3E:73:C7:05:51:8E 3E-73-C7-05-51-8E
+[bluetooth]# exit
+----
+
+==== Then Pair on Windows
+Do the pairing on Windows.
+Optional: You can use
+https://k210.org/linux/how_to_pair_a_low_energy_le_bluetooth_device_in_dual_boot_with_windows_linux/[this
+procedure] to extract data from Regedit.
+We will actually read the data directly from Linux.
+
+=== Edit the Linux config to match the windows config
+Reference: https://wiki.archlinux.org/title/Bluetooth#Extracting_on_Linux
+
+==== Extract the Windows BT keys from Linux
+
+[source, shell]
+----
+yay -S chntpw
+sudo -i <.>
+sudo ntfs-3g /dev/nvme0n1p3 /mnt/win11 <.>
+cd /mnt/win11/Windows/System32/config
+chntpw -e SYSTEM
+----
+<.> become root (needed to navigate /var/lib/bluetooth) <.> mount windows
+directory, to read the data directly from the Windows registry
+
+**Inside `chntpw`:**
+
+[source, shell]
+----
+cd ControlSet001\Services\BTHPORT\Parameters\Keys <.>
+ls <.> 
+cd 28a4xxxxxxxx <.>
+ls <.>
+----
+<.> could also be `cd CurrentControlSet\Services\BTHPORT\Parameters\Keys`
+<.> should list the MAC address of your BT adapter <.> the adapter mac
+address <.> should list the MAC addresses of the BT devices paired to this
+adapter under windows.
+
+**Locate the right device**
+
+IMPORTANT: Read
+https://wiki.archlinux.org/title/Bluetooth#Extracting_on_Linux to understand
+how to navigate BT5.1 devices vs older devices.
+
+For my BT5.1 device, I use the subkey :
+[source, shell]
+----
+Node has 1 subkeys and 2 values
+  key name
+  <d07xxxxxxx02> <.>
+  size     type              value name             [value if type DWORD]
+    16  3 REG_BINARY         <049xxxxxxxxx>
+    16  3 REG_BINARY         <CentralIRK>
+----
+<.> Use the keyname.
+
+IMPORTANT: for my device, this value is incremented everytime a pairing
+happens.
+Note this value as you will need it below to rename the Linux config folder.
+
+[source, shell]
+----
+cd d07xxxxxxxxx
+----
+
+IMPORTANT: If you have BT5.1 device, read
+https://wiki.archlinux.org/title/Bluetooth#Preparing_Bluetooth_5.1_Keys to
+understand exactly how to process the values you will read.
+
+**For my Logitech Anywhere 3S (BT5.5.1):**
+
+[source, shell]
+----
+hex IRK
+----
+
+Copy the value after `:00000` and before `.!\0` (so just the pair of
+letters) to a text file, and strip the white spaces :
+
+[source, shell]
+----
+Value <IRK> of type REG_BINARY (3), data length 16 [0x10]
+:00000  CF 21 5C 4F C9 95 C1 7E C3 1D 20 14 57 30 DB 4E .!\O...~.. .W0.N
+----
+In the example above, the IRK should become
+`CF215C4FC995C17EC31D20145730DB4E`.
+
+Repeat this process for `LTK`
+[source, shell]
+----
+hex LTK
+----
+
+[source, shell]
+----
+Value <LTK> of type REG_BINARY (3), data length 16 [0x10]
+:00000  26 0C 47 08 2D 63 00 CD C8 FE 63 DE C9 B5 A4 CD &.G.-c....c.....
+----
+In the example above, the LTK should become
+`260C47082D6300CDC8FE63DEC9B5A4CD`.
+
+Exit `chntpw` with kbd:[CTRL+C].
+
+==== Modify Linux configuration to match Windows
+Still as root:
+
+[source, shell]
+----
+cd /var/lib/bluetooth/28\:A4\:xx\:xx\:xx\:xx/ <.>
+ls <.>
+----
+<.> This is the MAC address of your BT controler.
+<.> This will list all the BT devices already paired with Linux.
+You should find one with the same, or very similar MAC address as the device
+you paired on windows
+
+[source, shell]
+----
+D0:xx:xx:xx:xx:01  attributes  cache  settings <.>
+----
+<.> In this case the MAC address is almmost the same, but it ends up with
+`01` instead of `02` under Windows
+
+**Rename the folder to match Windows MAC address**
+[source, shell]
+----
+mv D0\:xx\:xx\:xx\:xx\:01/ D0\:xx\:xx\:xx\:xx\:02/ <.>
+cd D0\:xx\:xx\:xx\:xx\:02/
+ls <.>
+nvim info
+----
+<.> This address must be the same as retrieved from Windows.
+<.> You should see 2 files, `attributes` and `info`
+
+Edit the info as follows :
+
+[source, ini]
+----
+...
+[IdentityResolvingKey]
+Key=<use the IRK with no space as found above, in my case, CF215C4FC995C17EC31D20145730DB4E>
+
+[PeripheralLongTermKey]
+Key=<use the LTK with no space as found above, in my case, 260C47082D6300CDC8FE63DEC9B5A4CD>
+Authenticated=2
+EncSize=16
+EDiv=0
+Rand=0
+
+[SlaveLongTermKey]
+Key=<also use the LTK with no space as found above, in my case, 260C47082D6300CDC8FE63DEC9B5A4CD>
+Authenticated=2
+EncSize=16
+EDiv=0
+Rand=0
+
+...
+----
+
+**Reboot the bluetooth service**
+[source, shell]
+----
+systemctl restart bluetooth.service
+su <your user>
+----
+A few seconds after restarting, your device should work.
+
+
+== Finishing touches
+
+=== Getting rid of missing firmwares messages during `mkinitcpio`
+
+*Reference* :
+https://wiki.archlinux.org/title/Mkinitcpio#Possibly_missing_firmware_for_module_XXXXBluetooth:
+hci0: Malformed MSFT vendor event: 0x02
+
+During `mkinitcpio`, the following messages appear on my workstation.
+They can be removed by installing the relevant firmware :
+
+[source, shell]
+----
+WARNING: Possibly missing firmware for module: 'xhci_pci'
+WARNING: Possibly missing firmware for module: 'ast'
+WARNING: Possibly missing firmware for module: 'aic94xx'
+WARNING: Possibly missing firmware for module: 'qla1280'
+WARNING: Possibly missing firmware for module: 'wd719x'
+WARNING: Possibly missing firmware for module: 'qed'
+WARNING: Possibly missing firmware for module: 'qla2xxx'
+WARNING: Possibly missing firmware for module: 'bfa'
+----
+
+Install the meta-package `mkinitcpio-firmware` :
+[source, shell]
+----
+yay -S mkinitcpio-firmware
+----
+
+== Known problems
+
+=== Bluetooth: hci0: Malformed MSFT vendor event: 0x02
+Status : no solution, but not blocking anything
+https://bbs.archlinux.org/viewtopic.php?id=276815&p=2
+
+=== Boot time error message "i2c i2c-0: Failed to register i2c client ITE8853:00 at 0x4e"
+Status : no solution, but not blocking anything
+
+== GNOME apps
+
+=== Install GNOME and graphical apps packages
+
+Reference: https://wiki.archlinux.org/index.php/List_of_applications
+
+.Table List of GNOME apps I use
+[cols="1,1,1,1"]
+|===
+|Category
+|Application
+|Package name
+|Usage
+
+.9+|Utilities
+|Disk Usage Analyzer
+|baobab
+|Produces a nice graphical view of directory size
+
+|GNOME Calculator
+|gnome-characters
+|A character map viewer
+
+|GNOME Character map
+|gnome-calculator
+|A scientific calculator
+
+|GNOME Disk Utility
+|gnome-disk-utility
+|Utility to view, partition disks
+
+|GNOME Font viewer
+|gnome-font-viewer
+|Visualize fonts installed on the computer
+
+|GNOME Logs
+|gnome-logs
+|`systemd` logs viewer
+
+|dconf-editor
+|dconf-editor
+|Visual editor of GNOME dconf
+
+|GNOME Tweaks
+|gnome-tweaks
+|Advanced GNOME settings UI
+
+.4+|File viewers
+|Eye of GNOME
+|eog
+|GNOME image viewer
+
+|Evince
+|evince
+|GNOME PDF viewer
+
+|Zathura
+|zathura zathura-pdf-mupdf
+|keyboard-driven PDF/ePub/MOBI viewer, dark mode (see <<Zathura (PDF / ePub / MOBI viewer)>>)
+
+|GNOME Archive Manager
+|file-roller
+|GNOME Archive manager, supporting all main formats
+
+.2+|Content authoring
+|GNOME Screenshot
+|gnome-screenshot
+|GNOME Screenshot / screencast app
+
+|Flameshot
+|flameshot
+|Powerful screenshot app with the ability to edit screenshots
+
+|===
 
 == Migrating from Hyprland
 
@@ -299,3 +1688,5 @@ yay -Rns hyprland xdg-desktop-portal-hyprland hyprcursor
 * Named workspaces show as numbers in the bar: `display = "name"` in the
   Noctalia workspaces widget, and the names in config.kdl must be unique
   (duplicate names are a config error).
+* GTK apps crash on start over missing icons: check `$XDG_DATA_DIRS` contains at
+  least `/usr/local/share:/usr/share:`.

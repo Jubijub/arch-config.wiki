@@ -428,7 +428,7 @@ Without that distinction the touch notification used to look like a second PIN
 prompt. `ssh-add` is still off limits (see the NOTE above).
 
 NOTE: gnome-keyring is installed for application secrets (see
-<<06.Desktop-environment-Hyprland.adoc#,06, "Secrets: GNOME keyring">>). Its
+<<06b.Desktop-environment-Niri.adoc#,06b, "Secrets: GNOME keyring">>). Its
 ssh-agent component (`gcr-ssh-agent.socket`) is *masked* so that it can never
 export `SSH_AUTH_SOCK`; keep it that way.
 
