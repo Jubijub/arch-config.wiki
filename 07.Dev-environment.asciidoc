@@ -364,7 +364,7 @@ NOTE: on MacOS the same settings live in
 `~/Library/Application Support/Code/User/settings.json` instead. The repo carries
 both paths and deploys only the one matching the OS; both render the same shared
 template, so there is a single place to edit. See
-<<12-MacOS.adoc#,MacOS installation>>.
+link:12-MacOS[MacOS installation].
 
 NOTE: The editor font is `Iosevka NF` (package `ttf-iosevka-nerd`). Ghostty uses the
 *Term* cut instead (`IosevkaTerm Nerd Font Mono`, package `ttf-iosevkaterm-nerd`) --

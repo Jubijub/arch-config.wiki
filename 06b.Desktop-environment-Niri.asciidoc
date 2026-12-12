@@ -18,7 +18,7 @@ This is the whole desktop chapter: the compositor and the shell first, then
 everything that sits on top of them and never depended on the compositor --
 terminal, browser, file manager, Google Drive, keyring, aRGB lighting,
 screenshot and document tools, fonts, audio, Bluetooth and the GNOME apps.
-<<06.Desktop-environment-Hyprland.adoc#,06>> keeps only what is Hyprland's own
+link:06.Desktop-environment-Hyprland[06] keeps only what is Hyprland's own
 (its install, its config, its failure modes) and is reference material now.
 
 This applies to both machines; every machine-specific value comes from the
@@ -315,7 +315,7 @@ greeter an *empty* environment -- so `XKB_DEFAULT_*` env vars (and any
 its own `greeter.toml` instead (precedence #1), so set the layout there.
 
 `/var/lib/noctalia-greeter/greeter.toml` is deployed by `chezmoi apply` (see the
-chezmoi bootstrap section in <<05.Post-installation.adoc#,Post-installation>>); it
+chezmoi bootstrap section in link:05.Post-installation[Post-installation]); it
 carries the `[keyboard]` layout (`us` / `altgr-intl`), a Catppuccin Mocha
 `[appearance.palette]` and an `[appearance.wallpaper]` pointing into
 `/usr/share/backgrounds/` (the greeter runs as the `greeter` user and cannot read
@@ -473,7 +473,7 @@ like regular text. We ship a corrected copy in the arch-config repo (the
 official theme with the bright colors from the table below restored). It lives in
 the user theme directory, where a file shadows the built-in of the same name, and
 is deployed by `chezmoi apply` (see the chezmoi section in
-<<05.Post-installation.adoc#,Post-installation>>) as
+link:05.Post-installation[Post-installation]) as
 `~/.config/ghostty/themes/catppuccin-mocha`.
 
 `theme = catppuccin-mocha` in the config (also chezmoi-deployed) then picks up
@@ -710,7 +710,7 @@ does not follow `passwd`.
 
 === Keep the SSH agent component off (FIDO2)
 
-WARNING: The whole SSH/FIDO2 setup in <<08.SSH-FIDO2.adoc#,08>> relies on the
+WARNING: The whole SSH/FIDO2 setup in link:08.SSH-FIDO2[08] relies on the
 ssh agent staying *empty* and `SSH_AUTH_SOCK` staying *unset*. gnome-keyring's
 ssh-agent lives in a separate unit since version 46 (`gcr-ssh-agent`, from the
 `gcr-4` package); it must never run. It is *masked* by chezmoi:
@@ -1038,7 +1038,7 @@ window-rule {
 
 NOTE: the Hyprland equivalent (`hl.bind` + `hl.window_rule`, which also set
 `pin` and `fullscreenstate`) is in
-<<06.Desktop-environment-Hyprland.adoc#,06>>.
+link:06.Desktop-environment-Hyprland[06].
 
 
 === Zathura (PDF / ePub / MOBI viewer)
@@ -1123,7 +1123,7 @@ yay -S ttf-hack-nerd
 ----
 <.> the two in use: `IosevkaTerm Nerd Font Mono` is Ghostty's font (see
 <<Terminal and browser>>) and `Iosevka NF` is VS Code's
-(<<07.Dev-environment.adoc#,Dev environment>>). The others are kept as
+(link:07.Dev-environment[Dev environment]). The others are kept as
 alternatives.
 === Install windows 11 fonts
 Due to copyright issue, you will have to build your own Windows 11 font
@@ -1174,7 +1174,7 @@ checksum
 
 == Configure Starship.rs theme (for fish and zsh)
 
-NOTE: `starship` itself is installed back in <<05.Post-installation.adoc#,Post-installation>>,
+NOTE: `starship` itself is installed back in link:05.Post-installation[Post-installation],
 because the fish/zsh configs fetched there call `starship init` and would error
 on every shell start if it were missing. Only its *theme* is configured here,
 since the preset needs a Nerd Font (installed just above).
@@ -1227,7 +1227,7 @@ they are merged on top of the packaged defaults.
 
 This drop-in is deployed by `chezmoi apply`
 (`dot_config/pipewire/pipewire.conf.d/10-clock-rates.conf`, see the chezmoi
-section in <<05.Post-installation.adoc#,Post-installation>>). It nests the setting
+section in link:05.Post-installation[Post-installation]). It nests the setting
 inside `context.properties`:
 
 [source, javascript]
@@ -1260,7 +1260,7 @@ https://wiki.archlinux.org/title/PipeWire#Sound_does_not_automatically_switch_wh
 
 This drop-in is deployed by `chezmoi apply`
 (`dot_config/pipewire/pipewire-pulse.conf.d/switch-on-connect.conf`, see the
-chezmoi section in <<05.Post-installation.adoc#,Post-installation>>):
+chezmoi section in link:05.Post-installation[Post-installation]):
 
 [source, javascript]
 ----

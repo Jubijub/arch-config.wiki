@@ -78,8 +78,8 @@ style = "red"
 == OpenRGB (aRGB lighting)
 
 Replaces Armoury Crate / SignalRGB, using the same settings worked out on Linux --
-see the OpenRGB section in <<06b.Desktop-environment-Niri.adoc#,Desktop
-environment: niri>>.
+see the OpenRGB section in link:06b.Desktop-environment-Niri[Desktop
+environment: niri].
 
 === The LED strips configuration (identical on both OSes)
 

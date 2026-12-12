@@ -9,15 +9,15 @@
 Julien Chappuis <jubijub@gmail.com>
 
 
-This section contains my MacOS configuration, for the MacBook "Neo" (Apple
-Silicon). It is a light coding machine -- tutorials, small Python and Rust
-projects -- so it gets the shell / terminal / editor layer of my Arch setup and
-none of the desktop, GPU or system-level parts.
+This section contains my MacOS configuration, for the MacBook "Neo" and the Mac
+mini (both Apple Silicon). They are light coding machines -- tutorials, small
+Python and Rust projects -- so they get the shell / terminal / editor layer of my
+Arch setup and none of the desktop, GPU or system-level parts.
 
 The guiding principle is the same as on Arch: *everything that can be
 chezmoi-managed is*. This page is only the manual remainder -- the handful of
 steps that must happen before chezmoi exists, plus the few things chezmoi
-cannot do (GUI settings, plugin managers that want a first run).
+cannot do (a couple of GUI settings, and first runs that fetch plugins).
 
 NOTE: this page assumes Apple Silicon, where Homebrew lives in `/opt/homebrew`.
 On an Intel Mac replace `/opt/homebrew` with `/usr/local` throughout.
@@ -29,7 +29,7 @@ The bootstrap order matters, because each step depends on the previous one:
 . *Xcode Command Line Tools* -- Homebrew and several build steps need them
 . *Homebrew* -- the package manager
 . *Fish* -- installed with brew, then made the login shell
-. *FIDO2 key + git* -- see <<08.SSH-FIDO2.adoc#,SSH FIDO2>>; needed *before*
+. *FIDO2 key + git* -- see link:08.SSH-FIDO2[SSH FIDO2]; needed *before*
   chezmoi, so the repo's SSH remote works for pushing
 . *chezmoi* -- clones the config repo and deploys everything else, including
   installing the Homebrew package set from the `Brewfile`
@@ -102,7 +102,7 @@ spend time configuring fish here -- anything written by hand will be overwritten
 
 == FIDO2 key and git
 
-Follow <<08.SSH-FIDO2.adoc#,SSH FIDO2>>, which has MacOS-specific subsections for
+Follow link:08.SSH-FIDO2[SSH FIDO2], which has MacOS-specific subsections for
 every step (package install, the launchd agent that swaps the key, and the git
 configuration).
 
@@ -149,7 +149,7 @@ chezmoi apply  <5>
 ----
 <1> also listed in the `Brewfile`, so it keeps itself updated afterwards
 <2> SSH clone, so pushing works; use the HTTPS URL if the key is not set up yet
-<3> prompts once for the machine role -- answer `macbook`.
+<3> prompts once for the machine role -- answer `macbook` or `macmini`.
     Writes `~/.config/chezmoi/chezmoi.toml`
 <4> always preview what would change before applying
 <5> deploys `~/`, and runs the Brewfile and VSCode extension scripts
@@ -163,7 +163,8 @@ is not hardcoded anywhere.
 The role answered at `init` time indexes a table in
 `dotfiles/.chezmoidata.yaml`, and the templates branch on the capability flags in
 that table (`os`, `arch`, `systemfiles`, `desktop`, `sysmon`, `rgb`) rather than
-on the role name. For `macbook` everything Linux-specific is off, so niri,
+on the role name. For `macbook` and `macmini` (identical today) everything
+Linux-specific is off, so niri,
 Noctalia, pipewire, flameshot, the GTK bookmarks and the OpenRGB files are never
 deployed, and the `/etc` install script renders as a no-op.
 
@@ -184,7 +185,8 @@ correct it.
 
 |`fish`
 |`config.fish`, including the Homebrew `shellenv` block the FIDO2 page had you
- add by hand
+ add by hand, and the Fisher plugins listed in `fish_plugins` (Fisher itself,
+ catppuccin/fish, PatrickF1/fzf.fish, aohorodnyk/fish-autovenv)
 
 |`ghostty`
 |config + Catppuccin Mocha theme
@@ -202,43 +204,33 @@ correct it.
 
 |`bat`, `btop`, `starship`, `zsh`
 |the same configs as the Arch machines
+
+|Keyboard layout
+|https://github.com/carjorvaz/macos-us-altgr-intl[us-altgr-intl] -- the MacOS
+ counterpart of the Arch `us` / `altgr-intl` layout -- installed in
+ `/Library/Keyboard Layouts/` and made the default, at the login window too.
+ kbd:[ABC] and kbd:[Swiss German] stay enabled as fallbacks
+
+|Input-source shortcuts
+|kbd:[CTRL + SPACE] and kbd:[CTRL + OPTION + SPACE] are disabled: the first is the
+ tmux prefix, and MacOS would otherwise swallow it. The Input menu in the menu
+ bar still switches layout
 |===
 
 Casks may prompt for your account password -- that is macOS gatekeeping the
-write to `/Applications`, not chezmoi.
+write to `/Applications`, not chezmoi. The keyboard layout step asks for it too,
+once, to write to `/Library`.
+
+IMPORTANT: on a *fresh* machine the new keyboard layout is not visible to MacOS
+until the next logout or reboot. The first `chezmoi apply` says so and stops
+there -- reboot and run `chezmoi apply` again to finish.
 
 == Manual steps chezmoi cannot do
 
-=== Fish plugins (Fisher)
+=== Fish theme
 
-chezmoi deploys `~/.config/fish/fish_plugins` (the plugin *list*), but not the
-plugins themselves -- they are code fetched from GitHub, not config. Until Fisher
-has run, every new shell errors:
-
-[source]
-----
-fish: Unknown command: fzf_configure_bindings
-~/.config/fish/config.fish (line 46):
-    fzf_configure_bindings --directory=\ct
-----
-
-Install Fisher, which then reads the deployed `fish_plugins` and installs all of
-it in one go:
-
-[source,fish]
-----
-curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source <1>
-fisher install jorgebucaran/fisher <2>
-----
-<1> must be run from *inside* fish
-<2> bootstraps Fisher, then installs everything listed in `fish_plugins`
-    (catppuccin/fish, PatrickF1/fzf.fish, aohorodnyk/fish-autovenv)
-
-NOTE: <<05.Post-installation.adoc#,Post-installation>> still gives the old
-`https://git.io/fisher` URL. GitHub retired the `git.io` shortener in 2022, so
-use the `raw.githubusercontent.com` URL above.
-
-Then activate the fish theme, *from an interactive fish session* (answer `y`):
+`chezmoi apply` installs the Fisher plugins, catppuccin/fish included, but the
+theme still has to be activated *from an interactive fish session* (answer `y`):
 
 [source,fish]
 ----
@@ -267,7 +259,7 @@ is a command sent to a running tmux server, and there is none yet. It is only
 useful to reload the config after editing it. Starting `tmux` normally reads
 `~/.config/tmux/tmux.conf` by itself.
 
-See <<09-tmux-Neovim.adoc#,tmux + Neovim>> for the keybindings.
+See link:09-tmux-Neovim[tmux + Neovim] for the keybindings.
 
 === Neovim first launch
 
@@ -295,7 +287,7 @@ uv tool install ty <1>
 === VSCode
 
 Settings and extensions are both handled by `chezmoi apply` -- see
-<<07.Dev-environment.adoc#,Dev environment>> for the extension table.
+link:07.Dev-environment[Dev environment] for the extension table.
 
 NOTE: the `Wayland` subsection of that page does not apply here.
 
@@ -310,85 +302,10 @@ These are GUI-only and have to be clicked:
   *System Settings > Privacy & Security > Input Monitoring*. Recent MacOS
   versions gate raw HID access from CLI tools, and without it `ykman` and
   `ssh-keygen -t ed25519-sk` fail with a permission error.
-  (Also noted in <<08.SSH-FIDO2.adoc#,SSH FIDO2>>.)
+  (Also noted in link:08.SSH-FIDO2[SSH FIDO2].)
 . *Key repeat* -- *System Settings > Keyboard*, set _Key repeat rate_ to the
   fastest and _Delay until repeat_ to the shortest. The defaults are painful in
   a modal editor.
-. *Free up kbd:[CTRL + SPACE]* -- MacOS binds it to _Select the previous input
-  source_, which steals the tmux prefix. See below.
-
-The keyboard layout itself is *not* in that list: it is deployed by
-`chezmoi apply`, see <<_keyboard_layout,Keyboard layout>> below.
-
-=== Keyboard layout
-
-The Arch machines use the `us` layout with the `altgr-intl` variant (accented
-characters on kbd:[ALTGR], no dead keys). MacOS has no equivalent built in, so
-the https://github.com/carjorvaz/macos-us-altgr-intl[us-altgr-intl] layout fills
-the gap. This is handled by `chezmoi apply` and needs no clicking:
-
-. a chezmoi *external* downloads `us-altgr-intl.keylayout` into
-  `~/.local/share/keyboard-layouts/`;
-. `run_after_darwin-keyboard-layout.sh` copies it into
-  `/Library/Keyboard Layouts/` with `sudo`;
-. a small Swift helper enables the layouts and selects the first one;
-. the resulting input-source list is copied into the system preference domain so
-  the *login window* gets it too.
-
-The enabled layouts, in order, are kbd:[us-altgr-intl] (default), kbd:[ABC], and
-kbd:[Swiss German] -- the last being what is physically printed on the MacBook's
-QWERTZ keyboard.
-
-IMPORTANT: `/Library/Keyboard Layouts/` -- *not* `~/Library/Keyboard Layouts/`.
-A layout installed under the home directory exists only for the logged-in user
-and is unavailable at the login window, which is exactly where you need it to
-type your password.
-
-NOTE: on a *fresh* machine the layout is not visible to the input-source
-machinery until the next logout or reboot. The script detects this, says so, and
-exits cleanly -- reboot and run `chezmoi apply` again to finish.
-
-TIP: the numeric `KeyboardLayout ID` that appears in the preference domain
-(`-11214` for this layout) is an attribute of the `.keylayout` file itself, not
-something MacOS assigns, so it is the same on every machine. The script still
-derives everything through the Text Input Sources API rather than hardcoding
-ids, because Apple's own layouts have opaque ids that cannot be looked up.
-
-==== Freeing kbd:[CTRL + SPACE] for tmux
-
-The tmux prefix is kbd:[CTRL + SPACE] on all my machines, but MacOS claims it by
-default for switching keyboard layout (see <<_keyboard_layout,Keyboard layout>>
-above for the three that are installed). Untick both entries under
-*System Settings > Keyboard > Keyboard Shortcuts > Input Sources*, or from the
-CLI:
-
-[source,shell]
-----
-defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 60 \ <1>
-  '<dict><key>enabled</key><false/><key>value</key><dict><key>type</key>\
-   <string>standard</string><key>parameters</key><array><integer>32</integer>\
-   <integer>49</integer><integer>262144</integer></array></dict></dict>'
-defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 61 \ <2>
-  '<dict><key>enabled</key><false/><key>value</key><dict><key>type</key>\
-   <string>standard</string><key>parameters</key><array><integer>32</integer>\
-   <integer>49</integer><integer>786432</integer></array></dict></dict>'
-/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u <3>
-----
-<1> hotkey `60` = _select the previous input source_, kbd:[CTRL + SPACE]
-<2> hotkey `61` = _select next source in Input menu_, kbd:[CTRL + OPTION + SPACE].
-    Disabled too, since I don't use the shortcut at all -- the menu bar Input menu
-    still switches layout.
-<3> applies the change without logging out
-
-NOTE: the magic numbers are the key: `32` is the ASCII code for space, `49` its
-keycode, and the third is the modifier mask -- `262144` is Control,
-`786432` is Control+Option.
-
-TIP: if you only wanted to free the tmux prefix and keep a switching shortcut,
-disabling `60` alone is enough -- kbd:[CTRL + OPTION + SPACE] would still cycle.
-(This used to be justified by _next_ and _previous_ being equivalent with exactly
-two layouts installed; that no longer holds now that there are three, but
-disabling only `60` still frees the prefix.)
 
 == References
 

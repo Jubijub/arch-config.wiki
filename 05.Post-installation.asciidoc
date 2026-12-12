@@ -126,7 +126,7 @@ chezmoi apply  <5>
 <5> deploys ~/ and runs the system-files install script (prompts for sudo)
 
 TIP: to push your own changes back, set up the FIDO2 SSH key from
-<<08.SSH-FIDO2.adoc#,SSH FIDO2>> first -- chezmoi uses the repo's normal git remote,
+link:08.SSH-FIDO2[SSH FIDO2] first -- chezmoi uses the repo's normal git remote,
 so that key is picked up automatically.
 
 
@@ -548,7 +548,7 @@ yay -S bat eza fd fzf ripgrep btop starship vivid jq
 * `starship` is the prompt, used by both fish and zsh.
 * `vivid` generates a themed `LS_COLORS`.
 * `jq` is a JSON processor; chezmoi's `run_after_claude-settings-env` script
-  needs it (see <<08.SSH-FIDO2.adoc#,SSH / FIDO2>>).
+  needs it (see link:08.SSH-FIDO2[SSH / FIDO2]).
 
 === Catppuccin Mocha theming
 
@@ -601,30 +601,29 @@ Font is available.
 I use Fish as my main shell for its amazing completions and built in
 features (suggestions, etc...).
 
-=== Install the Fisher plugin manager
+=== Plugins (Fisher)
 
-[source, shell]
-----
-fish <.>
-curl -sL https://git.io/fisher | source && fisher install jorgebucaran/fisher
-----
-<.> you have to be under fish for fisher to work
+`chezmoi apply` installs https://github.com/jorgebucaran/fisher[Fisher] and every
+plugin listed in `~/.config/fish/fish_plugins`, and re-runs whenever that list
+changes:
 
-=== Install the plugins
-
-[source, shell]
-----
-fisher install catppuccin/fish <.>
-fisher install PatrickF1/fzf.fish <.>
-fisher install SpaceShaman/autopy.fish <.>
-----
-<.> Catppuccin theme for fish itself.
-    Activate it with `fish_config theme save "Catppuccin Mocha"`.
-<.> fzf integration.
-    Its bindings are mnemonic (Ctrl+R history, Ctrl+Alt+L git log, ...) and
-    my config rebinds directory search to Ctrl+T.
+* *catppuccin/fish* -- Catppuccin theme for fish itself.
+* *PatrickF1/fzf.fish* -- fzf integration.
+  Its bindings are mnemonic (Ctrl+R history, Ctrl+Alt+L git log, ...) and
+  my config rebinds directory search to Ctrl+T.
 // @claude found an issue here, how to make the search show hidden directory / files ?
-<.> automatic activation of Python virtualenvs.
+* *aohorodnyk/fish-autovenv* -- automatic activation of Python virtualenvs.
+
+The theme still has to be activated by hand, *from an interactive fish session*
+(answer `y`):
+
+[source, fish]
+----
+fish_config theme save catppuccin-mocha <.>
+----
+<.> the theme name is the filename in `~/.config/fish/themes/`, not
+    `"Catppuccin Mocha"`. It cannot be scripted: fish 4 only initialises
+    `$fish_terminal_color_theme` in an interactive session.
 
 === Fetch my configuration
 

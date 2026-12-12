@@ -62,7 +62,7 @@ IMPORTANT: `~/.config/fish/config.fish` is chezmoi-managed, and `chezmoi apply`
 *overwrites* this hand-edit. That is fine -- the tracked `config.fish.tmpl`
 contains the very same Homebrew block on MacOS, so the setting survives. Just do
 not be surprised to see the file change, and do not add anything else here that
-you want to keep. See <<12-MacOS.adoc#,MacOS installation>>.
+you want to keep. See link:12-MacOS[MacOS installation].
 
 NOTE: on an Intel Mac, replace `/opt/homebrew` with `/usr/local` everywhere in this page.
 
@@ -428,7 +428,7 @@ Without that distinction the touch notification used to look like a second PIN
 prompt. `ssh-add` is still off limits (see the NOTE above).
 
 NOTE: gnome-keyring is installed for application secrets (see
-<<06b.Desktop-environment-Niri.adoc#,06b, "Secrets: GNOME keyring">>). Its
+link:06b.Desktop-environment-Niri[06b, "Secrets: GNOME keyring"]). Its
 ssh-agent component (`gcr-ssh-agent.socket`) is *masked* so that it can never
 export `SSH_AUTH_SOCK`; keep it that way.
 

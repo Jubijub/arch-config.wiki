@@ -16,7 +16,7 @@ IMPORTANT: Everything that did not depend on the compositor -- Noctalia, the
 terminal, Chrome, Nautilus, Google Drive, the GNOME keyring, GTK dark mode,
 aRGB lighting, screenshots, Zathura, fonts, Starship, audio, Bluetooth and the
 GNOME apps -- now lives in
-<<06b.Desktop-environment-Niri.adoc#,06b, Desktop environment: niri>>, which is
+link:06b.Desktop-environment-Niri[06b, Desktop environment: niri], which is
 the page to follow when setting a machine up.
 
 == Barebone Hyprland installation(Workstation)
@@ -67,7 +67,7 @@ Edit `~/.config/hypr/hyprland.lua`.
 ==== Keyboard layout
 
 The vconsole/XKB half of this (`localectl`) is unchanged and lives in
-<<06b.Desktop-environment-Niri.adoc#,06b>>. Hyprland took its own keymap from
+link:06b.Desktop-environment-Niri[06b]. Hyprland took its own keymap from
 `hyprland.lua`:
 
 [source, lua]
@@ -107,7 +107,7 @@ The rule creates stable, colon-free `/dev/dri/intel-igpu` and
 
 This rule (`dotfiles/system/etc/udev/rules.d/90-hypr-gpu.rules`, Legion-only) is
 deployed by `chezmoi apply` via the system-files run-script -- see the chezmoi
-section in <<05.Post-installation.adoc#,Post-installation>>. That script also runs
+section in link:05.Post-installation[Post-installation]. That script also runs
 `sudo udevadm control --reload && sudo udevadm trigger` after installing the rule,
 so it takes effect immediately -- no manual udev reload needed. After applying,
 confirm the symlink:
@@ -220,7 +220,7 @@ reload to test properly.
 == Flameshot bind and window rule
 
 Kept because the syntax is Hyprland's. Flameshot itself, its `flameshot.ini`
-and the niri bind are in <<06b.Desktop-environment-Niri.adoc#,06b>>; under niri
+and the niri bind are in link:06b.Desktop-environment-Niri[06b]; under niri
 kbd:[Print] opens niri's own screenshot UI instead.
 
 `SUPER+S` was already bound to the special workspace, so Flameshot went on the
