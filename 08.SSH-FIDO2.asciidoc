@@ -156,18 +156,24 @@ will say `is not a public key file`). The same applies to
 == Configure the computer to use the key
 
 === Add the key to `~/.ssh/allowed_signers`
-[source, bash]
+[source, shell]
 ----
-cat ~/.ssh/id_ed25519_sk-XXX.pub <.>
-nvim ~/.ssh/allowed_signers
+printf 'jubijub@gmail.com %s %s\n' "$(cut -d' ' -f1,2 ~/.ssh/id_ed25519_sk-XXX.pub)" 'USB-C XXX' >> ~/.ssh/allowed_signers <.>
 ----
-<.> copy the public key
+<.> works as is in fish (3.4+) and bash/zsh. `cut -f1,2` keeps the key type
+    and the base64 key and drops the `.pub` comment; the last argument is the
+    comment written instead: `USB-<A or C> <last 3 digits>`, plus `no-touch`
+    for a Claude key (eg `'USB-C 799 no-touch'`). It appends: run it once
+    per key.
 
 The format is
 [source, bash]
 ----
-<email> <the public key>
+<email> <key type> <base64 key> <comment>
 ----
+
+The comment is ignored by `ssh-keygen -Y verify`, it is only there to tell
+which line belongs to which Yubikey.
 
 At the end, this file should contain one entry per Yubikey in your
 possession.
@@ -482,6 +488,15 @@ closes by itself once the key is touched, then
 / `git push` and for commit signing.
 
 == GitHub
+
+Copy the public key to the clipboard first:
+
+[source, shell]
+----
+pbcopy < ~/.ssh/id_ed25519_sk-XXX.pub <.>
+----
+<.> MacOS. On Linux (Wayland) use `wl-copy < ~/.ssh/id_ed25519_sk-XXX.pub`
+    (package `wl-clipboard`).
 
 * Login to https://www.github.com[Github]
 * Click on top right profile icon > Settings
