@@ -70,6 +70,22 @@ NOTE: on an Intel Mac, replace `/opt/homebrew` with `/usr/local` everywhere in t
 
 Recent macOS versions gate raw HID access from CLI tools. If `ykman fido ...` or `ssh-keygen -t ed25519-sk` fail with a permission / HID error, add your terminal application in *System Settings > Privacy & Security > Input Monitoring*.
 
+=== On Windows
+
+Nothing to add for FIDO2 itself: Microsoft's OpenSSH (8.9 or later) talks to the key through Windows Hello, which shows the PIN and touch dialogs. No `libfido2`, no askpass helper.
+
+[source,powershell]
+----
+ssh -V <1>
+winget install Microsoft.OpenSSH.Preview <2>
+winget install Yubico.YubikeyManager <3>
+----
+<1> Windows 11 comes with 9.5, which is enough.
+<2> optional: a current OpenSSH (10.4 on 2026-12-23), in `C:\Program Files\OpenSSH`, next to the built-in one of `C:\Windows\System32\OpenSSH`. Open a new terminal, and check with `Get-Command ssh | Select-Object Source` which one runs.
+<3> for the serial number: the application shows it, or `& "C:\Program Files\Yubico\YubiKey Manager\ykman.exe" info` (`ykman` isn't put on the `PATH`).
+
+NOTE: leave the `ssh-agent` service of Windows disabled, as it is by default: as elsewhere, no `ssh-add`.
+
 == (for new keys) Configure FIDO Pin
 [source, bash]
 ----
@@ -137,6 +153,10 @@ mv id_ed25519_sk_rk.pub id_ed25519_sk-XXX.pub <3>
     that `_rk`
 
 
+IMPORTANT: on Windows, run `ssh-keygen -K` in a terminal opened *as administrator* (only then can it read the resident keys), with `cd $HOME\.ssh` first.
+In a normal terminal it asks for the PIN and the touch, then fails with `Unable to load resident keys: invalid format`.
+The rest needs no administrator rights.
+
 ==== Edit the public key comment
 [source, bash]
 ----
@@ -165,6 +185,15 @@ printf 'jubijub@gmail.com %s %s\n' "$(cut -d' ' -f1,2 ~/.ssh/id_ed25519_sk-XXX.p
     comment written instead: `USB-<A or C> <last 3 digits>`, plus `no-touch`
     for a Claude key (eg `'USB-C 799 no-touch'`). It appends: run it once
     per key.
+
+On Windows (PowerShell), with `XXX` replaced in both lines:
+
+[source,powershell]
+----
+$k = (Get-Content $HOME\.ssh\id_ed25519_sk-XXX.pub).Split(' ')
+Add-Content $HOME\.ssh\allowed_signers "jubijub@gmail.com $($k[0]) $($k[1]) USB-C XXX" <.>
+----
+<.> if the first line fails (a wrong file name), the second still writes a line without a key: check the file with `Get-Content $HOME\.ssh\allowed_signers`.
 
 The format is
 [source, bash]
@@ -330,8 +359,32 @@ To unload it: `launchctl bootout gui/(id -u)/com.jubi.yubikey`
 
 NOTE: for a true insertion trigger instead of polling, Hammerspoon's `hs.usb.watcher` can call the same script when vendor ID `0x1050` appears, at the cost of an extra dependency.
 
+=== On Windows
+
+No automatic detection yet: copy the key as in the tip above.
+
+[source,powershell]
+----
+cd $HOME\.ssh
+cp id_ed25519_sk-XXX id_ed25519_sk
+cp id_ed25519_sk-XXX.pub id_ed25519_sk.pub
+----
+
 == Git
 === Common
+
+On a new computer, who you are first:
+
+[source, bash]
+----
+git config --global user.name "<name>"
+git config --global user.email "<email>" <1>
+git config --global init.defaultBranch main
+----
+<1> the one of `~/.ssh/allowed_signers` and of GitHub, or the signatures aren't verified.
+
+Then the signing:
+
 [source, bash]
 ----
 git config --global gpg.format ssh <1>
@@ -358,6 +411,37 @@ git config --global core.sshCommand /opt/homebrew/bin/ssh <1>
 
 NOTE: macOS auto-starts Apple's `ssh-agent` and exports its `SSH_AUTH_SOCK`; this agent does not understand `-sk` keys. This setup does not need the agent at all (git signs with the key file directly, and `ssh` reads `IdentityFile` itself), so simply don't expect `ssh-add` to work with these keys.
 
+
+=== On Windows
+
+[source,powershell]
+----
+git config --global core.sshCommand '"C:/Program Files/OpenSSH/ssh.exe"' <1>
+git config --global gpg.ssh.program "C:/Program Files/OpenSSH/ssh-keygen.exe" <1>
+----
+<1> Git for Windows has an OpenSSH of its own, which doesn't go through Windows Hello: these make git use Microsoft's. With the built-in one, the folder is `C:/Windows/System32/OpenSSH`. The inner quotes of the first are for the space in the path.
+
+Verify with `ssh -T git@github.com`: a Windows Security dialog for the PIN, a touch, then `Hi Jubijub! You've successfully authenticated` (checked 2026-12-23, OpenSSH 10.4).
+
+=== Verify the signing
+
+In a scratch folder (the same commands in PowerShell, fish, bash and zsh):
+
+[source,shell]
+----
+mkdir sign-test
+cd sign-test
+git init
+git commit --allow-empty -m "test" <1>
+git log --show-signature -1 <2>
+----
+<1> asks for the PIN and a touch.
+<2> expected: `Good "git" signature for jubijub@gmail.com with ED25519-SK key ...`.
+    `No principal matched` means that the key isn't in `~/.ssh/allowed_signers`, or under another email than `user.email`.
+
+Delete the folder afterwards.
+
+NOTE: checked on Windows too (2026-12-23, OpenSSH 10.4, in PowerShell).
 
 == Non-interactive use (agents, hooks, CI)
 
@@ -442,6 +526,10 @@ export `SSH_AUTH_SOCK`; keep it that way.
 
 Nothing to install: the helper calls `osascript`, which ships with the OS.
 
+=== On Windows
+
+Nothing to set up: the PIN and touch dialogs are Windows', not the terminal's, so they also show for a program without one.
+
 === Claude Code
 
 Claude Code's Bash tool has no terminal, so it hits exactly this problem. The
@@ -496,7 +584,8 @@ Copy the public key to the clipboard first:
 pbcopy < ~/.ssh/id_ed25519_sk-XXX.pub <.>
 ----
 <.> MacOS. On Linux (Wayland) use `wl-copy < ~/.ssh/id_ed25519_sk-XXX.pub`
-    (package `wl-clipboard`).
+    (package `wl-clipboard`). On Windows,
+    `Get-Content $HOME\.ssh\id_ed25519_sk-XXX.pub | Set-Clipboard`.
 
 * Login to https://www.github.com[Github]
 * Click on top right profile icon > Settings
